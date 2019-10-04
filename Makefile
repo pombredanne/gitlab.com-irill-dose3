@@ -28,31 +28,22 @@ fmt:
 
 clean:
 	@dune clean
+	@rm dose-distcheck \
+		dose-debcheck \
+		dose-challenged \
+		dose-outdated \
+		dose-ceve \
+		apt-cudf \
+		dose-deb-coinstall
 	cd doc && $(MAKE) clean
 
-test: apps
-ifeq (libs,$(word 2,$(MAKECMDGOALS)))
-	$(MAKE) testlib
-else
-ifdef group
-	applications/dose-tests.py --rungroup $(group) applications/dose-tests.list
-else
-ifdef unit
-	applications/dose-tests.py --runtest $(unit) applications/dose-tests.list
-else
-	$(MAKE) testlib
-	applications/dose-tests.py applications/dose-tests.list
-endif
-endif
-endif
+unittests: apps
+	@dune runtest
 
-testlib:
-	echo $(TESTS)
-	@for i in $(TESTS); do\
-		echo "#######START TESTING $$i" ;\
-		$(OCAMLBUILD) $(APPFLAGS) $$i/tests.$(OCAMLEXT) || exit 1;\
-		./tests.$(OCAMLEXT) || exit 1;\
-	done
+integrationtest: apps
+	@src/applications/dose-tests.py src/applications/dose-tests.list
+
+test: unittests integrationtest
 
 # stuff not not put in a distribution tarball
 DIST_EXCLUDE = cudf tests $(wildcard */tests) experimental doc/webpages
@@ -119,10 +110,6 @@ doc: all
 
 man:
 	cd doc/manpages && $(MAKE)
-
-upload: doc
-	(cd doc && $(MAKE) upload)
-	rsync -avz -O dose3.docdir/ scm.gforge.inria.fr:/home/groups/dose/htdocs/API/
 
 .PHONY: \
 	common algo pef versioning debian rpm csw doseparseNoRpm doseparse \
