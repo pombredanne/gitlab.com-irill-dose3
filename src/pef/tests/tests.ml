@@ -1,6 +1,8 @@
 open OUnit
 module Version = Dose_versioning.Debian
 
+let testdir = try Sys.getenv "DOSE_TESTDIR" with Not_found -> ""
+
 let returns_result ?(printer = fun _ -> "(FIXME)") function_to_test
     expected_result args () =
   assert_equal ~printer (function_to_test args) expected_result
@@ -110,7 +112,9 @@ let parse_pef_archlist =
   ]
 
 let pefcudf_loadl =
-  let packagelist = Dose_pef.Packages.input_raw ["tests/pef/unittests.pef"] in
+  let packagelist =
+    Dose_pef.Packages.input_raw [Filename.concat testdir "pef/unittests.pef"]
+  in
   let tables = Dose_pef.Pefcudf.init_tables Version.compare packagelist in
   let function_to_test ?arch ?(archs = []) l =
     Dose_pef.Pefcudf.loadl tables ?arch ~archs l
