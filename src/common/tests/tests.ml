@@ -21,7 +21,9 @@ let returns_result ?(printer = fun _ -> "(PRINTER NOT SPECIFIED)")
 and raises_failure function_to_test failure_text args () =
   assert_raises (Failure failure_text) (fun () -> function_to_test args)
 
-let cudf_dir = "tests/cudf"
+let testdir = try Sys.getenv "DOSE_TESTDIR" with Not_found -> ""
+
+let cudf_dir = Filename.concat testdir "cudf"
 
 let f_legacy = Filename.concat cudf_dir "legacy.cudf"
 

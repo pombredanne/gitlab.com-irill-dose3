@@ -22,15 +22,15 @@ open Dose_common
 open Dose_debian
 module Version = Dose_versioning.Debian
 
-let test_dir = "tests"
+let testdir = try Sys.getenv "DOSE_TESTDIR" with Not_found -> ""
 
-let f_packages = Filename.concat test_dir "DebianPackages/Packages.bz2"
+let f_packages = Filename.concat testdir "DebianPackages/Packages.bz2"
 
-let f_release = Filename.concat test_dir "DebianPackages/Release"
+let f_release = Filename.concat testdir "DebianPackages/Release"
 
-let f_discriminants = Filename.concat test_dir "deb/discriminants"
+let f_discriminants = Filename.concat testdir "deb/discriminants"
 
-let f_essential = Filename.concat test_dir "deb/essential"
+let f_essential = Filename.concat testdir "deb/essential"
 
 (* Useful test functions *)
 
@@ -590,7 +590,7 @@ let test_multiarch =
          ( "multi arch same provide-conflicts"
          >:: fun _ ->
          (*
-      let f = Filename.concat test_dir "deb/edsp/multiarch-same-provides.edsp" in
+      let f = Filename.concat testdir "deb/edsp/multiarch-same-provides.edsp" in
       let (request,pkglist) = Edsp.input_raw f in
       let tables = Debcudf.init_tables pkglist in
       let cudf_pkglist = List.map (fun pkg -> Edsp.tocudf tables pkg) pkglist in
