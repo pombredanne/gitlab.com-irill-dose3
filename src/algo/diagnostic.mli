@@ -124,8 +124,9 @@ val print_error :
 (** If the installablity query is successfull, [get_installationset] return
     the associated installation set . If minimal is true (false by default),
     the installation set is restricted to the dependency cone of the packages
-    specified in the installablity query. @Raise [Not_found] if the result is
-    a failure. *)
+    specified in the installablity query.
+
+    @raise [Not_found] if the result is a failure. *)
 val get_installationset : ?minimal:bool -> diagnosis -> Cudf.package list
 
 (** True is the result of an installablity query is successfull. False otherwise *)

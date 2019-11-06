@@ -71,7 +71,7 @@ module type T = sig
   (** [assignment_true st] return the list of variables that are true *)
   val assignment_true : state -> var list
 
-  (** [add_rule st l] add a disjuction to the solver of type {% \Bigvee l %} *)
+  (** [add_rule st l] add a disjuction to the solver of type {%html: \Bigvee l %} *)
   val add_rule : state -> lit array -> X.reason list -> unit
 
   (** [associate_vars st lit vl] associate a variable to a list of variables. The solver
