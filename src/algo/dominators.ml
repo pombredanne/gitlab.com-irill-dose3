@@ -122,6 +122,17 @@ let dominators_tarjan graph =
     graph ;
   Util.Timer.start tjntimer ;
   let module Dom = Dominator.Make_graph (G) in
+#if OCAMLGRAPHVERSION >= 200
+  let module Dom = Dominator.Make_graph(struct
+      include G
+      let empty () = create ()
+      let add_edge g v1 v2 = add_edge g v1 v2; g
+    end) in
+#elif OCAMLGRAPHVERSION >= 186
+  let module Dom = Dominator.Make_graph(G) in
+#else
+  let module Dom = Dominator.Make(G) in
+#endif
   let idom = Dom.compute_all graph start_pkg in
   let domgr = idom.Dom.dom_graph () in
   Util.Timer.stop tjntimer () ;
