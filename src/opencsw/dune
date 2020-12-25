@@ -1,0 +1,6 @@
+(library
+ (name dose_opencsw)
+ (public_name dose-opencsw)
+ (libraries extlib cudf dose-common dose-versioning)
+ (flags (:standard)))
+
