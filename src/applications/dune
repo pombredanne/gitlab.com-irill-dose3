@@ -1,0 +1,34 @@
+(executable
+ (name distcheck)
+ (libraries extlib dose-common dose-algo dose-doseparse)
+ (modules distcheck))
+
+(executable
+ (name ceve)
+ (libraries extlib dose-common dose-algo dose-doseparse)
+ (modules ceve))
+
+(executable
+ (name challenged)
+ (libraries extlib dose-common dose-algo dose-doseparse parmap)
+ (modules challenged))
+
+(executable
+ (name outdated)
+ (libraries extlib dose-common dose-algo dose-doseparse)
+ (modules outdated))
+
+(executable
+ (name aptCudf)
+ (libraries extlib dose-common dose-algo dose-doseparse dose-debian)
+ (modules aptCudf))
+
+(executable
+ (name debBuildcheck)
+ (libraries extlib dose-common dose-algo dose-doseparse dose-debian)
+ (modules debBuildcheck))
+
+(executable
+ (name debCoinstall)
+ (libraries extlib dose-common dose-algo dose-doseparse dose-debian)
+ (modules debCoinstall))

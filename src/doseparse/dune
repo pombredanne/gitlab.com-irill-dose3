@@ -1,0 +1,6 @@
+(library
+ (name dose_doseparse)
+ (public_name dose-doseparse)
+ (libraries extlib dose-common dose-pef dose-debian dose-opam dose-npm dose-opencsw)
+ (flags (:standard)))
+
