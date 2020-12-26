@@ -1,7 +1,7 @@
 open OUnit
 module Version = Dose_versioning.Debian
 
-let testdir = try Sys.getenv "DOSE_TESTDIR" with Not_found -> ""
+let testdir = "./tests"
 
 let returns_result ?(printer = fun _ -> "(FIXME)") function_to_test
     expected_result args () =

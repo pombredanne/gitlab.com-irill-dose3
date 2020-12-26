@@ -10,3 +10,7 @@
 (ocamllex criteria_lexer)
 (ocamlyacc format822_parser)
 (ocamlyacc criteria_parser)
+
+(rule
+ (alias runtest)
+ (action (chdir ../../ (run ./src/common/tests/tests.exe))))

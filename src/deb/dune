@@ -6,3 +6,6 @@
   %{bin:cppo} -V OCAML:%{ocaml_version} -D "OCAMLGRAPHVERSION 186" %{input-file})))
  (flags (:standard)))
 
+(rule
+ (alias runtest)
+ (action (chdir ../../ (run ./src/deb/tests/tests.exe))))

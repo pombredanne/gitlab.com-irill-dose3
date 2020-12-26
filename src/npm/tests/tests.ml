@@ -1,13 +1,14 @@
 
-open Common
+open Dose_common
 open OUnit
+open Dose_npm
 
 let returns_result ?(printer=(fun _ -> "(FIXME)")) function_to_test expected_result =
   (fun args () -> assert_equal ~printer (function_to_test args) expected_result)
 and raises_failure function_to_test failure_text =
   (fun args () -> assert_raises (Failure failure_text) (fun () -> function_to_test args))
 
-let printer x = Pef.Printer.string_of_vpkgformula x
+let printer x = Dose_pef.Printer.string_of_vpkgformula x
 
 let concat_ands v =
   if v = [] then "foo" else
@@ -18,7 +19,7 @@ let concat_ands v =
     ) v) 
 
 let parse_pef_vpkgformula v =
-  Pef.Packages.parse_vpkgformula ("depends", (Format822.dummy_loc,concat_ands v))
+  Dose_pef.Packages.parse_vpkgformula ("depends", (Format822.dummy_loc,concat_ands v))
 
 
 let parse_pef_vpkgformula_or v =
@@ -26,7 +27,7 @@ let parse_pef_vpkgformula_or v =
     if vl = [] then "foo" else
     String.concat " | " (List.map (fun v -> concat_ands v) vl)
   in
-  Pef.Packages.parse_vpkgformula ("depends", (Format822.dummy_loc,str v))
+  Dose_pef.Packages.parse_vpkgformula ("depends", (Format822.dummy_loc,str v))
 
 let test_parse_basic =
   let function_to_test v =
