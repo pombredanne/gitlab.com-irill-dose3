@@ -21,7 +21,7 @@ let returns_result ?(printer = fun _ -> "(PRINTER NOT SPECIFIED)")
 and raises_failure function_to_test failure_text args () =
   assert_raises (Failure failure_text) (fun () -> function_to_test args)
 
-let testdir = try Sys.getenv "DOSE_TESTDIR" with Not_found -> ""
+let testdir = "./tests"
 
 let cudf_dir = Filename.concat testdir "cudf"
 
@@ -395,3 +395,20 @@ let main () = OUnit2.run_test_tt_main all
 
 ;;
 main ()
+
+(* tests of module url *)
+
+let check s =
+  let result = Url.to_string (Url.of_string s)
+  and normalized_input =
+    let lastchar =String.get s ((String.length s) -1)
+    in
+    if lastchar = ';' || lastchar ='?'
+    then String.sub s 0 ((String.length s) -1)
+    else s
+  in if normalized_input <> result
+    then print_string ("Error parsing: "^s^"\n");
+;;
+
+check "deb://kjkdf?dd";;
+check "deb:///ab/cd";;

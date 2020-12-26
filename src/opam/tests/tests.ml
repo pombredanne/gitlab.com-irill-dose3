@@ -1,7 +1,9 @@
 open ExtLib
 open OUnit
-open Common
-module Version = Versioning.Debian
+open Dose_common
+module Version = Dose_versioning.Debian
+
+let testdir = "./tests"
 
 let returns_result ?(printer = fun _ -> "(PRINTER NOT SPECIFIED)")
     function_to_test expected_result args () =
@@ -13,35 +15,35 @@ and raises_failure function_to_test failure_text args () =
 let parse_depends =
   let function_to_test options par =
     let f =
-      Pef.Packages.parse_s ~default:[] Pef.Packages.parse_builddepsformula
+      Dose_pef.Packages.parse_s ~default:[] Dose_pef.Packages.parse_builddepsformula
     in
-    Opam.Packages.vpkgformula_filter options (f "depends" par)
+    Dose_opam.Packages.vpkgformula_filter options (f "depends" par)
   in
   let returns options = returns_result (function_to_test options) in
   [
     ( "depends simple",
-      [("depends", (Common.Format822.dummy_loc, "a"))],
+      [("depends", (Dose_common.Format822.dummy_loc, "a"))],
       returns ("system", [], []) [[(("a", None), None)]] );
     ( "depends filter arch",
-      [("depends", (Common.Format822.dummy_loc, "a [arch]"))],
+      [("depends", (Dose_common.Format822.dummy_loc, "a [arch]"))],
       returns ("arch", [], []) [[(("a", None), None)]] );
     ( "depends filter arch neg",
-      [("depends", (Common.Format822.dummy_loc, "a [arch]"))],
+      [("depends", (Dose_common.Format822.dummy_loc, "a [arch]"))],
       returns ("system", [], []) [] );
   ]
 
 let version_lag =
   let (request, packagelist) =
-    Opam.Packages.input_raw "tests/opam/version_lag.opam"
+    Dose_opam.Packages.input_raw (Filename.concat testdir "opam/version_lag.opam")
   in
   let options =
     {
-      Opam.Opamcudf.default_options with
-      Opam.Opamcudf.switch = request.Opam.Packages.switch;
+      Dose_opam.Opamcudf.default_options with
+      Dose_opam.Opamcudf.switch = request.Dose_opam.Packages.switch;
     }
   in
   let universe =
-    Opam.Opamcudf.load_universe ~options Version.compare packagelist
+    Dose_opam.Opamcudf.load_universe ~options Version.compare packagelist
   in
   let pkgA1 = Cudf.lookup_package universe ("A%3asystem", 1) in
   let pkgA2 = Cudf.lookup_package universe ("A%3asystem", 2) in
@@ -69,13 +71,13 @@ let returns_result_list function_to_test expected_result args () =
 
 let opamcudf_filter =
   let (_, packagelist) =
-    Opam.Packages.input_raw "tests/opam/filter_universe.opam"
+    Dose_opam.Packages.input_raw (Filename.concat testdir "opam/filter_universe.opam")
   in
   let function_to_test (switch, switches) =
     let options =
-      {Opam.Opamcudf.default_options with Opam.Opamcudf.switch; switches}
+      {Dose_opam.Opamcudf.default_options with Dose_opam.Opamcudf.switch; switches}
     in
-    let l = Opam.Opamcudf.load_list ~options Version.compare packagelist in
+    let l = Dose_opam.Opamcudf.load_list ~options Version.compare packagelist in
     List.map (fun p -> (CudfAdd.decode p.Cudf.package, p.Cudf.version)) l
   in
   let returns = returns_result_list function_to_test in
@@ -124,13 +126,13 @@ let opamcudf_filter =
 
 let opamcudf_installed =
   let (_, packagelist) =
-    Opam.Packages.input_raw "tests/opam/filter_universe.opam"
+    Dose_opam.Packages.input_raw (Filename.concat testdir "opam/filter_universe.opam")
   in
   let function_to_test (switch, switches) =
     let options =
-      {Opam.Opamcudf.default_options with Opam.Opamcudf.switch; switches}
+      {Dose_opam.Opamcudf.default_options with Dose_opam.Opamcudf.switch; switches}
     in
-    let l = Opam.Opamcudf.load_list ~options Version.compare packagelist in
+    let l = Dose_opam.Opamcudf.load_list ~options Version.compare packagelist in
     List.filter_map
       (fun p ->
         if p.Cudf.installed then
@@ -165,13 +167,13 @@ let returns_result_nvk function_to_test expected_result args () =
 
 let opamcudf_pinned =
   let (_, packagelist) =
-    Opam.Packages.input_raw "tests/opam/filter_universe.opam"
+    Dose_opam.Packages.input_raw (Filename.concat testdir "opam/filter_universe.opam")
   in
   let function_to_test (switch, switches) =
     let options =
-      {Opam.Opamcudf.default_options with Opam.Opamcudf.switch; switches}
+      {Dose_opam.Opamcudf.default_options with Dose_opam.Opamcudf.switch; switches}
     in
-    let l = Opam.Opamcudf.load_list ~options Version.compare packagelist in
+    let l = Dose_opam.Opamcudf.load_list ~options Version.compare packagelist in
     List.filter_map
       (fun p ->
         if p.Cudf.keep = `Keep_version || p.Cudf.keep = `Keep_package then

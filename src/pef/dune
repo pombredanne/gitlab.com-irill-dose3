@@ -8,3 +8,7 @@
 
 (ocamllex packages_lexer)
 (ocamlyacc packages_parser)
+
+(rule
+ (alias runtest)
+ (action (chdir ../../ (run ./src/pef/tests/tests.exe))))

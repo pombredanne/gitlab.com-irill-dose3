@@ -4,3 +4,6 @@
  (libraries extlib cudf dose-common ocamlgraph)
  (flags (:standard)))
 
+(rule
+ (alias runtest)
+ (action (chdir ../../ (run ./src/algo/tests/tests.exe))))

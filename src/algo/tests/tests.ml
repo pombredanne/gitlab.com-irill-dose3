@@ -12,12 +12,13 @@
 
 open ExtLib
 open OUnit
-open Common
+open Dose_algo
+open Dose_common
 module S = CudfAdd.Cudf_set
 
-let test_dir = "tests/algo"
+let test_dir = "../../tests/algo"
 
-let cudf_dir = "tests/cudf"
+let cudf_dir = "../../tests/cudf"
 
 let f_dependency = Filename.concat test_dir "dependency.cudf"
 
@@ -57,9 +58,9 @@ let f_dominators_order = Filename.concat test_dir "dominators_order.cudf"
 
 let f_dominators_cycle = Filename.concat test_dir "dominators_cycle.cudf"
 
-let f_is_consistent_success = "tests/cudf/is_consistent_success.cudf"
+let f_is_consistent_success = Filename.concat cudf_dir "is_consistent_success.cudf"
 
-let f_is_consistent_failure = "tests/cudf/is_consistent_failure.cudf"
+let f_is_consistent_failure = Filename.concat cudf_dir "is_consistent_failure.cudf"
 
 module NV = struct
   type t = Cudf_types.pkgname * Cudf_types.version
@@ -115,20 +116,20 @@ let test_is_consistent =
          let universe = load_univ f_is_consistent_success in
          let d = Depsolver.is_consistent universe in
          match d with
-         | {Diagnostic.result = Diagnostic.Success f} ->
+         | {Diagnostic.result = Diagnostic.Success _; _ }->
              (* Diagnostic.printf ~failure:true ~success:true ~explain:true d; *)
              assert_bool "pass" true
-         | {Diagnostic.result = Diagnostic.Failure _} ->
+         | {Diagnostic.result = Diagnostic.Failure _; _} ->
              (* Diagnostic.printf ~failure:true ~success:true ~explain:true d; *)
              assert_failure "fail" );
          ( "failure"
          >:: fun _ ->
          let universe = load_univ f_is_consistent_failure in
          match Depsolver.is_consistent universe with
-         | {Diagnostic.result = Diagnostic.Success f} ->
+         | {Diagnostic.result = Diagnostic.Success _; _} ->
              (* Diagnostic.printf ~failure:true ~success:true ~explain:true d; *)
              assert_failure "fail"
-         | {Diagnostic.result = Diagnostic.Failure _} ->
+         | {Diagnostic.result = Diagnostic.Failure _; _} ->
              (* Diagnostic.printf ~failure:true ~success:true ~explain:true d; *)
              assert_bool "pass" true );
        ]
@@ -154,9 +155,9 @@ let test_coinst_legacy =
     Depsolver.edos_coinstall universe [electric_engine1; electric_engine2]
   in
   match d.Diagnostic.result with
-  | Diagnostic.Success f ->
+  | Diagnostic.Success _ ->
       assert_failure "fail"
-  | Diagnostic.Failure f ->
+  | Diagnostic.Failure _ ->
       assert_bool "pass" true
 
 let test_coinst_real =
@@ -641,7 +642,7 @@ let test_depsolver =
 module PKGTUPLE = struct
   type t = Cudf.package * Cudf.package
 
-  let compare = Pervasives.compare
+  let compare = Stdlib.compare
 
   let pp_printer fmt (p, q) =
     Format.fprintf

@@ -5,21 +5,7 @@ DIST_DIR = $(NAME)-$(VERSION)
 DIST_TARBALL = $(DIST_DIR).tar.gz
 
 apps:
-	@dune build \
-		src/applications/distcheck.exe \
-		src/applications/ceve.exe \
-		src/applications/challenged.exe \
-		src/applications/outdated.exe \
-		src/applications/aptCudf.exe \
-		src/applications/debBuildcheck.exe \
-		src/applications/debCoinstall.exe
-	@cp _build/default/src/applications/distcheck.exe dose-distcheck
-	@cp _build/default/src/applications/debBuildcheck.exe dose-debcheck
-	@cp _build/default/src/applications/challenged.exe dose-challenged
-	@cp _build/default/src/applications/outdated.exe dose-outdated
-	@cp _build/default/src/applications/ceve.exe dose-ceve
-	@cp _build/default/src/applications/aptCudf.exe apt-cudf
-	@cp _build/default/src/applications/debCoinstall.exe dose-deb-coinstall
+	@dune build
 
 files=$(shell find src/ \( -name "*.ml" -o -name "*.mli"  -o -name "*.mlt" \) -not -path "src/experimental/*" -type f -print)
 
@@ -28,22 +14,10 @@ fmt:
 
 clean:
 	@dune clean
-	@rm dose-distcheck \
-		dose-debcheck \
-		dose-challenged \
-		dose-outdated \
-		dose-ceve \
-		apt-cudf \
-		dose-deb-coinstall
 	cd doc && $(MAKE) clean
 
-unittests: apps
+test:
 	@dune runtest
-
-integrationtest: apps
-	@src/applications/dose-tests.py src/applications/dose-tests.list
-
-test: unittests integrationtest
 
 # stuff not not put in a distribution tarball
 DIST_EXCLUDE = cudf tests $(wildcard */tests) experimental doc/webpages

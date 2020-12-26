@@ -1,0 +1,5 @@
+(executable
+ (name tests)
+ (libraries extlib dose-common dose-algo dose-versioning oUnit)
+ (modules tests)
+ (flags (:standard)))

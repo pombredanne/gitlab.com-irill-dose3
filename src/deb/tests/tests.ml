@@ -22,7 +22,7 @@ open Dose_common
 open Dose_debian
 module Version = Dose_versioning.Debian
 
-let testdir = try Sys.getenv "DOSE_TESTDIR" with Not_found -> ""
+let testdir = "./tests"
 
 let f_packages = Filename.concat testdir "DebianPackages/Packages.bz2"
 
