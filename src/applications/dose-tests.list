@@ -1,5 +1,3 @@
-# rerun ./configure after modifying this file !
-
 #Name: unique id for the test
 #Comment: A comment ...
 #Expected: file containing the expected result
@@ -12,7 +10,7 @@ Name: apt_cudf
 Group: apt-cudf
 Expected: tests/applications/dose-tests/apt-cudf-install-i386
 Input: tests/deb/edsp/install-sarge-etch.edsp
-Cmd: ./apt-cudf --conf doc/apt-cudf/apt-cudf.conf -e
+Cmd: ./aptCudf.exe --conf doc/apt-cudf/apt-cudf.conf -e
 Type: edsp
 Printer: edsp
 Speed: slow
@@ -22,7 +20,7 @@ Name: apt_cudf_textlive
 Group: apt-cudf
 Expected: tests/applications/dose-tests/apt-cudf-install-textlive
 Input: tests/deb/edsp/textlive.edsp
-Cmd: ./apt-cudf --conf doc/apt-cudf/apt-cudf.conf
+Cmd: ./aptCudf.exe --conf doc/apt-cudf/apt-cudf.conf
 Type: edsp
 Printer: edsp
 Speed: slow
@@ -32,7 +30,7 @@ Name: apt_cudf_multiarch_bug_16959
 Group: apt-cudf
 Expected: tests/applications/dose-tests/multiarch-bug-16959
 Input: tests/deb/edsp/multiarch-bug-16959.edsp
-Cmd: ./apt-cudf -e --conf doc/apt-cudf/apt-cudf.conf
+Cmd: ./aptCudf.exe -e --conf doc/apt-cudf/apt-cudf.conf
 Type: edsp
 Printer: edsp
 
@@ -40,7 +38,7 @@ Name: apt_cudf_multiarch_same_versioned_conflict
 Group: apt-cudf
 Expected: tests/applications/dose-tests/multiarch-same-versioned-conflict
 Input: tests/deb/edsp/multiarch-same-versioned-conflict.edsp
-Cmd: ./apt-cudf -e --conf doc/apt-cudf/apt-cudf.conf
+Cmd: ./aptCudf.exe -e --conf doc/apt-cudf/apt-cudf.conf
 Type: edsp
 Printer: edsp
 
@@ -48,7 +46,7 @@ Name: apt_cudf_multiarch_same_provides_multi
 Group: apt-cudf
 Expected: tests/applications/dose-tests/multiarch-same-provides-multi
 Input: tests/deb/edsp/multiarch-same-provides-multi.edsp
-Cmd: ./apt-cudf -e --conf doc/apt-cudf/apt-cudf.conf
+Cmd: ./aptCudf.exe -e --conf doc/apt-cudf/apt-cudf.conf
 Type: edsp
 Printer: edsp
 
@@ -56,7 +54,7 @@ Name: apt_cudf_multiarch_same_provides
 Group: apt-cudf
 Expected: tests/applications/dose-tests/multiarch-same-provides
 Input: tests/deb/edsp/multiarch-same-provides.edsp
-Cmd: ./apt-cudf -e --conf doc/apt-cudf/apt-cudf.conf
+Cmd: ./aptCudf.exe -e --conf doc/apt-cudf/apt-cudf.conf
 Type: edsp
 Printer: edsp
 
@@ -64,7 +62,7 @@ Name: apt_cudf_multiarch_same_half
 Group: apt-cudf
 Expected: tests/applications/dose-tests/multiarch-same-half
 Input: tests/deb/edsp/multiarch-same-half.edsp
-Cmd: ./apt-cudf -e --conf doc/apt-cudf/apt-cudf.conf
+Cmd: ./aptCudf.exe -e --conf doc/apt-cudf/apt-cudf.conf
 Type: edsp
 Printer: edsp
 
@@ -72,7 +70,7 @@ Name: apt_cudf_multiarch_same_conflicts
 Group: apt-cudf
 Expected: tests/applications/dose-tests/multiarch-same-conflicts
 Input: tests/deb/edsp/multiarch-same-conflicts.edsp
-Cmd: ./apt-cudf -e --conf doc/apt-cudf/apt-cudf.conf
+Cmd: ./aptCudf.exe -e --conf doc/apt-cudf/apt-cudf.conf
 Type: edsp
 Printer: edsp
 
@@ -80,7 +78,7 @@ Name: apt_cudf_multiarch_same_conflicts_virtual
 Group: apt-cudf
 Expected: tests/applications/dose-tests/multiarch-same-conflicts-virtual
 Input: tests/deb/edsp/multiarch-same-conflicts-virtual.edsp
-Cmd: ./apt-cudf -e --conf doc/apt-cudf/apt-cudf.conf
+Cmd: ./aptCudf.exe -e --conf doc/apt-cudf/apt-cudf.conf
 Type: edsp
 Printer: edsp
 
@@ -88,7 +86,7 @@ Name: apt_cudf_multiarch_same_conflicts_virtual_malformed
 Group: apt-cudf
 Expected: tests/applications/dose-tests/multiarch-same-conflicts-virtual-malformed
 Input: tests/deb/edsp/multiarch-same-conflicts-virtual-malformed.edsp
-Cmd: ./apt-cudf -e --conf doc/apt-cudf/apt-cudf.conf
+Cmd: ./aptCudf.exe -e --conf doc/apt-cudf/apt-cudf.conf
 Type: edsp
 Printer: edsp
 
@@ -96,7 +94,7 @@ Name: apt_cudf_multiarch_same_no_deps
 Group: apt-cudf
 Expected: tests/applications/dose-tests/multiarch-same-no-deps
 Input: tests/deb/edsp/multiarch-same-no-deps.edsp
-Cmd: ./apt-cudf -e --conf doc/apt-cudf/apt-cudf.conf
+Cmd: ./aptCudf.exe -e --conf doc/apt-cudf/apt-cudf.conf
 Type: edsp
 Printer: edsp
 
@@ -104,7 +102,7 @@ Name: apt_cudf_multiarch_none
 Group: apt-cudf
 Expected: tests/applications/dose-tests/multiarch-none
 Input: tests/deb/edsp/multiarch-none.edsp
-Cmd: ./apt-cudf -e --conf doc/apt-cudf/apt-cudf.conf
+Cmd: ./aptCudf.exe -e --conf doc/apt-cudf/apt-cudf.conf
 Type: edsp
 Printer: edsp
 
@@ -112,7 +110,7 @@ Name: apt_cudf_multiarch_foreign
 Group: apt-cudf
 Expected: tests/applications/dose-tests/multiarch-foreign
 Input: tests/deb/edsp/multiarch-foreign.edsp
-Cmd: ./apt-cudf -e --conf doc/apt-cudf/apt-cudf.conf
+Cmd: ./aptCudf.exe -e --conf doc/apt-cudf/apt-cudf.conf
 Type: edsp
 Printer: edsp
 
@@ -120,7 +118,7 @@ Name: apt_cudf_multiarch_foreign
 Group: apt-cudf
 Expected: tests/applications/dose-tests/multiarch-foreign-depends
 Input: tests/deb/edsp/multiarch-foreign-depends.edsp
-Cmd: ./apt-cudf -e --conf doc/apt-cudf/apt-cudf.conf
+Cmd: ./aptCudf.exe -e --conf doc/apt-cudf/apt-cudf.conf
 Type: edsp
 Printer: edsp
 
@@ -128,7 +126,7 @@ Name: apt_cudf_multiarch_allowed
 Group: apt-cudf
 Expected: tests/applications/dose-tests/multiarch-allowed
 Input: tests/deb/edsp/multiarch-allowed.edsp
-Cmd: ./apt-cudf -e --conf doc/apt-cudf/apt-cudf.conf
+Cmd: ./aptCudf.exe -e --conf doc/apt-cudf/apt-cudf.conf
 Type: edsp
 Printer: edsp
 
@@ -136,7 +134,7 @@ Name: apt_cudf_essential
 Group: apt-cudf
 Expected: tests/applications/dose-tests/apt_cudf_essential_results
 Input: tests/deb/edsp/apt_cudf_essential.edsp
-Cmd: ./apt-cudf -e --conf doc/apt-cudf/apt-cudf.conf
+Cmd: ./aptCudf.exe -e --conf doc/apt-cudf/apt-cudf.conf
 Type: edsp
 Printer: edsp
 
@@ -144,7 +142,7 @@ Name: deb_coinstall_bug_16979
 Group: distcheck
 Expected: tests/applications/dose-tests/deb-coinstall-bug-16979
 Input: --bg=tests/DebianPackages/sid.packages.bz2 tests/deb/misc/deb-install-16959.edsp
-Cmd: ./deb-coinstall --failures --explain --deb-native-arch=amd64
+Cmd: ./debCoinstall.exe --failures --explain --deb-native-arch=amd64
 Type: deb-coinstall
 Printer: text
 ExitCode: 0
@@ -154,7 +152,7 @@ Name: distcheck_opam
 Group: distcheck
 Expected: tests/applications/dose-tests/opam_stack_overflow
 Input: opam://tests/opam/stack_overflow.opam
-Cmd: ./distcheck -f -e
+Cmd: ./distcheck.exe -f -e
 Type: distcheck
 Printer: text
 ExitCode: 1
@@ -163,7 +161,7 @@ Name: failure_distcheck
 Group: distcheck
 Expected: tests/applications/dose-tests/distcheck_test_failure
 Input: deb://tests/DebianPackages/sid.packages.bz2
-Cmd: ./distcheck -f -e
+Cmd: ./distcheck.exe -f -e
 Type: distcheck
 Printer: text
 ExitCode: 1
@@ -172,7 +170,7 @@ Name: failure_distcheck_summary
 Group: distcheck
 Expected: tests/applications/dose-tests/distcheck_test_failure_summary
 Input: deb://tests/DebianPackages/sid.packages.bz2
-Cmd: ./distcheck --summary
+Cmd: ./distcheck.exe --summary
 Type: distcheck
 Printer: text
 ExitCode: 1
@@ -181,7 +179,7 @@ Name: failure_distcheck_lowmem
 Group: distcheck
 Expected: tests/applications/dose-tests/distcheck_test_failure
 Input: deb://tests/DebianPackages/sid.packages.bz2
-Cmd: ./distcheck -f -e --lowmem
+Cmd: ./distcheck.exe -f -e --lowmem
 Type: distcheck
 Printer: text
 ExitCode: 1
@@ -190,7 +188,7 @@ Name: success_distcheck
 Group: distcheck
 Expected: tests/applications/dose-tests/distcheck_test_success
 Input: deb://tests/DebianPackages/lenny.packages.bz2
-Cmd: ./distcheck -s
+Cmd: ./distcheck.exe -s
 Type: distcheck
 Printer: text
 ExitCode: 0
@@ -199,7 +197,7 @@ Name: success_distcheck_lowmem
 Group: distcheck
 Expected: tests/applications/dose-tests/distcheck_test_success
 Input: deb://tests/DebianPackages/lenny.packages.bz2
-Cmd: ./distcheck -s --lowmem
+Cmd: ./distcheck.exe -s --lowmem
 Type: distcheck
 Printer: text
 ExitCode: 0
@@ -209,7 +207,7 @@ Group: distcheck
 Comment: We consider essential packages but we print only the code of 3dchess
 Expected: tests/applications/dose-tests/distcheck_test_minimal_checkonly
 Input: deb://tests/DebianPackages/sid.packages.bz2
-Cmd: ./distcheck -m --checkonly 3dchess -s -e
+Cmd: ./distcheck.exe -m --checkonly 3dchess -s -e
 Type: distcheck
 Printer: text
 ExitCode: 0
@@ -219,7 +217,7 @@ Group: distcheck
 Comment: We consider essential packages and we print everything
 Expected: tests/applications/dose-tests/distcheck_test_checkonly
 Input: deb://tests/DebianPackages/sid.packages.bz2
-Cmd: ./distcheck --checkonly 3dchess -s -e
+Cmd: ./distcheck.exe --checkonly 3dchess -s -e
 Type: distcheck
 Printer: text
 ExitCode: 0
@@ -229,7 +227,7 @@ Group: distcheck
 Comment: We **do not** consider essential packages.
 Expected: tests/applications/dose-tests/distcheck_test_ignore_essential_checkonly
 Input: deb://tests/DebianPackages/sid.packages.bz2
-Cmd: ./distcheck --deb-ignore-essential --checkonly 3dchess -s -e
+Cmd: ./distcheck.exe --deb-ignore-essential --checkonly 3dchess -s -e
 Type: distcheck
 Printer: text
 ExitCode: 0
@@ -238,7 +236,7 @@ Name: checkonly_multiarch_distcheck
 Group: distcheck
 Expected: tests/applications/dose-tests/distcheck_test_checkonly_multiarch
 Input: deb://tests/DebianPackages/sid.packages.bz2
-Cmd: ./distcheck --checkonly 3dchess:amd64 -s -e --deb-native-arch amd64
+Cmd: ./distcheck.exe --checkonly 3dchess:amd64 -s -e --deb-native-arch amd64
 Type: distcheck
 Printer: text
 ExitCode: 0
@@ -247,7 +245,7 @@ Name: ignore_essential_distcheck
 Group: distcheck
 Expected: tests/applications/dose-tests/distcheck_test_ignore_essential
 Input: deb://tests/DebianPackages/sid.packages.bz2
-Cmd: ./distcheck --deb-ignore-essential -f -e
+Cmd: ./distcheck.exe --deb-ignore-essential -f -e
 Type: distcheck
 Printer: text
 ExitCode: 1
@@ -256,7 +254,7 @@ Name: exitcode_distcheck_64_notexistent
 Group: distcheck
 Expected: /dev/null
 Input:  cudf://notexistent
-Cmd: ./distcheck --checkonly a -f -e
+Cmd: ./distcheck.exe --checkonly a -f -e
 Type: distcheck
 Printer: text
 ExitCode: 64
@@ -265,26 +263,25 @@ Name: exitcode_distcheck_64_parse_error
 Group: distcheck
 Expected: /dev/null
 Input:  cudf://tests/DebianPackages/sid.packages.bz2
-Cmd: ./distcheck --checkonly a -f -e
+Cmd: ./distcheck.exe --checkonly a -f -e
 Type: distcheck
 Printer: text
 ExitCode: 64
 
-# input file missing ?
-# Name: distcheck_coinst
-# Group: distcheck
-# Expected: tests/applications/dose-tests/distcheck_coinst
-# Input:  deb://tests/DebianPackages/sid.packages.bz2
-# Cmd: ./distcheck -s -e --coinst 3dchess,supertuxkart
-# Type: distcheck
-# Printer: text
-# ExitCode: 0
+Name: distcheck_coinst
+Group: distcheck
+Expected: tests/applications/dose-tests/distcheck_coinst
+Input:  deb://tests/DebianPackages/sid.packages.bz2
+Cmd: ./distcheck.exe -s -e --coinst 3dchess,supertuxkart
+Type: distcheck
+Printer: text
+ExitCode: 0
 
 Name: failure_outdated
 Group: outdated
 Expected: tests/applications/dose-tests/outdated_failure
 Input: tests/DebianPackages/sid.packages.bz2
-Cmd: ./outdated -f -e
+Cmd: ./outdated.exe -f -e
 Type: distcheck
 Printer: text
 Speed: slow
@@ -293,7 +290,7 @@ Name: failure_outdated-native
 Group: outdated
 Expected: tests/applications/dose-tests/outdated_failure-native
 Input: tests/DebianPackages/sid.packages.bz2
-Cmd: ./outdated -f -e --deb-native-arch amd64
+Cmd: ./outdated.exe -f -e --deb-native-arch amd64
 Type: distcheck
 Printer: text
 Speed: slow
@@ -302,7 +299,7 @@ Name: outdated-missing
 Group: outdated
 Expected: tests/applications/dose-tests/outdated-missing
 Input: tests/applications/outdated/outdated-missing
-Cmd: ./outdated -f -e
+Cmd: ./outdated.exe -f -e
 Type: distcheck
 Printer: text
 
@@ -310,7 +307,7 @@ Name: outdated-missing-native
 Group: outdated
 Expected: tests/applications/dose-tests/outdated-missing-native
 Input: tests/applications/outdated/outdated-missing
-Cmd: ./outdated -f -e --deb-native-arch arch1
+Cmd: ./outdated.exe -f -e --deb-native-arch arch1
 Type: distcheck
 Printer: text
 
@@ -318,7 +315,7 @@ Name: ceve_cnf
 Group: ceve
 Expected: tests/applications/dose-tests/ceve_cnf
 Input: deb://tests/DebianPackages/sid.packages.bz2
-Cmd: ./ceve -T cnf
+Cmd: ./ceve.exe -T cnf
 Type: text
 Printer: text
 Speed: slow
@@ -327,7 +324,7 @@ Name: ceve_cone_dot
 Group: ceve
 Expected: tests/applications/dose-tests/ceve_cone_dot
 Input: deb://tests/DebianPackages/sid.packages.bz2
-Cmd: ./ceve -T dot -c 3dchess
+Cmd: ./ceve.exe -T dot -c 3dchess
 Type: text
 Printer: text
 Speed: slow
@@ -336,7 +333,7 @@ Name: ceve_cone_multiarch_dot
 Group: ceve
 Expected: tests/applications/dose-tests/ceve_cone_multiarch_dot
 Input: tests/DebianPackages/sid.packages.bz2
-Cmd: ./ceve -T dot -c 3dchess:amd64 --deb-native-arch amd64 -t deb
+Cmd: ./ceve.exe -T dot -c 3dchess:amd64 --deb-native-arch amd64 -t deb
 Type: text
 Printer: text
 Speed: slow
@@ -345,7 +342,7 @@ Name: ceve_strongdep_deb_dot
 Group: ceve
 Expected: tests/applications/dose-tests/ceve_strongdep_deb_dot
 Input: tests/deb/ceve_strongdep_deb
-Cmd: ./ceve -Gstrdeps -Tdot --deb-native-arch=amd64 -t deb
+Cmd: ./ceve.exe -Gstrdeps -Tdot --deb-native-arch=amd64 -t deb
 Type: text
 Printer: text
 Speed: slow
@@ -354,7 +351,7 @@ Name: deb_buildcheck
 Group: buildcheck
 Expected: tests/applications/dose-tests/deb-buildcheck-output
 Input: tests/DebianPackages/Sid-amd64-Packages-050812.bz2 tests/DebianPackages/Sid-Sources-050812.bz2
-Cmd: ./deb-buildcheck --failures --explain --latest 1 --deb-native-arch=amd64
+Cmd: ./debBuildcheck.exe --failures --explain --latest 1 --deb-native-arch=amd64
 Type: buildcheck
 Printer: text
 ExitCode: 1
@@ -364,7 +361,7 @@ Name: deb_buildcheck_explain_successes
 Group: buildcheck
 Expected: tests/applications/dose-tests/deb_buildcheck_explain_successes_results
 Input: tests/DebianPackages/Sid-amd64-Packages-050812.bz2 tests/DebianPackages/Sid-Sources-050812.bz2
-Cmd: ./deb-buildcheck --successes --explain --latest 1 --checkonly 3dchess --deb-native-arch=amd64
+Cmd: ./debBuildcheck.exe --successes --explain --latest 1 --checkonly 3dchess --deb-native-arch=amd64
 Type: buildcheck
 Printer: text
 ExitCode: 0
@@ -374,7 +371,7 @@ Name: deb_buildcheck_cross
 Group: buildcheck
 Expected: tests/applications/dose-tests/apt-get-build-dep-armel-results
 Input: tests/DebianPackages/crossbuild-essential-armel tests/DebianPackages/Sid-amd64-Packages-050812.bz2 tests/DebianPackages/Sid-armel-Packages-050812.bz2 tests/DebianPackages/Sid-Sources-050812.bz2
-Cmd: ./deb-buildcheck --failures --successes --latest 1 --deb-native-arch=amd64 --deb-foreign-archs=armel --deb-host-arch=armel
+Cmd: ./debBuildcheck.exe --failures --successes --latest 1 --deb-native-arch=amd64 --deb-foreign-archs=armel --deb-host-arch=armel
 Type: buildcheck
 Printer: text
 Ignore: yes
@@ -385,7 +382,7 @@ Name: deb_buildcheck_profiles
 Group: buildcheck
 Expected: tests/applications/dose-tests/deb_buildcheck_profiles_results
 Input: tests/DebianPackages/deb_buildcheck_profiles_packages tests/DebianPackages/deb_buildcheck_profiles_sources
-Cmd: ./deb-buildcheck --failures --successes --deb-native-arch=amd64 --deb-profiles=stage1,nocheck
+Cmd: ./debBuildcheck.exe --failures --successes --deb-native-arch=amd64 --deb-profiles=stage1,nocheck
 Type: buildcheck
 Printer: text
 ExitCode: 0
@@ -394,7 +391,7 @@ Name: exitcode_deb_buildcheck_64_notexistent
 Group: buildcheck
 Expected: /dev/null
 Input: notexistent
-Cmd: ./deb-buildcheck
+Cmd: ./debBuildcheck.exe
 Type: buildcheck
 Printer: text
 ExitCode: 64
@@ -403,7 +400,7 @@ Name: exitcode_deb_buildcheck_64_missing
 Group: buildcheck
 Expected: /dev/null
 Input: tests/DebianPackages/deb_buildcheck_profiles_packages
-Cmd: ./deb-buildcheck --deb-native-arch=amd64
+Cmd: ./debBuildcheck.exe --deb-native-arch=amd64
 Type: buildcheck
 Printer: text
 ExitCode: 64
@@ -412,7 +409,7 @@ Name: exitcode_deb_buildcheck_64_parse_error
 Group: buildcheck
 Expected: /dev/null
 Input: tests/DebianPackages/deb_buildcheck_profiles_packages tests/cudf/legacy.cudf
-Cmd: ./deb-buildcheck --deb-native-arch=amd64
+Cmd: ./debBuildcheck.exe --deb-native-arch=amd64
 Type: buildcheck
 Printer: text
 ExitCode: 64
@@ -421,7 +418,7 @@ Name: chain_back_cross_conflict
 Group: explanationgraph
 Expected: tests/applications/dose-tests/chain-back-cross-conflict
 Input: cudf://tests/cudf/explanationgraph/chain-back-cross-conflict.cudf
-Cmd: ./distcheck -e -f --checkonly chain-back-cross-conflict
+Cmd: ./distcheck.exe -e -f --checkonly chain-back-cross-conflict
 Type: distcheck
 Printer: text
 
@@ -429,7 +426,7 @@ Name: multi_version_confluent_disjunctive
 Group: explanationgraph
 Expected: tests/applications/dose-tests/multi-version-confluent-disjunctive
 Input: cudf://tests/cudf/explanationgraph/multi-version-confluent-disjunctive.cudf
-Cmd: ./distcheck -e -f --checkonly multi-version-confluent-disjunctive
+Cmd: ./distcheck.exe -e -f --checkonly multi-version-confluent-disjunctive
 Type: distcheck
 Printer: text
 
@@ -437,7 +434,7 @@ Name: multi_version_confluent
 Group: explanationgraph
 Expected: tests/applications/dose-tests/multi-version-confluent
 Input: cudf://tests/cudf/explanationgraph/multi-version-confluent.cudf
-Cmd: ./distcheck -e -f --checkonly multi-version-confluent
+Cmd: ./distcheck.exe -e -f --checkonly multi-version-confluent
 Type: distcheck
 Printer: text
 
@@ -445,7 +442,7 @@ Name: mix_conflict_missing
 Group: explanationgraph
 Expected: tests/applications/dose-tests/mix-conflict-missing
 Input: cudf://tests/cudf/explanationgraph/mix-conflict-missing.cudf
-Cmd: ./distcheck -e -f --checkonly mix-conflict-missing
+Cmd: ./distcheck.exe -e -f --checkonly mix-conflict-missing
 Type: distcheck
 Printer: text
 
@@ -453,7 +450,7 @@ Name: cross_conflict
 Group: explanationgraph
 Expected: tests/applications/dose-tests/cross-conflict
 Input: cudf://tests/cudf/explanationgraph/cross-conflict.cudf
-Cmd: ./distcheck -e -f --checkonly cross-conflict
+Cmd: ./distcheck.exe -e -f --checkonly cross-conflict
 Type: distcheck
 Printer: text
 
@@ -461,7 +458,7 @@ Name: back_conflict
 Group: explanationgraph
 Expected: tests/applications/dose-tests/back-conflict
 Input: cudf://tests/cudf/explanationgraph/back-conflict.cudf
-Cmd: ./distcheck -e -f --checkonly back-conflict
+Cmd: ./distcheck.exe -e -f --checkonly back-conflict
 Type: distcheck
 Printer: text
 
@@ -469,7 +466,7 @@ Name: chain_conflict
 Group: explanationgraph
 Expected: tests/applications/dose-tests/chain-conflict
 Input: cudf://tests/cudf/explanationgraph/chain-conflict.cudf
-Cmd: ./distcheck -e -f --checkonly chain-conflict
+Cmd: ./distcheck.exe -e -f --checkonly chain-conflict
 Type: distcheck
 Printer: text
 
@@ -477,7 +474,7 @@ Name: conflict_missing
 Group: explanationgraph
 Expected: tests/applications/dose-tests/conflict-missing
 Input: cudf://tests/cudf/explanationgraph/conflict-missing.cudf
-Cmd: ./distcheck -e -f --checkonly conflict-missing
+Cmd: ./distcheck.exe -e -f --checkonly conflict-missing
 Type: distcheck
 Printer: text
 
@@ -485,7 +482,7 @@ Name: confluent_missing
 Group: explanationgraph
 Expected: tests/applications/dose-tests/confluent-missing
 Input: cudf://tests/cudf/explanationgraph/confluent-missing.cudf
-Cmd: ./distcheck -e -f --checkonly confluent-missing
+Cmd: ./distcheck.exe -e -f --checkonly confluent-missing
 Type: distcheck
 Printer: text
 
@@ -493,7 +490,7 @@ Name: incomplete_disjunctive_missing
 Group: incomplete
 Expected: tests/applications/dose-tests/incomplete-disjunctive-missing
 Input: cudf://tests/cudf/incomplete/incomplete-disjunctive-missing.cudf
-Cmd: ./distcheck -e -f --checkonly incomplete-disjunctive-missing
+Cmd: ./distcheck.exe -e -f --checkonly incomplete-disjunctive-missing
 Type: distcheck
 Printer: text
 
@@ -501,7 +498,7 @@ Name: incomplete_disjunctive_missing_conflict
 Group: incomplete
 Expected: tests/applications/dose-tests/incomplete-disjunctive-missing-conflict
 Input: cudf://tests/cudf/incomplete/incomplete-disjunctive-missing-conflict.cudf
-Cmd: ./distcheck -e -f --checkonly incomplete-disjunctive-missing-conflict
+Cmd: ./distcheck.exe -e -f --checkonly incomplete-disjunctive-missing-conflict
 Type: distcheck
 Printer: text
 
@@ -509,7 +506,7 @@ Name: incomplete_conjunctive_missing
 Group: incomplete
 Expected: tests/applications/dose-tests/incomplete-conjunctive-missing
 Input: cudf://tests/cudf/incomplete/incomplete-conjunctive-missing.cudf
-Cmd: ./distcheck -e -f --checkonly incomplete-conjunctive-missing
+Cmd: ./distcheck.exe -e -f --checkonly incomplete-conjunctive-missing
 Type: distcheck
 Printer: text
 
@@ -517,7 +514,7 @@ Name: incomplete_conjunctive_conflicts
 Group: incomplete
 Expected: tests/applications/dose-tests/incomplete-conjunctive-conflicts
 Input: cudf://tests/cudf/incomplete/incomplete-conjunctive-conflicts.cudf
-Cmd: ./distcheck -e -f --checkonly incomplete-conjunctive-conflicts
+Cmd: ./distcheck.exe -e -f --checkonly incomplete-conjunctive-conflicts
 Type: distcheck
 Printer: text
 
@@ -525,7 +522,7 @@ Name: virtual_package_in_multiple_versions
 Group: distcheck_versioned_provides
 Input: deb://tests/applications/dose-tests/versionend_provides/multiple_virtual
 Expected: tests/applications/dose-tests/versionend_provides/multiple_virtual.expected
-Cmd: ./distcheck --checkonly main -s
+Cmd: ./distcheck.exe --checkonly main -s
 Type: distcheck
 Printer: text
 ExitCode: 0
@@ -534,7 +531,7 @@ Name: unversioned_provides_versioned_dependency
 Group: distcheck_versioned_provides
 Input: deb://tests/applications/dose-tests/versionend_provides/unversioned_provides_versioned_dependency
 Expected: tests/applications/dose-tests/versionend_provides/unversioned_provides_versioned_dependency.expected
-Cmd: ./distcheck --checkonly main -f
+Cmd: ./distcheck.exe --checkonly main -f
 Type: distcheck
 Printer: text
 ExitCode: 1
@@ -543,7 +540,7 @@ Name: versioned_provides_unversioned_dependency
 Group: distcheck_versioned_provides
 Input: deb://tests/applications/dose-tests/versionend_provides/versioned_provides_unversioned_dependency
 Expected: tests/applications/dose-tests/versionend_provides/versioned_provides_unversioned_dependency.expected
-Cmd: ./distcheck --checkonly main -s
+Cmd: ./distcheck.exe --checkonly main -s
 Type: distcheck
 Printer: text
 ExitCode: 0
@@ -552,7 +549,7 @@ Name: unversioned_provides_versioned_conflict
 Group: distcheck_versioned_provides
 Input: deb://tests/applications/dose-tests/versionend_provides/unversioned_provides_versioned_conflict
 Expected: tests/applications/dose-tests/versionend_provides/unversioned_provides_versioned_conflict.expected
-Cmd: ./distcheck --checkonly main -s
+Cmd: ./distcheck.exe --checkonly main -s
 Type: distcheck
 Printer: text
 ExitCode: 0
@@ -561,7 +558,7 @@ Name: versioned_provides_unversioned_conflict
 Group: distcheck_versioned_provides
 Input: deb://tests/applications/dose-tests/versionend_provides/versioned_provides_unversioned_conflict
 Expected: tests/applications/dose-tests/versionend_provides/versioned_provides_unversioned_conflict.expected
-Cmd: ./distcheck --checkonly main -f
+Cmd: ./distcheck.exe --checkonly main -f
 Type: distcheck
 Printer: text
 ExitCode: 1
@@ -570,7 +567,7 @@ Name: virtual_and_real
 Group: distcheck_versioned_provides
 Input: deb://tests/applications/dose-tests/versionend_provides/virtual_and_real
 Expected: tests/applications/dose-tests/versionend_provides/virtual_and_real.expected
-Cmd: ./distcheck --checkonly main -s
+Cmd: ./distcheck.exe --checkonly main -s
 Type: distcheck
 Printer: text
 ExitCode: 0
@@ -579,7 +576,7 @@ Name: virtual_same_version
 Group: distcheck_versioned_provides
 Input: deb://tests/applications/dose-tests/versionend_provides/real_and_multiple_virtual_same_version
 Expected: tests/applications/dose-tests/versionend_provides/real_and_multiple_virtual_same_version.expected
-Cmd: ./distcheck --checkonly main -s
+Cmd: ./distcheck.exe --checkonly main -s
 Type: distcheck
 Printer: text
 ExitCode: 0
