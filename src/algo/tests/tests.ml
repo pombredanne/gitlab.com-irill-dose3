@@ -16,9 +16,9 @@ open Dose_algo
 open Dose_common
 module S = CudfAdd.Cudf_set
 
-let test_dir = "../../tests/algo"
+let test_dir = "./tests/algo"
 
-let cudf_dir = "../../tests/cudf"
+let cudf_dir = "./tests/cudf"
 
 let f_dependency = Filename.concat test_dir "dependency.cudf"
 
@@ -52,7 +52,7 @@ let f_legacy = Filename.concat cudf_dir "legacy.cudf"
 
 let f_legacy_sol = Filename.concat cudf_dir "legacy-sol.cudf"
 
-let f_debian = Filename.concat cudf_dir "debian.cudf"
+let f_debian = Filename.concat cudf_dir "../DebianPackages/debian_20201226T144309Z.cudf"
 
 let f_dominators_order = Filename.concat test_dir "dominators_order.cudf"
 
@@ -163,8 +163,8 @@ let test_coinst_legacy =
 let test_coinst_real =
   "coinst debian"
   >:: fun _ ->
-  let exim4 = Cudf.lookup_package universe_debian ("exim4", 1) in
-  let sendmail = Cudf.lookup_package universe_debian ("sendmail", 3) in
+  let exim4 = Cudf.lookup_package universe_debian ("libvtk7-java", 4585) in
+  let sendmail = Cudf.lookup_package universe_debian ("libvtk6-java", 4497) in
   let d = Depsolver.edos_coinstall universe_debian [exim4; sendmail] in
   assert_bool "pass" (not (Diagnostic.is_solution d))
 
@@ -403,18 +403,17 @@ let test_coinst_prod =
   in
   assert_equal (List.sort resl) (List.sort res_expected)
 
-(* debian testing 18/11/2009 *)
 let test_distribcheck =
   "distribcheck"
   >:: fun _ ->
   let i = Depsolver.univcheck universe_debian in
-  assert_equal 20 i
+  assert_equal 0 i
 
 let test_trim =
   "trim"
   >:: fun _ ->
   let l = Depsolver.trim universe_debian in
-  assert_equal (25606 - 20) (Cudf.universe_size l)
+  assert_equal 6393 (Cudf.universe_size l)
 
 (* check if a package the depends and provides a feature is always installable *)
 let test_selfprovide =

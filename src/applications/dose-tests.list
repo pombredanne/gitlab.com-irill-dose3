@@ -6,20 +6,10 @@
 #Type: tpye of the input/output format. Available 822, distcheck, buildcheck, text
 #Printer: printer to display differences. Available 822, text
 
-Name: apt_cudf
-Group: apt-cudf
-Expected: tests/applications/dose-tests/apt-cudf-install-i386
-Input: tests/deb/edsp/install-sarge-etch.edsp
-Cmd: ./src/applications/aptCudf.exe --conf doc/apt-cudf/apt-cudf.conf -e
-Type: edsp
-Printer: edsp
-Speed: slow
-Solver: aspcud, packup, mccs-lpsolve
-
 Name: apt_cudf_textlive
 Group: apt-cudf
 Expected: tests/applications/dose-tests/apt-cudf-install-textlive
-Input: tests/deb/edsp/textlive.edsp
+Input: tests/DebianPackages/debian_20201226T144309Z.edsp.xz
 Cmd: ./src/applications/aptCudf.exe --conf doc/apt-cudf/apt-cudf.conf
 Type: edsp
 Printer: edsp
@@ -141,7 +131,7 @@ Printer: edsp
 Name: deb_coinstall_bug_16979
 Group: distcheck
 Expected: tests/applications/dose-tests/deb-coinstall-bug-16979
-Input: --bg=tests/DebianPackages/sid.packages.bz2 tests/deb/misc/deb-install-16959.edsp
+Input: --bg=tests/DebianPackages/Packages_20201226T144309Z_amd64.xz tests/deb/misc/deb-install-16959.edsp
 Cmd: ./src/applications/debCoinstall.exe --failures --explain --deb-native-arch=amd64
 Type: deb-coinstall
 Printer: text
@@ -150,8 +140,8 @@ Speed: slow
 
 Name: distcheck_opam
 Group: distcheck
-Expected: tests/applications/dose-tests/opam_stack_overflow
-Input: opam://tests/opam/stack_overflow.opam
+Expected: tests/applications/dose-tests/opam_stack_overflow.xz
+Input: opam://tests/opam/stack_overflow.opam.xz
 Cmd: ./src/applications/distcheck.exe -f -e
 Type: distcheck
 Printer: text
@@ -160,7 +150,7 @@ ExitCode: 1
 Name: failure_distcheck
 Group: distcheck
 Expected: tests/applications/dose-tests/distcheck_test_failure
-Input: deb://tests/DebianPackages/sid.packages.bz2
+Input: deb://tests/DebianPackages/Packages_20201226T144309Z_amd64_noaspell
 Cmd: ./src/applications/distcheck.exe -f -e
 Type: distcheck
 Printer: text
@@ -169,7 +159,7 @@ ExitCode: 1
 Name: failure_distcheck_summary
 Group: distcheck
 Expected: tests/applications/dose-tests/distcheck_test_failure_summary
-Input: deb://tests/DebianPackages/sid.packages.bz2
+Input: deb://tests/DebianPackages/Packages_20201226T144309Z_amd64_noaspell
 Cmd: ./src/applications/distcheck.exe --summary
 Type: distcheck
 Printer: text
@@ -178,7 +168,7 @@ ExitCode: 1
 Name: failure_distcheck_lowmem
 Group: distcheck
 Expected: tests/applications/dose-tests/distcheck_test_failure
-Input: deb://tests/DebianPackages/sid.packages.bz2
+Input: deb://tests/DebianPackages/Packages_20201226T144309Z_amd64_noaspell
 Cmd: ./src/applications/distcheck.exe -f -e --lowmem
 Type: distcheck
 Printer: text
@@ -186,8 +176,8 @@ ExitCode: 1
 
 Name: success_distcheck
 Group: distcheck
-Expected: tests/applications/dose-tests/distcheck_test_success
-Input: deb://tests/DebianPackages/lenny.packages.bz2
+Expected: tests/applications/dose-tests/distcheck_test_success.xz
+Input: deb://tests/DebianPackages/Packages_20201226T144309Z_amd64.xz
 Cmd: ./src/applications/distcheck.exe -s
 Type: distcheck
 Printer: text
@@ -195,8 +185,8 @@ ExitCode: 0
 
 Name: success_distcheck_lowmem
 Group: distcheck
-Expected: tests/applications/dose-tests/distcheck_test_success
-Input: deb://tests/DebianPackages/lenny.packages.bz2
+Expected: tests/applications/dose-tests/distcheck_test_success.xz
+Input: deb://tests/DebianPackages/Packages_20201226T144309Z_amd64.xz
 Cmd: ./src/applications/distcheck.exe -s --lowmem
 Type: distcheck
 Printer: text
@@ -204,10 +194,10 @@ ExitCode: 0
 
 Name: checkonly_minimal_distcheck
 Group: distcheck
-Comment: We consider essential packages but we print only the code of 3dchess
+Comment: We consider essential packages but we print only the code of 2to3
 Expected: tests/applications/dose-tests/distcheck_test_minimal_checkonly
-Input: deb://tests/DebianPackages/sid.packages.bz2
-Cmd: ./src/applications/distcheck.exe -m --checkonly 3dchess -s -e
+Input: deb://tests/DebianPackages/Packages_20201226T144309Z_amd64.xz
+Cmd: ./src/applications/distcheck.exe -m --checkonly 2to3 -s -e
 Type: distcheck
 Printer: text
 ExitCode: 0
@@ -216,8 +206,8 @@ Name: checkonly_distcheck
 Group: distcheck
 Comment: We consider essential packages and we print everything
 Expected: tests/applications/dose-tests/distcheck_test_checkonly
-Input: deb://tests/DebianPackages/sid.packages.bz2
-Cmd: ./src/applications/distcheck.exe --checkonly 3dchess -s -e
+Input: deb://tests/DebianPackages/Packages_20201226T144309Z_amd64.xz
+Cmd: ./src/applications/distcheck.exe --checkonly 2to3 -s -e
 Type: distcheck
 Printer: text
 ExitCode: 0
@@ -226,8 +216,8 @@ Name: checkonly_ignore_essential_distcheck
 Group: distcheck
 Comment: We **do not** consider essential packages.
 Expected: tests/applications/dose-tests/distcheck_test_ignore_essential_checkonly
-Input: deb://tests/DebianPackages/sid.packages.bz2
-Cmd: ./src/applications/distcheck.exe --deb-ignore-essential --checkonly 3dchess -s -e
+Input: deb://tests/DebianPackages/Packages_20201226T144309Z_amd64_nogrep
+Cmd: ./src/applications/distcheck.exe --deb-ignore-essential --checkonly 2to3 -s -e
 Type: distcheck
 Printer: text
 ExitCode: 0
@@ -235,8 +225,8 @@ ExitCode: 0
 Name: checkonly_multiarch_distcheck
 Group: distcheck
 Expected: tests/applications/dose-tests/distcheck_test_checkonly_multiarch
-Input: deb://tests/DebianPackages/sid.packages.bz2
-Cmd: ./src/applications/distcheck.exe --checkonly 3dchess:amd64 -s -e --deb-native-arch amd64
+Input: deb://tests/DebianPackages/Packages_20201226T144309Z_amd64.xz
+Cmd: ./src/applications/distcheck.exe --checkonly 2to3:amd64 -s -e --deb-native-arch amd64
 Type: distcheck
 Printer: text
 ExitCode: 0
@@ -244,11 +234,11 @@ ExitCode: 0
 Name: ignore_essential_distcheck
 Group: distcheck
 Expected: tests/applications/dose-tests/distcheck_test_ignore_essential
-Input: deb://tests/DebianPackages/sid.packages.bz2
+Input: deb://tests/DebianPackages/Packages_20201226T144309Z_amd64_nogrep
 Cmd: ./src/applications/distcheck.exe --deb-ignore-essential -f -e
 Type: distcheck
 Printer: text
-ExitCode: 1
+ExitCode: 0
 
 Name: exitcode_distcheck_64_notexistent
 Group: distcheck
@@ -262,7 +252,7 @@ ExitCode: 64
 Name: exitcode_distcheck_64_parse_error
 Group: distcheck
 Expected: /dev/null
-Input: cudf://tests/DebianPackages/sid.packages.bz2
+Input: cudf://tests/DebianPackages/Packages_20201226T144309Z_amd64.xz
 Cmd: ./src/applications/distcheck.exe --checkonly a -f -e
 Type: distcheck
 Printer: text
@@ -271,8 +261,8 @@ ExitCode: 64
 Name: distcheck_coinst
 Group: distcheck
 Expected: tests/applications/dose-tests/distcheck_coinst
-Input: deb://tests/DebianPackages/sid.packages.bz2
-Cmd: ./src/applications/distcheck.exe -s -e --coinst 3dchess,supertuxkart
+Input: deb://tests/DebianPackages/Packages_20201226T144309Z_amd64.xz
+Cmd: ./src/applications/distcheck.exe -s -e --coinst 2to3,abi-compliance-checker
 Type: distcheck
 Printer: text
 ExitCode: 0
@@ -280,7 +270,7 @@ ExitCode: 0
 Name: failure_outdated
 Group: outdated
 Expected: tests/applications/dose-tests/outdated_failure
-Input: tests/DebianPackages/sid.packages.bz2
+Input: tests/DebianPackages/Packages_20201226T144309Z_amd64.xz
 Cmd: ./src/applications/outdated.exe -f -e
 Type: distcheck
 Printer: text
@@ -289,7 +279,7 @@ Speed: slow
 Name: failure_outdated-native
 Group: outdated
 Expected: tests/applications/dose-tests/outdated_failure-native
-Input: tests/DebianPackages/sid.packages.bz2
+Input: tests/DebianPackages/Packages_20201226T144309Z_amd64.xz
 Cmd: ./src/applications/outdated.exe -f -e --deb-native-arch amd64
 Type: distcheck
 Printer: text
@@ -313,8 +303,8 @@ Printer: text
 
 Name: ceve_cnf
 Group: ceve
-Expected: tests/applications/dose-tests/ceve_cnf
-Input: deb://tests/DebianPackages/sid.packages.bz2
+Expected: tests/applications/dose-tests/ceve_cnf.xz
+Input: deb://tests/DebianPackages/Packages_20201226T144309Z_amd64.xz
 Cmd: ./src/applications/ceve.exe -T cnf
 Type: text
 Printer: text
@@ -323,8 +313,8 @@ Speed: slow
 Name: ceve_cone_dot
 Group: ceve
 Expected: tests/applications/dose-tests/ceve_cone_dot
-Input: deb://tests/DebianPackages/sid.packages.bz2
-Cmd: ./src/applications/ceve.exe -T dot -c 3dchess
+Input: deb://tests/DebianPackages/Packages_20201226T144309Z_amd64.xz
+Cmd: ./src/applications/ceve.exe -T dot -c 2to3
 Type: text
 Printer: text
 Speed: slow
@@ -332,8 +322,8 @@ Speed: slow
 Name: ceve_cone_multiarch_dot
 Group: ceve
 Expected: tests/applications/dose-tests/ceve_cone_multiarch_dot
-Input: tests/DebianPackages/sid.packages.bz2
-Cmd: ./src/applications/ceve.exe -T dot -c 3dchess:amd64 --deb-native-arch amd64 -t deb
+Input: tests/DebianPackages/Packages_20201226T144309Z_amd64.xz
+Cmd: ./src/applications/ceve.exe -T dot -c 2to3:amd64 --deb-native-arch amd64 -t deb
 Type: text
 Printer: text
 Speed: slow
@@ -350,7 +340,7 @@ Speed: slow
 Name: deb_buildcheck
 Group: buildcheck
 Expected: tests/applications/dose-tests/deb-buildcheck-output
-Input: tests/DebianPackages/Sid-amd64-Packages-050812.bz2 tests/DebianPackages/Sid-Sources-050812.bz2
+Input: tests/DebianPackages/Packages_20201226T144309Z_amd64.xz tests/DebianPackages/Sources_20201226T144309Z.xz
 Cmd: ./src/applications/debBuildcheck.exe --failures --explain --latest 1 --deb-native-arch=amd64
 Type: buildcheck
 Printer: text
@@ -360,8 +350,8 @@ Speed: slow
 Name: deb_buildcheck_explain_successes
 Group: buildcheck
 Expected: tests/applications/dose-tests/deb_buildcheck_explain_successes_results
-Input: tests/DebianPackages/Sid-amd64-Packages-050812.bz2 tests/DebianPackages/Sid-Sources-050812.bz2
-Cmd: ./src/applications/debBuildcheck.exe --successes --explain --latest 1 --checkonly 3dchess --deb-native-arch=amd64
+Input: tests/DebianPackages/Packages_20201226T144309Z_amd64.xz tests/DebianPackages/Sources_20201226T144309Z.xz
+Cmd: ./src/applications/debBuildcheck.exe --successes --explain --latest 1 --checkonly a52dec --deb-native-arch=amd64
 Type: buildcheck
 Printer: text
 ExitCode: 0

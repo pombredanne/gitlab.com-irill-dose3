@@ -24,7 +24,7 @@ module Version = Dose_versioning.Debian
 
 let testdir = "./tests"
 
-let f_packages = Filename.concat testdir "DebianPackages/Packages.bz2"
+let f_packages = Filename.concat testdir "DebianPackages/Packages_20201226T144309Z_amd64.xz"
 
 let f_release = Filename.concat testdir "DebianPackages/Release"
 
@@ -618,12 +618,12 @@ let test_virtual =
          ( "provides"
          >:: fun _ ->
          try
-           let v = Debcudf.get_cudf_version tables ("ssmtp", "2.62-3") in
-           let ssmtp = Cudf.lookup_package universe ("ssmtp", v) in
+           let v = Debcudf.get_cudf_version tables ("dma", "0.11-1+deb10u1") in
+           let pkg = Cudf.lookup_package universe ("dma", v) in
            let vpkg = ("--virtual-mail-transport-agent", None) in
            let provides = CudfAdd.who_provides universe vpkg in
-           assert_equal true (List.exists (Cudf.( =% ) ssmtp) provides)
-         with Not_found -> assert_failure "ssmtp version mismatch" );
+           assert_equal true (List.exists (Cudf.( =% ) pkg) provides)
+         with Not_found -> assert_failure "pkg version mismatch" );
          ("virtual real" >:: fun _ -> ());
        ]
 
@@ -633,12 +633,12 @@ let test_conflicts =
          ( "self conflict"
          >:: fun _ ->
          try
-           let v = Debcudf.get_cudf_version tables ("ssmtp", "2.62-3") in
-           let ssmtp = Cudf.lookup_package universe ("ssmtp", v) in
+           let v = Debcudf.get_cudf_version tables ("dma", "0.11-1+deb10u1") in
+           let pkg = Cudf.lookup_package universe ("dma", v) in
            assert_equal
              true
-             (List.mem (ssmtp.Cudf.package, None) ssmtp.Cudf.conflicts)
-         with Not_found -> assert_failure "ssmtp version mismatch" );
+             (List.mem (pkg.Cudf.package, None) pkg.Cudf.conflicts)
+         with Not_found -> assert_failure "pkg version mismatch" );
        ]
 
 let test_mapping =
