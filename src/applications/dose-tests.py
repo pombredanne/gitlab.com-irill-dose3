@@ -9,6 +9,7 @@ import argparse
 from itertools import groupby
 import yaml
 import copy
+import lzma
 
 try:
     from yaml import CBaseLoader as yamlLoader
@@ -123,8 +124,13 @@ def parseyaml(f):
     return l
 
 
-def parsetext(f):
-    l = sorted(open(f).readlines())
+def parsetext(fname):
+    if fname.endswith(".xz"):
+        with lzma.open(fname, "rt") as f:
+            l = sorted(f.readlines())
+    else:
+        with open(fname) as f:
+            l = sorted(f.readlines())
     return [frozenset(sorted(e)) for e in l]
 
 
