@@ -1,6 +1,6 @@
 (library
  (name dose_common)
- (public_name dose-common)
+ (public_name dose3.common)
  (libraries extlib cudf zip bz2 re.pcre)
  (flags (:standard))
 )

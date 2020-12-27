@@ -1,7 +1,7 @@
 (library
  (name dose_algo)
- (public_name dose-algo)
- (libraries extlib cudf dose-common ocamlgraph)
+ (public_name dose3.algo)
+ (libraries extlib cudf dose3.common ocamlgraph)
  (preprocess (action (run
   %{bin:cppo} -V OCAML:%{ocaml_version} -D "OCAMLGRAPHVERSION 200" %{input-file})))
  (flags (:standard)))

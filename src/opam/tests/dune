@@ -1,5 +1,5 @@
 (executable
  (name tests)
- (libraries extlib dose-common dose-algo dose-versioning dose-pef dose-opam oUnit)
+ (libraries extlib dose3.common dose3.algo dose3.versioning dose3.pef dose3.opam oUnit)
  (modules tests)
  (flags (:standard)))
