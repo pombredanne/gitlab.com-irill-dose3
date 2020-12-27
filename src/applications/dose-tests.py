@@ -213,27 +213,20 @@ class DoseTests(unittest.TestCase):
             self.difftype = diff_text
 
     def shortDescription(self):
-        if self.comment:
-            return (
-                "Description : "
-                + self.comment
-                + "\n"
-                + "\nExpected file : %s" % self.expected
-                + "\n"
-            )
-        else:
-            s = "Test : %s" % self.name
-            s = s + "\nGroup : %s" % self.group
-            s = s + "\n" + "Cmd : " + " ".join(self.cmd)
-            if self.solver:
-                s = s + "\n" + "Solver : " + self.solver
-            s = s + "\nExpected file : %s" % self.expected
-            s = (
-                s + "\nExpected exitcode : %d" % self.exitcode
-                if self.exitcode is not None
-                else s
-            )
-            return s + "\n"
+        s = "Test : %s" % self.name
+        s = s + "\nGroup : %s" % self.group
+        if self.comment is not None:
+            s = s + "\nDescription : " + self.comment
+        s = s + "\n" + "Cmd : " + " ".join(self.cmd)
+        if self.solver:
+            s = s + "\n" + "Solver : " + self.solver
+        s = s + "\nExpected file : %s" % self.expected
+        s = (
+            s + "\nExpected exitcode : %d" % self.exitcode
+            if self.exitcode is not None
+            else s
+        )
+        return s + "\n"
 
     def runTest(self):
         test_application(self, self.expected, self.cmd, self.difftype, self.exitcode)
