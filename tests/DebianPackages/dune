@@ -1,0 +1,14 @@
+(rule
+ (target Packages_20201226T144309Z_amd64_noaspell)
+ (deps Packages_20201226T144309Z_amd64.xz)
+ (action (with-outputs-to %{target} (pipe-outputs (run unxz --to-stdout %{deps}) (run grep-dctrl --not --exact -F Package aspell)))))
+
+(rule
+ (target Packages_20201226T144309Z_amd64_nogrep)
+ (deps Packages_20201226T144309Z_amd64.xz)
+ (action (with-outputs-to %{target} (pipe-outputs (run unxz --to-stdout %{deps}) (run grep-dctrl --not --exact -F Package grep)))))
+
+(rule
+ (target debian_20201226T144309Z.cudf)
+ (deps debian_20201226T144309Z.cudf.xz)
+ (action (run unxz --keep %{deps})))
