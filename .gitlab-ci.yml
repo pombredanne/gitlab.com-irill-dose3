@@ -1,0 +1,86 @@
+variables:
+  GIT_STRATEGY: "fetch"
+  GIT_DEPTH: "1"
+
+stages:
+  - build
+  - test
+  - doc
+
+build:
+  image: ocaml/opam2
+  stage: build
+  artifacts:
+    name: "$CI_COMMIT_REF_NAME"
+    paths:
+      - _build
+    expire_in: 1 day
+  tags:
+    - gitlab-org
+  script:
+    - sudo apt install -y
+        libbz2-dev
+        libev-dev
+        libgmp-dev
+        zlib1g-dev
+        libhidapi-dev
+        grep-dctrl
+        m4 perl pkg-config
+    - opam init
+    - opam remote add opam http://opam.ocaml.org
+    - opam remote
+    - opam show dune
+    - opam depext
+    - opam install dune.2.7.1 parmap cppo extlib camlbz2 camlzip ocamlgraph extlib ounit re cudf
+    - make all
+    - opam clean
+
+test:
+  image: ocaml/opam2
+  stage: test
+  dependencies:
+    - build
+  retry: 2
+  script:
+    - sudo apt install -y
+        libbz2-dev
+        libev-dev
+        libgmp-dev
+        zlib1g-dev
+        libhidapi-dev
+        grep-dctrl
+        python3
+        m4 perl pkg-config
+    - opam init
+    - opam remote add opam http://opam.ocaml.org
+    - opam remote
+    - opam show dune
+    - opam depext
+    - opam install dune.2.7.1 parmap cppo extlib camlbz2 camlzip ocamlgraph extlib ounit re cudf
+    - make test
+
+documentation:
+  image: ocaml/opam2
+  stage: test
+  dependencies:
+    - build
+  retry: 2
+  script:
+    - sudo apt install -y
+        libbz2-dev
+        libev-dev
+        libgmp-dev
+        zlib1g-dev
+        libhidapi-dev
+        grep-dctrl
+        m4 perl pkg-config
+    - opam init
+    - opam remote add opam http://opam.ocaml.org
+    - opam remote
+    - opam show dune
+    - opam depext
+    - opam install dune.2.7.1 parmap cppo extlib camlbz2 camlzip ocamlgraph extlib ounit re cudf
+  stage: doc
+  script:
+    - make doc
+
