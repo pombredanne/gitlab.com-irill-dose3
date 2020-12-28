@@ -121,7 +121,6 @@ let dominators_tarjan graph =
     (fun v -> if G.in_degree graph v = 0 then G.add_edge graph start_pkg v)
     graph ;
   Util.Timer.start tjntimer ;
-  let module Dom = Dominator.Make_graph (G) in
 #if OCAMLGRAPHVERSION >= 200
   let module Dom = Dominator.Make_graph(struct
       include G
