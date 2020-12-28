@@ -147,15 +147,13 @@ let main () =
   let outch = if prefix = "" then stdout else open_out (prefix ^ "stats") in
   let generic =
     "Generic"
-    >::: [
-           ("  Vertex" >:: fun _ -> Printf.fprintf outch "%d" (G.nb_vertex gr));
-           ("  Edges" >:: fun _ -> Printf.fprintf outch "%d" (G.nb_edges gr));
+    >::: [ ("  Vertex" >:: fun _ -> Printf.fprintf outch "%d" (G.nb_vertex gr));
+           ("  Edges" >:: fun _ -> Printf.fprintf outch "%d" (G.nb_edges gr))
          ]
   in
   let connectivity =
     "Connectivity"
-    >::: [
-           ( "  Average Degree"
+    >::: [ ( "  Average Degree"
            >:: fun _ -> Printf.fprintf outch "%.02f" (S.averageDegree gr) );
            ( "  Density"
            >:: fun _ -> Printf.fprintf outch "%0.5f" (S.density gr) );
@@ -164,15 +162,13 @@ let main () =
            let total = float_of_int (G.nb_vertex gr) in
            let zdp = float_of_int (S.zdp gr) in
            let percent = zdp /. total *. 100. in
-           Printf.fprintf outch "%0.f (%0.2f%% of %0.f)" zdp percent total );
-         ]
+           Printf.fprintf outch "%0.f (%0.2f%% of %0.f)" zdp percent total ) ]
   in
   let scc = S.components gr in
   let scczdp = S.components zdpgr in
   let componentsSC =
     "Strongly Connected Components"
-    >::: [
-           ( "  Number of Components SC"
+    >::: [ ( "  Number of Components SC"
            >:: fun _ -> Printf.fprintf outch "%d" (S.numberComponents scc) );
            ( "  Average Components SC"
            >:: fun _ -> Printf.fprintf outch "%0.2f" (S.averageComponents scc)
@@ -184,15 +180,13 @@ let main () =
            );
            ( "  Average Components SC (zpd)"
            >:: fun _ ->
-           Printf.fprintf outch "%0.2f" (S.averageComponents scczdp) );
-         ]
+           Printf.fprintf outch "%0.2f" (S.averageComponents scczdp) ) ]
   in
   let wcc = S.weaklycomponents gr in
   let wcczdp = S.weaklycomponents zdpgr in
   let componentsWC =
     "Weakly Connected Components"
-    >::: [
-           ( "  Number of Components WC"
+    >::: [ ( "  Number of Components WC"
            >:: fun _ -> Printf.fprintf outch "%d" (S.numberComponents wcc) );
            ( "  Average Components WC"
            >:: fun _ -> Printf.fprintf outch "%0.2f" (S.averageComponents wcc)
@@ -204,26 +198,22 @@ let main () =
            );
            ( "  Average Components WC (zdp)"
            >:: fun _ ->
-           Printf.fprintf outch "%0.2f" (S.averageComponents wcczdp) );
-         ]
+           Printf.fprintf outch "%0.2f" (S.averageComponents wcczdp) ) ]
   in
   let smallworld =
     "Small World"
-    >::: [
-           ( "  Clustering Coefficient"
+    >::: [ ( "  Clustering Coefficient"
            >:: fun _ -> Printf.fprintf outch "%0.2f" (S.clustering gr) );
            ( "  Average Shortest Path Length"
            >:: fun _ ->
            Printf.fprintf outch "%0.2f" (S.averageShortestPathLength gr) );
            ( "  Average two step reach"
            >:: fun _ -> Printf.fprintf outch "%0.2f" (S.averageTwoStepReach gr)
-           );
-         ]
+           ) ]
   in
   let centrality =
     "Centrality"
-    >::: [
-           ( "  Centrality Out Degree"
+    >::: [ ( "  Centrality Out Degree"
            >:: fun _ -> Printf.fprintf outch "%0.5f" (S.centralityOutDegree gr)
            );
            ( "  Centrality In Degree"
@@ -234,34 +224,29 @@ let main () =
            Printf.fprintf outch "%0.5f" (S.centralityOutDegree zdpgr) );
            ( "  Centrality In Degree (zdp)"
            >:: fun _ ->
-           Printf.fprintf outch "%0.5f" (S.centralityInDegree zdpgr) );
-         ]
+           Printf.fprintf outch "%0.5f" (S.centralityInDegree zdpgr) ) ]
   in
   let scatterplots =
     "Scattered Plots"
     >:::
     if OptParse.Opt.get Options.combine_scatter then
-      [
-        ( "  Combined"
+      [ ( "  Combined"
         >:: fun _ ->
         saveplot2 (S.scatteredPlotBoth gr) (prefix ^ "degree.data") ;
-        print_string "Done" );
-      ]
+        print_string "Done" ) ]
     else
-      [
-        ( "  Scattered Plot In"
+      [ ( "  Scattered Plot In"
         >:: fun _ ->
         saveplot (S.scatteredPlotIn gr) (prefix ^ "indegree.data") ;
         print_string "Done" );
         ( "  Scattered Plot Out"
         >:: fun _ ->
         saveplot (S.scatteredPlotOut gr) (prefix ^ "outdegree.data") ;
-        print_string "Done" );
-          (*    "Hops Plot" >:: (fun _ ->
+        print_string "Done" )
+        (*    "Hops Plot" >:: (fun _ ->
         saveplot (S.hopsplot gr 30) "hopsplot.data"; print_string "Done" );
         *)
-        
-      ]
+       ]
   in
   let t = ref [] in
   if not (OptParse.Opt.get Options.scatterplots) then t := scatterplots :: !t ;

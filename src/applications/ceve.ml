@@ -142,12 +142,10 @@ let loadl to_cudf l =
          | None ->
              [(encname, None)]
          | Some (op, v) ->
-             [
-               ( encname,
+             [ ( encname,
                  Some
                    (Dose_pef.Pefcudf.pefcudf_op op, snd (to_cudf (encname, v)))
-               );
-             ])
+               ) ])
        l)
 
 let parse_request to_cudf l =

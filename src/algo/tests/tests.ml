@@ -52,15 +52,18 @@ let f_legacy = Filename.concat cudf_dir "legacy.cudf"
 
 let f_legacy_sol = Filename.concat cudf_dir "legacy-sol.cudf"
 
-let f_debian = Filename.concat cudf_dir "../DebianPackages/debian_20201226T144309Z.cudf"
+let f_debian =
+  Filename.concat cudf_dir "../DebianPackages/debian_20201226T144309Z.cudf"
 
 let f_dominators_order = Filename.concat test_dir "dominators_order.cudf"
 
 let f_dominators_cycle = Filename.concat test_dir "dominators_cycle.cudf"
 
-let f_is_consistent_success = Filename.concat cudf_dir "is_consistent_success.cudf"
+let f_is_consistent_success =
+  Filename.concat cudf_dir "is_consistent_success.cudf"
 
-let f_is_consistent_failure = Filename.concat cudf_dir "is_consistent_failure.cudf"
+let f_is_consistent_failure =
+  Filename.concat cudf_dir "is_consistent_failure.cudf"
 
 module NV = struct
   type t = Cudf_types.pkgname * Cudf_types.version
@@ -110,13 +113,12 @@ let solver = Depsolver.load universe
 (* These tests could be a bit more precise... *)
 let test_is_consistent =
   "is_consistent"
-  >::: [
-         ( "success"
+  >::: [ ( "success"
          >:: fun _ ->
          let universe = load_univ f_is_consistent_success in
          let d = Depsolver.is_consistent universe in
          match d with
-         | {Diagnostic.result = Diagnostic.Success _; _ }->
+         | {Diagnostic.result = Diagnostic.Success _; _} ->
              (* Diagnostic.printf ~failure:true ~success:true ~explain:true d; *)
              assert_bool "pass" true
          | {Diagnostic.result = Diagnostic.Failure _; _} ->
@@ -131,8 +133,7 @@ let test_is_consistent =
              assert_failure "fail"
          | {Diagnostic.result = Diagnostic.Failure _; _} ->
              (* Diagnostic.printf ~failure:true ~success:true ~explain:true d; *)
-             assert_bool "pass" true );
-       ]
+             assert_bool "pass" true ) ]
 
 let test_install =
   "install"
@@ -241,10 +242,8 @@ let test_keep_package =
       (SetPKG.of_list (Diagnostic.get_installationset d))
   in
   "keep package"
-  >::: [
-         ("not installed" >:: fun _ -> test false);
-         ("installed" >:: fun _ -> test true);
-       ]
+  >::: [ ("not installed" >:: fun _ -> test false);
+         ("installed" >:: fun _ -> test true) ]
 
 let test_keep_version =
   let test installed =
@@ -284,10 +283,8 @@ let test_keep_version =
         (SetPKG.of_list (Diagnostic.get_installationset d))
   in
   "keep version"
-  >::: [
-         ("installed" >:: fun _ -> test true);
-         ("not installed" >:: fun _ -> test false);
-       ]
+  >::: [ ("installed" >:: fun _ -> test true);
+         ("not installed" >:: fun _ -> test false) ]
 
 let test_keep_broken =
   "keep package broken"
@@ -379,12 +376,10 @@ let test_coinst_prod =
   let b1 = Cudf.lookup_package universe ("b", 1) in
   let b2 = Cudf.lookup_package universe ("b", 2) in
   let res_expected =
-    [
-      (List.sort [a1; b1], false);
+    [ (List.sort [a1; b1], false);
       (List.sort [a1; b2], true);
       (List.sort [a2; b1], true);
-      (List.sort [a2; b2], false);
-    ]
+      (List.sort [a2; b2], false) ]
   in
   let dl = Depsolver.edos_coinstall_prod universe [al; bl] in
   let resl =
@@ -522,15 +517,11 @@ let test_depclean =
       Cudf.default_package with
       Cudf.package = "d";
       depends =
-        [
-          [
-            ("a", None);
+        [ [ ("a", None);
             ("broken", None);
             ("missingd", None);
-            ("deepbroken", None);
-          ];
-          [("c", None); ("e", None); ("f", None)];
-        ];
+            ("deepbroken", None) ];
+          [("c", None); ("e", None); ("f", None)] ];
     }
   in
   let e =
@@ -567,44 +558,34 @@ let test_depclean =
     ) res;
     *)
   let expected =
-    [
-      ( d,
-        [
-          (* depends via a virtual package on a broken package *)
-            ( [
-                ("a", None);
-                ("broken", None);
-                ("missingd", None);
-                ("deepbroken", None);
-              ],
-              ("deepbroken", None),
-              [e] );
+    [ ( d,
+        [ (* depends via a virtual package on a broken package *)
+          ( [ ("a", None);
+              ("broken", None);
+              ("missingd", None);
+              ("deepbroken", None) ],
+            ("deepbroken", None),
+            [e] );
           (* depends on a missing package *)
-            ( [
-                ("a", None);
-                ("broken", None);
-                ("missingd", None);
-                ("deepbroken", None);
-              ],
-              ("missingd", None),
-              [] );
+          ( [ ("a", None);
+              ("broken", None);
+              ("missingd", None);
+              ("deepbroken", None) ],
+            ("missingd", None),
+            [] );
           (* a direct dependency on a broken package *)
-            ( [
-                ("a", None);
-                ("broken", None);
-                ("missingd", None);
-                ("deepbroken", None);
-              ],
-              ("broken", None),
-              [b] );
+          ( [ ("a", None);
+              ("broken", None);
+              ("missingd", None);
+              ("deepbroken", None) ],
+            ("broken", None),
+            [b] );
           (* depends via a real package on a broken package *)
-            ([("c", None); ("e", None); ("f", None)], ("e", None), [e]);
+          ([("c", None); ("e", None); ("f", None)], ("e", None), [e]);
           (* depends on a package that has a conflict with another package *)
-            ([("c", None); ("e", None); ("f", None)], ("c", None), [c]);
-        ],
+          ([("c", None); ("e", None); ("f", None)], ("c", None), [c]) ],
         [] );
-      (c, [], [(("missingc", None), []) (* (("broken",None),[b]); *)]);
-    ]
+      (c, [], [(("missingc", None), []) (* (("broken",None),[b]); *)]) ]
   in
   (*
     SetPKG.assert_equal 
@@ -615,8 +596,7 @@ let test_depclean =
 
 let test_depsolver =
   "depsolver"
-  >::: [
-         test_install;
+  >::: [ test_install;
          test_coinst_real;
          test_coinst_legacy;
          test_coinst_prod;
@@ -635,8 +615,7 @@ let test_depsolver =
          test_depclean;
          test_is_consistent;
          test_keep_package;
-         test_keep_version;
-       ]
+         test_keep_version ]
 
 module PKGTUPLE = struct
   type t = Cudf.package * Cudf.package
@@ -699,12 +678,10 @@ let strongdep_simple =
   "strongdep simple"
   >:: fun _ ->
   let edge_list =
-    [
-      (("cc", 1), ("ee", 1));
+    [ (("cc", 1), ("ee", 1));
       (("aa", 1), ("ee", 1));
       (("aa", 1), ("dd", 1));
-      (("bb", 1), ("ee", 1));
-    ]
+      (("bb", 1), ("ee", 1)) ]
   in
   test_strong f_strongdeps_simple edge_list
 
@@ -712,13 +689,11 @@ let strongdep_conflict =
   "strongdep conflict"
   >:: fun _ ->
   let edge_list =
-    [
-      (("cc", 2), ("ee", 1));
+    [ (("cc", 2), ("ee", 1));
       (("aa", 1), ("bb", 1));
       (("aa", 1), ("ee", 1));
       (("aa", 1), ("dd", 1));
-      (("bb", 1), ("ee", 1));
-    ]
+      (("bb", 1), ("ee", 1)) ]
   in
   test_strong f_strongdeps_conflict edge_list
 
@@ -732,8 +707,7 @@ let strongdep_conj =
   "strongdep conj"
   >:: fun _ ->
   let edge_list =
-    [
-      (("aa", 1), ("bb", 1));
+    [ (("aa", 1), ("bb", 1));
       (("aa", 1), ("dd", 1));
       (("aa", 1), ("ee", 1));
       (("aa", 1), ("ff", 1));
@@ -741,8 +715,7 @@ let strongdep_conj =
       (("bb", 1), ("ff", 1));
       (("cc", 1), ("ee", 1));
       (("cc", 1), ("ff", 1));
-      (("ee", 1), ("ff", 1));
-    ]
+      (("ee", 1), ("ff", 1)) ]
   in
   test_strong f_strongdeps_conj edge_list
 
@@ -760,13 +733,11 @@ let strongdep_detrans =
   "strongdep detrans"
   >:: fun _ ->
   let edge_list =
-    [
-      (("aa", 1), ("bb", 1));
+    [ (("aa", 1), ("bb", 1));
       (("aa", 1), ("dd", 1));
       (("bb", 1), ("ee", 1));
       (("cc", 1), ("ee", 1));
-      (("ee", 1), ("ff", 1));
-    ]
+      (("ee", 1), ("ff", 1)) ]
   in
   test_strong ~transitive:false f_strongdeps_conj edge_list
 
@@ -774,12 +745,10 @@ let strongcfl_simple =
   "strongcfl simple"
   >:: fun _ ->
   let edge_list =
-    [
-      (("bravo", 1), ("alpha", 1));
+    [ (("bravo", 1), ("alpha", 1));
       (("quebec", 1), ("alpha", 1));
       (("papa", 1), ("bravo", 1));
-      (("quebec", 1), ("papa", 1));
-    ]
+      (("quebec", 1), ("papa", 1)) ]
   in
   test_strongcfl f_strongcfl_simple edge_list
 
@@ -791,13 +760,11 @@ let strongcfl_triangle =
 
 let test_strongdep =
   "strong dependencies"
-  >::: [
-         strongdep_simple;
+  >::: [ strongdep_simple;
          strongdep_conflict;
          strongdep_cycle;
          strongdep_conj;
-         strongdep_deep_dsj;
-       ]
+         strongdep_deep_dsj ]
 
 let test_strongcfl =
   "strong conflicts" >::: [strongcfl_simple; strongcfl_triangle]
@@ -874,13 +841,11 @@ let test_dominators_tarjan_cycle =
   in
   let dom_univ = Cudf.load_universe dom_pkglist in
   let edges =
-    [
-      (("a1", 1), ("a2", 1));
+    [ (("a1", 1), ("a2", 1));
       (("a1", 1), ("a3", 1));
       (("a1", 1), ("a7", 1));
       (("a3", 1), ("a4/a6", 1));
-      (("a4/a6", 1), ("a5", 1));
-    ]
+      (("a4/a6", 1), ("a5", 1)) ]
   in
   let edges_packages =
     List.map
@@ -915,16 +880,14 @@ let test_dominators_tarjan_legacy =
   in
   let dom_univ = Cudf.load_universe dom_pkglist in
   let edges =
-    [
-      (("bicycle/user", 1), ("bike-tire", 1));
+    [ (("bicycle/user", 1), ("bike-tire", 1));
       (("bicycle/user", 1), ("pedal", 1));
       (("bicycle/user", 1), ("seat", 1));
       (("car", 1), ("battery", 3));
       (("gasoline-engine", 1), ("turbo", 1));
       (("window", 3), ("glass", 2));
       (("window", 2), ("glass", 1));
-      (("bike-tire", 1), ("rim", 1));
-    ]
+      (("bike-tire", 1), ("rim", 1)) ]
   in
   let edges_packages =
     List.map
@@ -979,12 +942,10 @@ let test_dominators_direct_order =
 
 let test_dominators =
   "dominators algorithms"
-  >::: [
-         test_dominators_tarjan_order;
+  >::: [ test_dominators_tarjan_order;
          test_dominators_tarjan_cycle;
          test_dominators_tarjan_legacy;
-         test_dominators_direct_order;
-       ]
+         test_dominators_direct_order ]
 
 let test_defaultgraphs =
   "default graphs algorithms" >::: [ (* test_dependency_graph *) ]
@@ -1003,24 +964,20 @@ let test_dimacs =
 
 let test_clause_dump =
   "cnf/dimacs output"
-  >::: [
-         test_cnf;
-           (* XXX remove this test for the moment... it should be checked *)
-           (* test_dimacs ; *)
-         
-       ]
+  >::: [ test_cnf
+         (* XXX remove this test for the moment... it should be checked *)
+         (* test_dimacs ; *)
+        ]
 
 let all =
   "all tests"
-  >::: [
-         test_depsolver;
+  >::: [ test_depsolver;
          test_strongdep;
          test_strongcfl;
          test_defaultgraphs;
-         test_dominators;
-           (* test_clause_dump ; *)
-         
-       ]
+         test_dominators
+         (* test_clause_dump ; *)
+        ]
 
 let main () = OUnit.run_test_tt_main all
 

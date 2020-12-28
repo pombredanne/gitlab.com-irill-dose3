@@ -308,10 +308,8 @@ let src2pkg ?(dropalternatives = false) ?(profiles = []) ?(noindep = false)
    * depend on build-essential *)
   let build_essential =
     if buildarch <> hostarch then
-      [
-        [(("build-essential", Some buildarch), None)];
-        [(("crossbuild-essential-" ^ hostarch, Some buildarch), None)];
-      ]
+      [ [(("build-essential", Some buildarch), None)];
+        [(("crossbuild-essential-" ^ hostarch, Some buildarch), None)] ]
     else [[(("build-essential", Some buildarch), None)]]
   in
   new Packages.package

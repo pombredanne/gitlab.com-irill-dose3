@@ -355,9 +355,8 @@ let loadlp ?native_arch ?package_arch tables l =
 
 let preamble =
   let l =
-    [
-      (* name,number,type,architecture are mandatory properties -- no default *)
-        ("name", `String None);
+    [ (* name,number,type,architecture are mandatory properties -- no default *)
+      ("name", `String None);
       ("number", `String None);
       ("type", `String None);
       ("architecture", `String None);
@@ -371,8 +370,7 @@ let preamble =
       ("filename", `String (Some ""));
       ("installedsize", `Int (Some 0));
       ("multiarch", `String (Some ""));
-      ("native", `Int (Some 0));
-    ]
+      ("native", `Int (Some 0)) ]
   in
   CudfAdd.add_properties Cudf.default_preamble l
 
@@ -457,8 +455,7 @@ let add_extra ?native_arch extras tables pkg =
           None
       | e ->
           e)
-    [
-      priority;
+    [ priority;
       name;
       architecture;
       number;
@@ -468,8 +465,7 @@ let add_extra ?native_arch extras tables pkg =
       recommends;
       replaces;
       essential;
-      native;
-    ]
+      native ]
   @ l
 
 let add_inst inst pkg = inst || Packages.is_installed pkg
@@ -567,58 +563,74 @@ let tocudf tables ?(options = default_options) ?(inst = false) pkg =
             (* XXX: This code does not correctly handle versioned provides, nor
              * versioned constraints. *)
             let selfconflict = function
-              | ((n,_),None) -> (n = pkg#name) || List.exists (fun ((p,_),_) -> p=n) pkg#provides
-              | ((n,_),_)    -> (n = pkg#name)
+              | ((n, _), None) ->
+                  n = pkg#name
+                  || List.exists (fun ((p, _), _) -> p = n) pkg#provides
+              | ((n, _), _) ->
+                  n = pkg#name
             in
             let realpackage = Util.StringHashtbl.mem tables.unit_table in
             (* XXX : Duplicated conflicts ! *)
             bind (native_arch :: options.foreign) (fun arch ->
-              bind originalconflicts (fun ((n,a),c) ->
-                (*
+                bind originalconflicts (fun ((n, a), c) ->
+                    (*
                 debug "M-A-Same: examining pkg %s, conflicting with package %s (self confl = %b)" pkg.name n (selfconflict ((n,a),c));
                 *)
-                match selfconflict ((n,a),c) with
-                | false ->
-                    let l = match realpackage n, c with
-                    | false, Some(_) -> [] (* real conflict on non-existent package, drop it *)
-                    | _ -> [((n,a),c)]     (* real conflict or virtual conflict *)
-                    in loadl ~native_arch ~package_arch:arch tables l
-                | true ->                  (* self conflict *)
-                    (* We have a Multi-Arch: Same package A whose Conflicts
-                     * matches itself, either the real package or a virtual
-                     * provides. For non-virtual packages, things are easy, we
-                     * can just drop the Conflicts, since self-conflicts are
-                     * supposed to be ignored, and this avoids the nastiness
-                     * that's to follow.
-                     *
-                     * However, if Conflicts is a virtual package (regardless
-                     * of whether it is also a real package), we need to be
-                     * very careful. We want to conflict with every other
-                     * provider of that virtual package, but not ourselves, not
-                     * even other architectures, which means we cannot conflict
-                     * with --virtual-foo:arch (cudf will allow A:arch1 to
-                     * conflict with A:arch1, but not A:arch2).  Thus we must
-                     * expand out any self-conflicting virtual Conflicts to the
-                     * real packages providing them, with extra care taken in
-                     * case the package name is both real and virtual (we would
-                     * otherwise get the desired foo:arch with an undesired
-                     * --virtual-foo:arch, the very thing we are trying to get
-                     * rid of!). Thus we make sure to call add_arch_info
-                     * manually here rather than loadl on the whole result in
-                     * order to bypass the virtual_table check. *)
-                    (*debug "M-A-Same: pkg %s has a self-conflict via package: %s" pkg#name n;*)
-                    try
-                      List.filter_map (fun (pn,_) ->
-                        if pn <> pkg#name then begin
-                          (*debug "M-A-Same: adding conflict on real package %s for %s" pn pkg#name; *)
-                          let encname = add_arch_info ~native_arch ~package_arch:arch (pn,a) in
-                          Some(encname, None)
-                        end else None
-                      ) ((if realpackage n then [(n,c)] else []) @
-                         (SSet.elements !(OcamlHashtbl.find tables.virtual_table n)))
-                    with Not_found -> [] (* self conflict without virtual package *)
-              )
-              )
+                    match selfconflict ((n, a), c) with
+                    | false ->
+                        let l =
+                          match (realpackage n, c) with
+                          | (false, Some _) ->
+                              []
+                              (* real conflict on non-existent package, drop it *)
+                          | _ ->
+                              [((n, a), c)]
+                          (* real conflict or virtual conflict *)
+                        in
+                        loadl ~native_arch ~package_arch:arch tables l
+                    | true -> (
+                      try
+                        (* self conflict *)
+                        (* We have a Multi-Arch: Same package A whose Conflicts
+                         * matches itself, either the real package or a virtual
+                         * provides. For non-virtual packages, things are easy, we
+                         * can just drop the Conflicts, since self-conflicts are
+                         * supposed to be ignored, and this avoids the nastiness
+                         * that's to follow.
+                         *
+                         * However, if Conflicts is a virtual package (regardless
+                         * of whether it is also a real package), we need to be
+                         * very careful. We want to conflict with every other
+                         * provider of that virtual package, but not ourselves, not
+                         * even other architectures, which means we cannot conflict
+                         * with --virtual-foo:arch (cudf will allow A:arch1 to
+                         * conflict with A:arch1, but not A:arch2).  Thus we must
+                         * expand out any self-conflicting virtual Conflicts to the
+                         * real packages providing them, with extra care taken in
+                         * case the package name is both real and virtual (we would
+                         * otherwise get the desired foo:arch with an undesired
+                         * --virtual-foo:arch, the very thing we are trying to get
+                         * rid of!). Thus we make sure to call add_arch_info
+                         * manually here rather than loadl on the whole result in
+                         * order to bypass the virtual_table check. *)
+                        (*debug "M-A-Same: pkg %s has a self-conflict via package: %s" pkg#name n;*)
+                        List.filter_map
+                          (fun (pn, _) ->
+                            if pn <> pkg#name then
+                              (*debug "M-A-Same: adding conflict on real package %s for %s" pn pkg#name; *)
+                              let encname =
+                                add_arch_info
+                                  ~native_arch
+                                  ~package_arch:arch
+                                  (pn, a)
+                              in
+                              Some (encname, None)
+                            else None)
+                          ( (if realpackage n then [(n, c)] else [])
+                          @ SSet.elements
+                              !(OcamlHashtbl.find tables.virtual_table n) )
+                      with Not_found -> [] )
+                    (* self conflict without virtual package *)))
       in
       multiarchconflicts @ multiarchconstraints
     in

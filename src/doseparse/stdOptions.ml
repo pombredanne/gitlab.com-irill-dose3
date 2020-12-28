@@ -149,14 +149,12 @@ module DistcheckOptions = struct
   let summary = StdOpt.store_true ()
 
   let default_options =
-    [
-      "success";
+    [ "success";
       "failure";
       "explain";
       "explain-minimal";
       "explain-condense";
-      "summary";
-    ]
+      "summary" ]
 
   let group = ref None
 
@@ -436,8 +434,7 @@ module DistribOptions = struct
   let opam_profiles = str_list_option ()
 
   let default_options =
-    [
-      "deb-native-arch";
+    [ "deb-native-arch";
       "deb-host-arch";
       "deb-foreign-archs";
       "deb-ignore-essential";
@@ -447,8 +444,7 @@ module DistribOptions = struct
       "deb-profiles";
       "opam-switch";
       "opam-switches";
-      "opam-profiles";
-    ]
+      "opam-profiles" ]
 
   let set_deb_options () =
     let native = Opt.opt deb_native_arch in

@@ -159,8 +159,7 @@ module SyntacticDependencyGraph = struct
 
       let vertex_name v = string_of_int (G.V.hash v)
 
-      let graph_attributes _ =
-        [`Rankdir `LeftToRight (* ; `Concentrate true *)]
+      let graph_attributes _ = [`Rankdir `LeftToRight (* ; `Concentrate true *)]
 
       let get_subgraph _ = None
 
@@ -219,13 +218,11 @@ module SyntacticDependencyGraph = struct
               | _ ->
                   `Style `Solid
             in
-            [
-              style;
+            [ style;
               `Label
                 (CudfAdd.string_of
                    (CudfAdd.pp_vpkglist !default_pp)
-                   (List.unique vpkgs));
-            ]
+                   (List.unique vpkgs)) ]
         | PkgE.Conflict _ ->
             [`Color 0xFF0000; `Style `Solid; `Dir `None; `Label "#"]
         | PkgE.Condensed ->
@@ -253,8 +250,7 @@ module SyntacticDependencyGraph = struct
       (G)
       (struct
         let vertex_properties =
-          [
-            ("package", "string", None);
+          [ ("package", "string", None);
             ("version", "string", None);
             ("architecture", "string", None);
             ("type", "string", None);
@@ -262,8 +258,7 @@ module SyntacticDependencyGraph = struct
             ("sourcenumber", "string", None);
             ("multiarch", "string", None);
             ("realpackage", "string", None);
-            ("realversion", "string", None);
-          ]
+            ("realversion", "string", None) ]
 
         let edge_properties =
           [("vpkglist", "string", None); ("binaries", "string", None)]
@@ -550,8 +545,7 @@ module PackageGraph = struct
       (G)
       (struct
         let vertex_properties =
-          [
-            ("package", "string", None);
+          [ ("package", "string", None);
             ("version", "string", None);
             ("architecture", "string", None);
             ("type", "string", None);
@@ -559,8 +553,7 @@ module PackageGraph = struct
             ("sourcenumber", "string", None);
             ("multiarch", "string", None);
             ("realpackage", "string", None);
-            ("realversion", "string", None);
-          ]
+            ("realversion", "string", None) ]
 
         let edge_properties =
           [("vpkglist", "string", None); ("binaries", "string", None)]

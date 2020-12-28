@@ -30,12 +30,10 @@ let run () =
   List.fold_left
     Benchmark.merge
     []
-    [
-      strongdeps universe;
+    [ strongdeps universe;
       (* strongconflicts universe; *)
-        univcheck universe;
+      univcheck universe;
       load universe;
-      trim universe;
-    ]
+      trim universe ]
 
 let _ = ExtBenchmark.main run

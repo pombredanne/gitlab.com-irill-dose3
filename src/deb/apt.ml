@@ -100,8 +100,7 @@ let parse_request_apt s =
   let suite = ref None in
   (* XXX we parse a lot of options, but we do not handle them ... *)
   let options =
-    [
-      ("-t", Arg.String (fun l -> suite := Some l), "");
+    [ ("-t", Arg.String (fun l -> suite := Some l), "");
       ("-s", Arg.Unit (fun _ -> ()), "");
       ("-y", Arg.Unit (fun _ -> ()), "");
       ("-v", Arg.Unit (fun _ -> ()), "");
@@ -111,8 +110,7 @@ let parse_request_apt s =
       ("--no-install-recommends", Arg.Unit (fun _ -> ()), "");
       ("--install-recommends", Arg.Unit (fun _ -> ()), "");
       ("--no-upgrade", Arg.Unit (fun _ -> ()), "");
-      ("--no-remove", Arg.Unit (fun _ -> ()), "");
-    ]
+      ("--no-remove", Arg.Unit (fun _ -> ()), "") ]
   in
   let reqlist = ref [] in
   let anon s = reqlist := s :: !reqlist in
@@ -142,23 +140,21 @@ let parse_request_aptitude s =
   let suite = ref None in
   (* XXX we parse a lot of options, but we do not handle them ... *)
   let options =
-    [
-      ("-t", Arg.String (fun l -> suite := Some l), "");
+    [ ("-t", Arg.String (fun l -> suite := Some l), "");
       (* default suite *)
-        ("-s", Arg.Unit (fun _ -> ()), "");
+      ("-s", Arg.Unit (fun _ -> ()), "");
       ("-y", Arg.Unit (fun _ -> ()), "");
       ("-v", Arg.Unit (fun _ -> ()), "");
       ("--full-resolver", Arg.Unit (fun _ -> ()), "");
       ("--safe-resolver", Arg.Unit (fun _ -> ()), "");
       ("-f", Arg.Unit (fun _ -> ()), "");
       (* fix-broken *)
-        ("-r", Arg.Unit (fun _ -> ()), "");
+      ("-r", Arg.Unit (fun _ -> ()), "");
       (* with-reccomends *)
-        ("--with-recommends", Arg.Unit (fun _ -> ()), "");
+      ("--with-recommends", Arg.Unit (fun _ -> ()), "");
       ("-R", Arg.Unit (fun _ -> ()), "");
       (* without-reccomends *)
-        ("--without-recommends", Arg.Unit (fun _ -> ()), "");
-    ]
+      ("--without-recommends", Arg.Unit (fun _ -> ()), "") ]
   in
   let reqlist = ref [] in
   let anon s = reqlist := s :: !reqlist in

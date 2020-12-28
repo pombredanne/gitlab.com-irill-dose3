@@ -7,7 +7,7 @@ DIST_TARBALL = $(DIST_DIR).tar.gz
 apps:
 	@dune build
 
-files=$(shell find src/ \( -name "*.ml" -o -name "*.mli"  -o -name "*.mlt" \) -not -path "src/experimental/*" -type f -print)
+files=$(shell find src/ \( -name "*.ml" -o -name "*.mli"  -o -name "*.mlt" -not -name "src/algo/dominators.ml" \) -not -path "src/experimental/*" -type f -print)
 
 fmt:
 	ocamlformat --enable-outside-detected-project --inplace ${files}

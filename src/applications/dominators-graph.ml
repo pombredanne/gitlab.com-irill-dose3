@@ -118,22 +118,18 @@ let default_options = function
 let main () =
   let posargs = OptParse.OptParser.parse_argv Options.options in
   let timers =
-    [
-      "Strongdeps_int.strong";
+    [ "Strongdeps_int.strong";
       "Strongdeps_int.conjdep";
       "Algo.Dominators.dom_transitive_reduction";
       "Algo.Dominators.sd_transitive_reduction";
       "Algo.Dominators.dominators_direct";
-      "Algo.Dominators.dominators_tarjan";
-    ]
+      "Algo.Dominators.dominators_tarjan" ]
   in
   let bars =
-    [
-      "Strongdeps_int.main";
+    [ "Strongdeps_int.main";
       "Strongdeps_int.conj";
       "Algo.dominators";
-      "Defaultgraph.GraphOper.transitive_reduction";
-    ]
+      "Defaultgraph.GraphOper.transitive_reduction" ]
   in
   StdDebug.enable_debug (OptParse.Opt.get Options.verbose) ;
   Util.Debug.disable "Depsolver_int" ;

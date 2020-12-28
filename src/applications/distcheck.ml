@@ -81,12 +81,10 @@ module Options = struct
     List.fold_left
       List.remove
       StdOptions.DistribOptions.default_options
-      [
-        "deb-host-arch";
+      [ "deb-host-arch";
         "deb-drop-b-d-indep";
         "deb-drop-b-d-arch";
-        "deb-profiles";
-      ]
+        "deb-profiles" ]
   in
   StdOptions.DistribOptions.add_debian_options ~default options ;
   StdOptions.DistribOptions.add_opam_options ~default options
@@ -319,14 +317,12 @@ let main () =
 ;;
 StdUtils.if_application
   ~alternatives:
-    [
-      "debcheck";
+    [ "debcheck";
       "dose-debcheck";
       "dose-distcheck";
       "eclipsecheck";
       "dose-eclipsecheck";
       "rpmcheck";
-      "dose-rpmcheck";
-    ]
+      "dose-rpmcheck" ]
   "distcheck"
   main

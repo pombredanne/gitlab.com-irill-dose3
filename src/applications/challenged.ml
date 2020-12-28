@@ -432,11 +432,6 @@ let main () =
 ;;
 StdUtils.if_application
   ~alternatives:
-    [
-      "dose-challenged";
-      "dose3-challenged";
-      "edos-challenged";
-      "deb-challenged";
-    ]
+    ["dose-challenged"; "dose3-challenged"; "edos-challenged"; "deb-challenged"]
   "challenged"
   main

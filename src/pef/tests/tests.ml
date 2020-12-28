@@ -18,8 +18,7 @@ let parse_pef_vpkgformula =
     Dose_pef.Packages.get_field_value ~parse:f ~par ~field:("Depends", None)
   in
   let returns = returns_result function_to_test in
-  [
-    ( "depends empty",
+  [ ( "depends empty",
       [("Depends", (Dose_common.Format822.dummy_loc, ""))],
       returns ("Depends", []) );
     ( "depends simple",
@@ -45,8 +44,7 @@ let parse_pef_vpkgformula =
       returns
         ( "Depends",
           [[(("a", None), None); (("b", None), None)]; [(("c", None), None)]]
-        ) );
-  ]
+        ) ) ]
 
 let parse_pef_builddepsformula =
   let function_to_test par =
@@ -62,8 +60,7 @@ let parse_pef_builddepsformula =
   in
   let returns = returns_result function_to_test in
   (* let raises  = raises_failure function_to_test in *)
-  [
-    ( "build depends empty",
+  [ ( "build depends empty",
       [("BuildDepends", (Dose_common.Format822.dummy_loc, ""))],
       returns ("BuildDepends", []) );
     ( "build depends simple",
@@ -78,20 +75,14 @@ let parse_pef_builddepsformula =
       returns
         ("BuildDepends", [[((("a", None), None), [], [[(true, "prof")]])]]) );
     ( "build depends cnf profile filter",
-      [
-        ( "BuildDepends",
-          (Dose_common.Format822.dummy_loc, "a <prof1> <!prof2 prof3>") );
-      ],
+      [ ( "BuildDepends",
+          (Dose_common.Format822.dummy_loc, "a <prof1> <!prof2 prof3>") ) ],
       returns
         ( "BuildDepends",
-          [
-            [
-              ( (("a", None), None),
+          [ [ ( (("a", None), None),
                 [],
-                [[(true, "prof1")]; [(false, "prof2"); (true, "prof3")]] );
-            ];
-          ] ) );
-  ]
+                [[(true, "prof1")]; [(false, "prof2"); (true, "prof3")]] ) ] ]
+        ) ) ]
 
 let parse_pef_archlist =
   let function_to_test par =
@@ -105,11 +96,9 @@ let parse_pef_archlist =
   in
   let returns = returns_result function_to_test in
   (* let raises  = raises_failure function_to_test in *)
-  [
-    ( "architectures",
+  [ ( "architectures",
       [("Architectures", (Dose_common.Format822.dummy_loc, "arch1 arch2"))],
-      returns ("Architectures", ["arch1"; "arch2"]) );
-  ]
+      returns ("Architectures", ["arch1"; "arch2"]) ) ]
 
 let pefcudf_loadl =
   let packagelist =
@@ -123,8 +112,7 @@ let pefcudf_loadl =
     returns_result (function_to_test ?arch ~archs)
   in
   (* let raises  = raises_failure function_to_test in *)
-  [
-    ("loadl simple", [(("a", None), None)], returns [("a", None)]);
+  [ ("loadl simple", [(("a", None), None)], returns [("a", None)]);
     ( "loadl simple arch",
       [(("a", Some "arch"), None)],
       returns [("a%3aarch", None)] );
@@ -133,8 +121,7 @@ let pefcudf_loadl =
       returns
         ~arch:"arch1"
         ~archs:["arch1"; "arch2"]
-        [("a%3aarch1", None); ("a%3aarch2", None)] );
-  ]
+        [("a%3aarch1", None); ("a%3aarch2", None)] ) ]
 
 let make_test_cases triplets =
   List.map
@@ -144,12 +131,10 @@ let make_test_cases triplets =
 
 let test_parsing =
   "test_parsing"
-  >::: [
-         "test vpkgformula" >::: make_test_cases parse_pef_vpkgformula;
+  >::: [ "test vpkgformula" >::: make_test_cases parse_pef_vpkgformula;
          "test builddepsformula"
          >::: make_test_cases parse_pef_builddepsformula;
-         "test archlist" >::: make_test_cases parse_pef_archlist;
-       ]
+         "test archlist" >::: make_test_cases parse_pef_archlist ]
 
 let test_pefcudf =
   "test_pefcudf" >::: ["test loadl" >::: make_test_cases pefcudf_loadl]

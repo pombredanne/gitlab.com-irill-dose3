@@ -28,9 +28,8 @@ end)
  * to be quickly able to find changes *)
 let cpulist =
   ref
-    [
-      (* lines 19..25 *)
-        "i386";
+    [ (* lines 19..25 *)
+      "i386";
       "ia64";
       "alpha";
       "amd64";
@@ -38,26 +37,26 @@ let cpulist =
       "arm";
       "arm64";
       (* lines 26..31 *)
-        "avr32";
+      "avr32";
       "hppa";
       "m32r";
       "m68k";
       "mips";
       "mipsel";
       (* lines 32..36 *)
-        "mipsr6";
+      "mipsr6";
       "mipsr6el";
       "mips64";
       "mips64el";
       "mips64r6";
       (* lines 37..41 *)
-        "mips64r6el";
+      "mips64r6el";
       "nios2";
       "or1k";
       "powerpc";
       "powerpcel";
       (* lines 42..48 *)
-        "ppc64";
+      "ppc64";
       "ppc64el";
       "s390";
       "s390x";
@@ -65,11 +64,10 @@ let cpulist =
       "sh3eb";
       "sh4";
       (* lines 49..52 *)
-        "sh4eb";
+      "sh4eb";
       "sparc";
       "sparc64";
-      "tilegx";
-    ]
+      "tilegx" ]
 
 (* from /usr/share/dpkg/tupletable
  *
@@ -79,51 +77,49 @@ let cpulist =
  *   debian tuple (abi,libc,os,cpu)      debian arch *)
 let tupletable =
   ref
-    [
-      (("eabi", "uclibc", "linux", "arm"), "uclibc-linux-armel");
+    [ (("eabi", "uclibc", "linux", "arm"), "uclibc-linux-armel");
       (* line 8  *)
-        (("base", "uclibc", "linux", "<cpu>"), "uclibc-linux-<cpu>");
+      (("base", "uclibc", "linux", "<cpu>"), "uclibc-linux-<cpu>");
       (("eabihf", "musl", "linux", "arm"), "musl-linux-armhf");
       (* line 10 *)
-        (("base", "musl", "linux", "<cpu>"), "musl-linux-<cpu>");
+      (("base", "musl", "linux", "<cpu>"), "musl-linux-<cpu>");
       (("eabihf", "gnu", "linux", "arm"), "armhf");
       (("eabi", "gnu", "linux", "arm"), "armel");
       (("abin32", "gnu", "linux", "mips64r6el"), "mipsn32r6el");
       (("abin32", "gnu", "linux", "mips64r6"), "mipsn32r6");
       (* line 15 *)
-        (("abin32", "gnu", "linux", "mips64el"), "mipsn32el");
+      (("abin32", "gnu", "linux", "mips64el"), "mipsn32el");
       (("abin32", "gnu", "linux", "mips64"), "mipsn32");
       (("abi64", "gnu", "linux", "mips64r6el"), "mips64r6el");
       (("abi64", "gnu", "linux", "mips64r6"), "mips64r6");
       (("abi64", "gnu", "linux", "mips64el"), "mips64el");
       (* line 20 *)
-        (("abi64", "gnu", "linux", "mips64"), "mips64");
+      (("abi64", "gnu", "linux", "mips64"), "mips64");
       (("spe", "gnu", "linux", "powerpc"), "powerpcspe");
       (("x32", "gnu", "linux", "amd64"), "x32");
       (("base", "gnu", "linux", "<cpu>"), "<cpu>");
       (("eabihf", "gnu", "kfreebsd", "arm"), "kfreebsd-armhf");
       (* line 25 *)
-        (("base", "gnu", "kfreebsd", "<cpu>"), "kfreebsd-<cpu>");
+      (("base", "gnu", "kfreebsd", "<cpu>"), "kfreebsd-<cpu>");
       (("base", "gnu", "knetbsd", "<cpu>"), "knetbsd-<cpu>");
       (("base", "gnu", "kopensolaris", "<cpu>"), "kopensolaris-<cpu>");
       (("base", "gnu", "hurd", "<cpu>"), "hurd-<cpu>");
       (("base", "bsd", "dragonflybsd", "<cpu>"), "dragonflybsd-<cpu>");
       (* line 30 *)
-        (("base", "bsd", "freebsd", "<cpu>"), "freebsd-<cpu>");
+      (("base", "bsd", "freebsd", "<cpu>"), "freebsd-<cpu>");
       (("base", "bsd", "openbsd", "<cpu>"), "openbsd-<cpu>");
       (("base", "bsd", "netbsd", "<cpu>"), "netbsd-<cpu>");
       (("base", "bsd", "darwin", "<cpu>"), "darwin-<cpu>");
       (("base", "sysv", "aix", "<cpu>"), "aix-<cpu>");
       (* line 35 *)
-        (("base", "sysv", "solaris", "<cpu>"), "solaris-<cpu>");
+      (("base", "sysv", "solaris", "<cpu>"), "solaris-<cpu>");
       (("eabi", "uclibc", "uclinux", "arm"), "uclinux-armel");
       (("base", "uclibc", "uclinux", "<cpu>"), "uclinux-<cpu>");
       (("base", "tos", "mint", "m68k"), "mint-m68k");
       (("base", "gnu", "linux", "<cpu>"), "linux-<cpu>")
-      (* this entry is not from /usr/share/dpkg/tupletable *);
-        (* the "linux-" prefix is commented in scripts/Dpkg/Arch.pm with "XXX: Might disappear in the future, not sure yet." *)
-      
-    ]
+      (* this entry is not from /usr/share/dpkg/tupletable *)
+      (* the "linux-" prefix is commented in scripts/Dpkg/Arch.pm with "XXX: Might disappear in the future, not sure yet." *)
+     ]
 
 let debarch_to_debtuple =
   Hashtbl.create (List.length !tupletable * List.length !cpulist)

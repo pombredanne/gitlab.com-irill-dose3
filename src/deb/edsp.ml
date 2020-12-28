@@ -181,16 +181,14 @@ let parse_section = Dose_pef.Packages.parse_s Dose_pef.Packages.parse_string
 
 (* (field,opt,err,multi,parsing function) *)
 let extras =
-  [
-    ("Installed", Some parse_installed);
+  [ ("Installed", Some parse_installed);
     ("Hold", Some parse_hold);
     ("APT-ID", Some parse_apt_id);
     ("APT-Pin", Some parse_apt_pin);
     ("APT-Candidate", Some parse_candidate);
     ("APT-Automatic", Some parse_automatic);
     ("Section", Some parse_section);
-    ("APT-Release", None);
-  ]
+    ("APT-Release", None) ]
 
 (* parse the entire file while filtering out unwanted stanzas *)
 let rec packages_parser ?(request = false) (req, acc) p =
@@ -252,14 +250,12 @@ let input_raw file =
   with Input.File_empty -> (default_request, [])
 
 let extras_tocudf =
-  [
-    ("Hold", ("hold", `Bool (Some false)));
+  [ ("Hold", ("hold", `Bool (Some false)));
     ("APT-Pin", ("apt-pin", `Int None));
     ("APT-ID", ("apt-id", `String None));
     ("APT-Candidate", ("apt-candidate", `Bool (Some false)));
     ("APT-Automatic", ("apt-automatic", `Bool (Some false)));
-    ("Section", ("section", `String (Some "")));
-  ]
+    ("Section", ("section", `String (Some ""))) ]
 
 let is_installed pkg =
   try

@@ -113,8 +113,7 @@ let cone_cases =
   let engine_cone =
     [Cudf.package_by_uid universe 18; Cudf.package_by_uid universe 8]
   in
-  [
-    ( "cone universe",
+  [ ( "cone universe",
       univ_ls,
       fun c _ctx -> assert_equal (List.length (cone c)) (List.length univ_ls)
     );
@@ -123,8 +122,7 @@ let cone_cases =
       fun c _cxt -> assert_equal (cone c) pedal_ls ~printer );
     ( "cone engine",
       engine_ls,
-      fun c _ctx -> assert_equal (cone c) engine_cone ~printer );
-  ]
+      fun c _ctx -> assert_equal (cone c) engine_cone ~printer ) ]
 
 let criteria_parse =
   let function_to_test crt =
@@ -132,8 +130,7 @@ let criteria_parse =
   in
   let printer s = Criteria.to_string s in
   let returns = returns_result ~printer function_to_test in
-  [
-    ( "parse upgrade",
+  [ ( "parse upgrade",
       "-count(new),-count(removed),-notuptodate(solution)",
       returns (List.assoc "upgrade" Criteria.default_criteria) );
     ( "parse trendy",
@@ -143,19 +140,16 @@ let criteria_parse =
       "-count(solution,APT-Release:=/experimental/)",
       returns
         Criteria_types.
-          [
-            Minimize
-              (Count (Solution, Some ("APT-Release", ExactMatch "experimental")));
+          [ Minimize
+              (Count (Solution, Some ("APT-Release", ExactMatch "experimental")))
           ] );
     ( "parse count regexp",
       "-count(solution,APT-Release:~/stable|unstable/)",
       returns
         Criteria_types.
-          [
-            Minimize
-              (Count (Solution, Some ("APT-Release", Regexp "stable|unstable")));
-          ] );
-  ]
+          [ Minimize
+              (Count (Solution, Some ("APT-Release", Regexp "stable|unstable")))
+          ] ) ]
 
 let test_who_provides =
   "who_provides"
@@ -193,8 +187,7 @@ let (test_encode, test_decode) =
   in
   (* List of triplets: (test_name, decoded_string, encoded_string) *)
   let encode_decode_triplets =
-    [
-      ("empty", "", "");
+    [ ("empty", "", "");
       ("single \"allowed\" character", "a", "a");
       ("single \"not allowed\" character", "|", "%7c");
       ("single percent character", "%", "%25");
@@ -219,8 +212,7 @@ let (test_encode, test_decode) =
       ("huge string of \"allowed\" characters", a_lot_of_a, a_lot_of_a);
       (* This test takes too much time...
     ("huge string of \"not allowed\" characters", a_lot_of_pipes, a_lot_of_hexed_pipes); *)
-        ("path", "/bin/bash__", "/bin/bash%5f%5f");
-    ]
+      ("path", "/bin/bash__", "/bin/bash%5f%5f") ]
   in
   (* From each triplet we generate two test cases, one for
      the function encode and one for the function decode. *)
@@ -262,8 +254,7 @@ let (test_encode, test_decode) =
 
 let test_shell_lexer =
   let test_triplets =
-    [
-      ("simple", "foo bar baz", ["foo"; "bar"; "baz"]);
+    [ ("simple", "foo bar baz", ["foo"; "bar"; "baz"]);
       ("simple quoted", "\"foo\" 'bar'", ["foo"; "bar"]);
       ( "simple escaped",
         "foo\\ bar foo\\\\bar foo\\\"bar foo\\'bar",
@@ -285,8 +276,7 @@ let test_shell_lexer =
       ("compose dquote squote", "\"foo\"'bar'\"baz\"", ["foobarbaz"]);
       ("empty", "\"\" ''", [""; ""]);
       ("compose empty", "\"\"''\"\"\"\"''''", [""]);
-      ("multispace", "foo    bar   \t   baz", ["foo"; "bar"; "baz"]);
-    ]
+      ("multispace", "foo    bar   \t   baz", ["foo"; "bar"; "baz"]) ]
   in
   "lexing tests"
   >::: List.map
@@ -326,16 +316,14 @@ let criteria_to_string =
   in
   let printer s = s in
   let returns = returns_result ~printer function_to_test in
-  [
-    ( "to_string upgrade",
+  [ ( "to_string upgrade",
       "upgrade",
       returns "-count(new),-count(removed),-notuptodate(solution)" );
     ( "to_string trendy",
       "trendy",
       returns
         "-count(removed),-notuptodate(solution),-unsat_recommends(solution),-count(new)"
-    );
-  ]
+    ) ]
 
 let dummy name version =
   {Cudf.default_package with Cudf.package = name; version}
@@ -365,11 +353,9 @@ let latest_cases =
   let returns_nth n =
     returns_result_pkgset (fun u -> PkgSetTest.of_list (CudfAdd.latest ~n u))
   in
-  [
-    ("latest", univ, returns (PkgSetTest.of_list [a4; b4]));
+  [ ("latest", univ, returns (PkgSetTest.of_list [a4; b4]));
     ("latest 3", univ, returns_nth 3 (PkgSetTest.of_list [a4; a2; a3; b4; b2]));
-    ("latest 2", univ, returns_nth 2 (PkgSetTest.of_list [a3; a4; b4; b2]));
-  ]
+    ("latest 2", univ, returns_nth 2 (PkgSetTest.of_list [a3; a4; b4; b2])) ]
 
 let make_test_cases triplets =
   List.map
@@ -379,8 +365,7 @@ let make_test_cases triplets =
 
 let all =
   "all tests"
-  >::: [
-         parse_uri;
+  >::: [ parse_uri;
          test_encode;
          test_decode;
          test_lookup_packages;
@@ -388,8 +373,7 @@ let all =
          "criteria" >::: make_test_cases criteria_to_string;
          "criteria" >::: make_test_cases criteria_parse;
          "cone" >::: make_test_cases cone_cases;
-         "cudfadd" >::: make_test_cases latest_cases;
-       ]
+         "cudfadd" >::: make_test_cases latest_cases ]
 
 let main () = OUnit2.run_test_tt_main all
 
@@ -401,14 +385,15 @@ main ()
 let check s =
   let result = Url.to_string (Url.of_string s)
   and normalized_input =
-    let lastchar =String.get s ((String.length s) -1)
-    in
-    if lastchar = ';' || lastchar ='?'
-    then String.sub s 0 ((String.length s) -1)
+    let lastchar = s.[String.length s - 1] in
+    if lastchar = ';' || lastchar = '?' then
+      String.sub s 0 (String.length s - 1)
     else s
-  in if normalized_input <> result
-    then print_string ("Error parsing: "^s^"\n");
-;;
+  in
+  if normalized_input <> result then print_string ("Error parsing: " ^ s ^ "\n")
 
-check "deb://kjkdf?dd";;
-check "deb:///ab/cd";;
+;;
+check "deb://kjkdf?dd"
+
+;;
+check "deb:///ab/cd"

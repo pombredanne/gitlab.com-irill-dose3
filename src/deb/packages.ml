@@ -353,13 +353,11 @@ let is_on_hold pkg =
   with Not_found -> false
 
 let default_extras =
-  [
-    ("Status", None);
+  [ ("Status", None);
     ("Size", None);
     ("Installed-Size", None);
     ("Multi-Arch", None);
-    ("Filename", None);
-  ]
+    ("Filename", None) ]
 
 (** input_raw [file] : parse a debian Packages file from [file]
     [~archs] determines which which architectures should be considered while

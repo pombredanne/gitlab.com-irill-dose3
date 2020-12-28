@@ -34,13 +34,11 @@ let default_options =
 
 let preamble =
   let l =
-    [
-      ("depopts", `Vpkgformula (Some []));
+    [ ("depopts", `Vpkgformula (Some []));
       ("number", `String None);
       ("active", `Int None);
       ("version-lag", `Nat (Some 0));
-      ("switch", `String None);
-    ]
+      ("switch", `String None) ]
   in
   CudfAdd.add_properties Cudf.default_preamble l
 

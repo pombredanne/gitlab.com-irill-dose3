@@ -84,12 +84,10 @@ module Options = struct
     List.fold_left
       (fun acc e -> List.remove acc e)
       StdOptions.DistribOptions.default_options
-      [
-        "deb-host-arch";
+      [ "deb-host-arch";
         "deb-drop-b-d-indep";
         "deb-drop-b-d-arch";
-        "deb-profiles";
-      ]
+        "deb-profiles" ]
   in
   StdOptions.DistribOptions.add_debian_options ~default options ;
   StdOptions.DistribOptions.add_option

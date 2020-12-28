@@ -81,13 +81,11 @@ let dummy (sn, _sv) pkg number equivs version =
     provides = pkg.Cudf.provides;
     keep = pkg.Cudf.keep;
     pkg_extra =
-      [
-        ("number", `String number);
+      [ ("number", `String number);
         ("architecture", `String "dummy");
         ("equivs", `String (String.concat "," equivs));
         ("source", `String sn);
-        ("sourcenumber", `String number);
-      ];
+        ("sourcenumber", `String number) ];
   }
 
 let evalsel getv target constr =

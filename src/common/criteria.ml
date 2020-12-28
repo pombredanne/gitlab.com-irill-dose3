@@ -141,11 +141,9 @@ let default_criteria =
   let minupto = Minimize (NotUptodate Solution) in
   let minch = Minimize (Count (Changed, None)) in
   let minunsat = Minimize (Unsatrec Solution) in
-  [
-    ("upgrade", [minnew; minrem; minupto]);
+  [ ("upgrade", [minnew; minrem; minupto]);
     ("dist-upgrade", [minupto; minnew]);
     ("install", [minrem; minch]);
     ("remove", [minrem; minch]);
     ("paranoid", [minrem; minch]);
-    ("trendy", [minrem; minupto; minunsat; minnew]);
-  ]
+    ("trendy", [minrem; minupto; minunsat; minnew]) ]

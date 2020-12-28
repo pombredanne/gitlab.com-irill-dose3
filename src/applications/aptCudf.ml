@@ -552,14 +552,12 @@ let main () =
                 pkglist)
             (Debcudf.get_essential tables);
         Cudf.pkg_extra =
-          [
-            ("apt-id", `Int 1);
+          [ ("apt-id", `Int 1);
             ("apt-pin", `Int 500);
             ("architecture", `String "");
             ("type", `String "bin");
             ("number", `String "1");
-            ("name", `String "dummy");
-          ];
+            ("name", `String "dummy") ];
       }
     in
     let explain = false in

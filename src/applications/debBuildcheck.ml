@@ -296,13 +296,11 @@ let main () =
 ;;
 StdUtils.if_application
   ~alternatives:
-    [
-      "deb-buildcheck";
+    [ "deb-buildcheck";
       "debbuildcheck";
       "dose-builddebcheck";
       "deb-crossbuildcheck";
       "debcrossbuildcheck";
-      "dose-debcrossbuildcheck";
-    ]
+      "dose-debcrossbuildcheck" ]
   "debBuildcheck"
   main
