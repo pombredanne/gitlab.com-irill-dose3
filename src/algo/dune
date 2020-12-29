@@ -2,9 +2,12 @@
  (name dose_algo)
  (public_name dose3.algo)
  (libraries extlib cudf dose3.common ocamlgraph)
- (preprocess (action (run
-  %{bin:cppo} -V OCAML:%{ocaml_version} -D "OCAMLGRAPHVERSION 200" %{input-file})))
+ (preprocess (action (run %{bin:cppo} -V OCAMLGRAPH:%{read:ocamlgraph.version} %{input-file})))
  (flags (:standard)))
+
+(rule
+ (target ocamlgraph.version)
+ (action (with-stdout-to %{target} (run ocamlfind query -format %v ocamlgraph))))
 
 (rule
  (alias runtest)
