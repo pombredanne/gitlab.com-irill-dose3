@@ -64,7 +64,7 @@ test:
 
 documentation:
   image: ocaml/opam2
-  stage: test
+  stage: doc
   dependencies:
     - build
   retry: 2
@@ -78,13 +78,16 @@ documentation:
         libhidapi-dev
         grep-dctrl
         m4 perl pkg-config
+        pandoc
+        graphviz
+        hevea
+        texlive-latex-base
+        texlive-latex-extra
     - opam init
     - opam remote add opam http://opam.ocaml.org
     - opam remote
     - opam show dune
     - opam depext
-    - opam install dune.2.7.1 parmap cppo extlib camlbz2 camlzip ocamlgraph extlib ounit re cudf
-  stage: doc
-  script:
+    - opam install dune.2.7.1 parmap cppo extlib camlbz2 camlzip ocamlgraph extlib ounit re cudf odoc
     - make doc
 
