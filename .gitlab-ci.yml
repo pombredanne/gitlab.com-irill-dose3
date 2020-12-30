@@ -4,8 +4,6 @@ variables:
 
 stages:
   - build
-  - test
-  - doc
 
 build:
   image: ocaml/opam2
@@ -20,74 +18,41 @@ build:
   script:
     - sudo apt-get update
     - sudo apt-get install -y
+        graphviz
+        grep-dctrl
+        hevea
         libbz2-dev
         libev-dev
         libgmp-dev
-        zlib1g-dev
         libhidapi-dev
-        grep-dctrl
-        m4 perl pkg-config
-    - opam init
-    - opam remote add opam http://opam.ocaml.org
-    - opam remote
-    - opam show dune
-    - opam depext
-    - opam install dune.2.7.1 parmap cppo extlib camlbz2 camlzip ocamlgraph extlib ounit re cudf
-    - make all
-    - opam clean
-
-test:
-  image: ocaml/opam2
-  stage: test
-  dependencies:
-    - build
-  retry: 2
-  script:
-    - sudo apt-get update
-    - sudo apt-get install -y
-        libbz2-dev
-        libev-dev
-        libgmp-dev
-        zlib1g-dev
-        libhidapi-dev
-        grep-dctrl
+        m4
+        pandoc
+        perl
+        pkg-config
         python3
         python3-yaml
-        m4 perl pkg-config
-    - opam init
-    - opam remote add opam http://opam.ocaml.org
-    - opam remote
-    - opam show dune
-    - opam depext
-    - opam install dune.2.7.1 parmap cppo extlib camlbz2 camlzip ocamlgraph extlib ounit re cudf
-    - make test
-
-documentation:
-  image: ocaml/opam2
-  stage: doc
-  dependencies:
-    - build
-  retry: 2
-  script:
-    - sudo apt-get update
-    - sudo apt-get install -y
-        libbz2-dev
-        libev-dev
-        libgmp-dev
-        zlib1g-dev
-        libhidapi-dev
-        grep-dctrl
-        m4 perl pkg-config
-        pandoc
-        graphviz
-        hevea
         texlive-latex-base
         texlive-latex-extra
+        zlib1g-dev
     - opam init
     - opam remote add opam http://opam.ocaml.org
     - opam remote
     - opam show dune
     - opam depext
-    - opam install dune.2.7.1 parmap cppo extlib camlbz2 camlzip ocamlgraph extlib ounit re cudf odoc
+    - opam install
+        camlbz2
+        camlzip
+        cppo
+        cudf
+        dune.2.7.1
+        extlib
+        extlib
+        ocamlgraph
+        odoc
+        ounit
+        parmap
+        re
+    - make all
+    - make test
     - make doc
-
+    - opam clean
