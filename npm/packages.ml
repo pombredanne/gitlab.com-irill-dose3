@@ -18,7 +18,7 @@
 open ExtLib
 open Common
 
-module Pcre = Re.Pcre
+module Pcre = Re_pcre
 
 #define __label __FILE__
 let label =  __label ;;

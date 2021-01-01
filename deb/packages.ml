@@ -194,7 +194,7 @@ let parse_packages_in ?filter ?(archs=[]) ?(extras=[]) fname ic =
     fatal "Filename %s\n %s\n %s : %s" fname (String.concat "\n " cl) field errmsg
 
 let id p = (p#name,p#version,p#architecture)
-let (>%) p1 p2 = Stdlib.compare (id p1) (id p2)
+let (>%) p1 p2 = Pervasives.compare (id p1) (id p2)
 module Set = struct
   include Set.Make(struct
     type t = package
@@ -230,9 +230,9 @@ let merge status packages =
   else 
     packages
 
-let installed_re = Re.Pcre.regexp "[a-z]+[ \t]+[a-z]+[ \t]+installed"
+let installed_re = Re_pcre.regexp "[a-z]+[ \t]+[a-z]+[ \t]+installed"
 let is_installed pkg = 
-  try Re.Pcre.pmatch ~rex:installed_re (pkg#get_extra "Status")
+  try Re_pcre.pmatch ~rex:installed_re (pkg#get_extra "Status")
   with Not_found -> false
 
 let is_on_hold pkg =

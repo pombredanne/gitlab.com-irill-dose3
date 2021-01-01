@@ -18,7 +18,7 @@ open Debian
 open DoseparseNoRpm
 open Criteria_types
 
-module Pcre = Re.Pcre
+module Pcre = Re_pcre
 
 include Util.Logging(struct let label = "apt-cudf backend" end) ;;
 

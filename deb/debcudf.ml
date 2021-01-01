@@ -14,7 +14,7 @@
 
 module SSet = Set.Make(struct
   type t = string * Pef.Packages_types.constr option
-  let compare = Stdlib.compare
+  let compare = Pervasives.compare
 end)
 module OcamlHashtbl = Hashtbl
 

@@ -12,7 +12,7 @@
 
 (** Representation of a apt-get <-> solvers protocol edsp > 0.4 *)
 
-module Pcre = Re.Pcre
+module Pcre = Re_pcre
 open ExtLib
 open Common
 

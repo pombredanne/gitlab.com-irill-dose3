@@ -30,24 +30,15 @@ let gzip_open_file file =
 #endif
 ;;
 
-let xz_open_file file =
-  let ch = Unix.open_process_in ("xzcat "^ file) in
-  let read ch = try input ch with End_of_file -> raise IO.No_more_input in
-  IO.create_in
-  ~read:(fun () -> input_char ch)
-  ~input:(read ch)
-  ~close:(fun () -> close_in ch)
-;;
-
 let bzip_open_file file =
 #ifdef HASBZ2
   (* workaround to avoid segfault :
    * http://bugs.debian.org/cgi-bin/bugreport.cgi?bug=602170 *)
   let _ = Bz2.version in 
-  let s = Bytes.create 1 in
+  let s = " " in
   let ch = Bz2.open_in (open_in file) in
   let input_char ch = 
-    try ignore (Bz2.read ch s 0 1) ; Bytes.get s 0
+    try ignore (Bz2.read ch s 0 1) ; s.[0]
     with End_of_file -> raise IO.No_more_input
   in
   let read ch s pos len =
@@ -94,7 +85,7 @@ let open_file file =
               | 0x37 -> (match input_byte ch with
                   | 0x7a -> (match input_byte ch with
                       | 0x58 -> (match input_byte ch with
-                          | 0x5a -> xz_open_file
+                          | 0x5a -> fatal "xz not supported."
                           | _ -> std_open_file)
                       | _ -> std_open_file)
                   | _ -> std_open_file)

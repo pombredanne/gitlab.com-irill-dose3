@@ -12,7 +12,7 @@
 
 (** compare epoch:version-release strings *)
 (* external rpmEVRcmp : string -> string -> int = "rpm_EVRcmp" *)
-module Str = Re.Str
+module Str = Re_str
 open Common
 
 #define __label __FILE__
@@ -86,7 +86,7 @@ let epochcmp e1 e2 =
   |(None,None)|(None,Some 0)|(Some 0,None) -> 0
   |(None,Some _) -> -1
   |(Some _,None) -> 1
-  |(Some x,Some y) -> Stdlib.compare x y
+  |(Some x,Some y) -> Pervasives.compare x y
 ;;
 
 let relcmp r1 r2 = 

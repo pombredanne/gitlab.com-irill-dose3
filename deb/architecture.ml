@@ -15,7 +15,7 @@
 (*                                                                            *)
 (******************************************************************************)
 
-module Pcre = Re.Pcre
+module Pcre = Re_pcre
 open ExtLib
 open Common
 
