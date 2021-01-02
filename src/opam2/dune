@@ -1,6 +1,6 @@
 (library
- (name dose_opam)
- (public_name dose3.opam)
+ (name dose_opam2)
+ (public_name dose3.opam2)
  (libraries extlib cudf dose3.common dose3.versioning dose3.pef)
  (preprocess (action (run
   %{bin:cppo} -V OCAML:%{ocaml_version} -D "OCAMLGRAPHVERSION 186" %{input-file})))
@@ -8,4 +8,4 @@
 
 (rule
  (alias runtest)
- (action (chdir ../../ (run ./src/opam/tests/tests.exe))))
+ (action (chdir ../../ (run ./src/opam2/tests/tests.exe))))

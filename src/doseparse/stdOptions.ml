@@ -404,7 +404,7 @@ end
 type options =
   | Deb of Dose_debian.Debcudf.options
   | Pef of Dose_debian.Debcudf.options
-  | Opam of Dose_opam.Opamcudf.options
+  | Opam of Dose_opam2.Opamcudf.options
   | Edsp of Dose_debian.Debcudf.options
   | Csw
   | Rpm
@@ -501,8 +501,8 @@ module DistribOptions = struct
       if Opt.is_set opam_profiles then Opt.get opam_profiles else []
     in
     {
-      Dose_opam.Opamcudf.default_options with
-      Dose_opam.Opamcudf.switch;
+      Dose_opam2.Opamcudf.default_options with
+      Dose_opam2.Opamcudf.switch;
       switches;
       profiles;
     }
@@ -525,7 +525,7 @@ module DistribOptions = struct
     | `Pef ->
         Some (Pef Dose_debian.Debcudf.default_options)
     | `Opam ->
-        Some (Opam Dose_opam.Opamcudf.default_options)
+        Some (Opam Dose_opam2.Opamcudf.default_options)
     | _ ->
         None
 

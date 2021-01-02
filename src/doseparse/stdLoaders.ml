@@ -31,7 +31,7 @@ type rawpackage =
   | Deb of Dose_debian.Packages.package
   | DebSrc of Dose_debian.Sources.source
   | Pef of Dose_pef.Packages.package
-  | Opam of Dose_opam.Packages.package
+  | Opam of Dose_opam2.Packages.package
   | Npm of Dose_npm.Packages.package
   | Edsp of Dose_debian.Packages.package
   | Csw of Dose_opencsw.Packages.package
@@ -152,7 +152,7 @@ let npm_load_list file =
   (preamble, [cl; []], request, from_cudf, to_cudf, None, [])
 
 let opam_load_list ?options file =
-  let (request, pkglist) = Dose_opam.Packages.input_raw file in
+  let (request, pkglist) = Dose_opam2.Packages.input_raw file in
   let tables =
     Dose_pef.Pefcudf.init_tables Dose_versioning.Debian.compare pkglist
   in
@@ -162,20 +162,20 @@ let opam_load_list ?options file =
     match options with
     | None ->
         {
-          Dose_opam.Opamcudf.default_options with
-          Dose_opam.Opamcudf.switch = request.Dose_opam.Packages.switch;
-          switches = request.Dose_opam.Packages.switches;
-          profiles = request.Dose_opam.Packages.profiles;
+          Dose_opam2.Opamcudf.default_options with
+          Dose_opam2.Opamcudf.switch = request.Dose_opam2.Packages.switch;
+          switches = request.Dose_opam2.Packages.switches;
+          profiles = request.Dose_opam2.Packages.profiles;
         }
     | Some opt ->
         opt
   in
   let cl =
-    List.flatten (List.map (Dose_opam.Opamcudf.tocudf ~options tables) pkglist)
+    List.flatten (List.map (Dose_opam2.Opamcudf.tocudf ~options tables) pkglist)
   in
-  let preamble = Dose_opam.Opamcudf.preamble in
+  let preamble = Dose_opam2.Opamcudf.preamble in
   let request =
-    Dose_opam.Opamcudf.requesttocudf tables (Cudf.load_universe cl) request
+    Dose_opam2.Opamcudf.requesttocudf tables (Cudf.load_universe cl) request
   in
   (preamble, [cl; []], request, from_cudf, to_cudf, None, [])
 
