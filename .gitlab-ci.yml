@@ -39,19 +39,9 @@ build:
     - opam remote
     - opam show dune
     - opam depext
-    - opam install
-        camlbz2
-        camlzip
-        cppo
-        cudf
-        dune.2.7.1
-        extlib
-        extlib
-        ocamlgraph
-        odoc
-        ounit
-        parmap
-        re
+    - opam install dune.2.7.1
+    - dune build dose3.opam
+    - opam install --with-test --with-doc --deps-only .
     - make all
     - make test
     - make doc
