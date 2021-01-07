@@ -22,7 +22,9 @@ The dose suite provides libraries for handling package meta-data, and various
     to a newer version.
   - dose-deb-coinstall, a Debian-specific tool for checking whether a set of
     packages can be installed all together."""
-maintainer: [""]
+maintainer: [
+  "Pietro Abate" "Ralf Treinen" "Johannes Schauer Marin Rodrigues"
+]
 authors: [
   "Pietro Abate"
   "Ralf Treinen"
@@ -36,7 +38,7 @@ authors: [
 ]
 license: "LGPL-3+ with OCaml linking exception"
 homepage: "http://www.mancoosi.org/software/"
-doc: ""
+doc: "https://irill.gitlab.io/dose3"
 bug-reports: "https://gitlab.com/irill/dose3/issues/"
 depends: [
   "dune" {build & >= "2.7.1"}
@@ -65,4 +67,4 @@ build: [
     "@doc" {with-doc}
   ]
 ]
-dev-repo: "https://gitlab.com/irill/dose3"
+dev-repo: "git+https://gitlab.com/irill/dose3"

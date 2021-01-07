@@ -6,11 +6,11 @@
 (generate_opam_files true)
 (license "LGPL-3+ with OCaml linking exception")
 (authors "Pietro Abate" "Ralf Treinen" "Jaap Boender" "Johannes Schauer Marin Rodrigues" "Roberto Di Cosmo" "Felipe Garay" "Stefano Zacchiroli" "Jakub Zwolakowski" "Olivier Rosello")
-(maintainers "")
-(source (uri https://gitlab.com/irill/dose3))
+(maintainers "Pietro Abate" "Ralf Treinen" "Johannes Schauer Marin Rodrigues")
+(source (uri git+https://gitlab.com/irill/dose3))
 (bug_reports https://gitlab.com/irill/dose3/issues/)
 (homepage http://www.mancoosi.org/software/)
-(documentation "")
+(documentation "https://irill.gitlab.io/dose3")
 
 (package
  (name dose3)
