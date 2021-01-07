@@ -27,7 +27,6 @@ __pycache__
 /docs/_build
 
 *.install
-*.opam
 .merlin
 
 *~

@@ -40,7 +40,10 @@ build:
     - opam show dune
     - opam depext
     - opam install dune.2.7.1
+    - mv dose3.opam dose3.opam.bak
     - dune build dose3.opam
+    - diff -u dose3.opam dose3.opam.bak
+    - rm dose3.opam.bak
     - opam install --with-test --with-doc --deps-only .
     - make all
     - make test
