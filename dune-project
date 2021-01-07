@@ -10,7 +10,7 @@
 (source (uri https://gitlab.com/irill/dose3))
 (bug_reports https://gitlab.com/irill/dose3/issues/)
 (homepage http://www.mancoosi.org/software/)
-(documentation "")
+(documentation "https://irill.gitlab.io/dose3")
 
 (package
  (name dose3)
