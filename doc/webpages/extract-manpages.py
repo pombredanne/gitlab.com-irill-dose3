@@ -17,17 +17,17 @@ def extract(html_doc):
         a.string = a.string.lower().capitalize()
         a.name = 'h3'
 
-    print name.string.lower().capitalize() 
+    print name.string.lower().capitalize()
     return (body,name.string.lower().capitalize(),description)
 
 def main():
     parser = argparse.ArgumentParser(description='Ocamldoc body extractor')
     parser.add_argument('inputfile', type=str, nargs='*', help="test file")
     args = parser.parse_args()
- 
+
     f_man = open('src/man.mdwn','w')
     print >> f_man, '[[!meta title="Dose Based Applications"]]\n'
-    for f in args.inputfile : 
+    for f in args.inputfile :
         (b,n,d) = extract(open(f))
         fname = os.path.basename(f)
         print >> f_man, "### [[%s]]" % (os.path.splitext(fname)[0])
