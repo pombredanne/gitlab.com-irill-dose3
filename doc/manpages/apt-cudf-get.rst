@@ -1,19 +1,34 @@
-=head1 NAME
+
+############
+apt-cudf-get
+############
+
+
+****
+NAME
+****
+
 
 apt-cudf-get - wrapper for calling apt-get with external solvers
 
-=head1 SYNOPSIS
 
-=over
+********
+SYNOPSIS
+********
 
-=item B<apt-cudf-get> [arguments]
 
-=back
-=cut
 
-=head1 DESCRIPTION
+- \ **apt-cudf-get**\  [arguments]
 
-B<apt-cudf-get> is a wrapper that allows one to invoke B<apt-get> with
+
+
+
+***********
+DESCRIPTION
+***********
+
+
+\ **apt-cudf-get**\  is a wrapper that allows one to invoke \ **apt-get**\  with
 external solvers while ignoring apt's pinning.
 
 All options are passed on to apt-get.
@@ -34,28 +49,49 @@ qualifier.
 
 For example
 
-    apt-cudf-get --solver aspcud install ocaml
+
+.. code-block:: perl
+
+     apt-cudf-get --solver aspcud install ocaml
+
 
 may propose to install any available version of ocaml, while
 
-    apt-cudf-get --solver aspcud install ocaml=4.01.0
+
+.. code-block:: perl
+
+     apt-cudf-get --solver aspcud install ocaml=4.01.0
+
 
 will only propose to install ocaml in version 4.01.0
 
-=head1 AUTHOR
+
+******
+AUTHOR
+******
+
 
 Pietro Abate and Roberto Di Cosmo
 
-=head1 BUGS
+
+****
+BUGS
+****
+
 
 Not all types of arguments to apt are correctly treated by this wrapper,
-in particular not the +I<pkg> and -I<pkg> shorthands for installation and removal requests.
+in particular not the +\ *pkg*\  and -\ *pkg*\  shorthands for installation and removal requests.
 
-=head1 SEE ALSO
 
-B<apt-get>(8),
-B<apt-cudf>(1),
-B<apt-cudf.conf>(5),
-B<update-cudf-solvers>(8),
+********
+SEE ALSO
+********
+
+
+\ **apt-get**\ (8),
+\ **apt-cudf**\ (1),
+\ **apt-cudf.conf**\ (5),
+\ **update-cudf-solvers**\ (8),
 README.cudf-solvers <file:///usr/share/doc/apt-cudf/README.cudf-solvers>,
 README.Debian <file:///usr/share/doc/apt-cudf/README.Debian>
+
