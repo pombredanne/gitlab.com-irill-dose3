@@ -12,5 +12,11 @@
 (ocamlyacc criteria_parser)
 
 (rule
+ (target versionInfo.ml)
+ (action (with-stdout-to %{target}
+   (echo "let version = \"%{version:dose3}\"")))
+)
+
+(rule
  (alias runtest)
  (action (chdir ../../ (run ./src/common/tests/tests.exe))))
