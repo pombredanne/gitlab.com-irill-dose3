@@ -39,7 +39,7 @@
   (dune (and :build (>= 2.7.1)))
   (cppo (and :build (>= 1.6.6)))
   (extlib (>= 1.7.6))
-  (camlbz2 (>= 0.6.0))
+  (camlbz2 (>= 0.7.0))
   (camlzip (>= 1.08))
   (cudf (>= 0.7))
   (ocamlgraph (>= 1.8.6))
