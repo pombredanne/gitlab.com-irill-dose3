@@ -1,6 +1,9 @@
 
 all: apps man
 
+NAME=dose3
+VERSION=6.0
+
 DIST_DIR = $(NAME)-$(VERSION)
 DIST_TARBALL = $(DIST_DIR).tar.gz
 

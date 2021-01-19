@@ -2,7 +2,7 @@
 ; we choose 2.3 because it's the latest version that doesn't trigger
 ; https://github.com/ocaml/dune/issues/4126
 (name dose3)
-(version 5.0.1)
+(version 6.0)
 (generate_opam_files true)
 (license "LGPL-3+ with OCaml linking exception")
 (authors "Pietro Abate" "Ralf Treinen" "Jaap Boender" "Johannes Schauer Marin Rodrigues" "Roberto Di Cosmo" "Felipe Garay" "Stefano Zacchiroli" "Jakub Zwolakowski" "Olivier Rosello")
