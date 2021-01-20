@@ -18,5 +18,11 @@
 )
 
 (rule
+ (targets gitVersionInfo.ml)
+ ; Ensures the hash update whenever a source file is modified ;
+ (deps (source_tree %{workspace_root}) (:script get-git-info.mlt))
+ (action (with-stdout-to %{targets} (run %{ocaml} unix.cma %{script}))))
+
+(rule
  (alias runtest)
  (action (chdir ../../ (run ./src/common/tests/tests.exe))))
