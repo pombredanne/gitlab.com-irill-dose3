@@ -22,7 +22,9 @@ The dose suite provides libraries for handling package meta-data, and various
     to a newer version.
   - dose-deb-coinstall, a Debian-specific tool for checking whether a set of
     packages can be installed all together."""
-maintainer: [""]
+maintainer: [
+  "Pietro Abate" "Johannes Schauer Marin Rodrigues" "Ralf Treinen"
+]
 authors: [
   "Pietro Abate"
   "Ralf Treinen"
@@ -41,7 +43,7 @@ bug-reports: "https://gitlab.com/irill/dose3/issues/"
 depends: [
   "dune" {build & >= "2.7.1"}
   "cppo" {build & >= "1.6.6"}
-  "extlib" {>= "1.7.6"}
+  "extlib" {>= "1.7.6" & <= "1.7.7"}
   "camlbz2" {>= "0.7.0"}
   "camlzip" {>= "1.08"}
   "cudf" {>= "0.7"}
