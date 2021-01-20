@@ -81,12 +81,10 @@ module Options = struct
     List.fold_left
       List.remove
       StdOptions.DistribOptions.default_options
-      [
-        "deb-host-arch";
+      [ "deb-host-arch";
         "deb-drop-b-d-indep";
         "deb-drop-b-d-arch";
-        "deb-profiles";
-      ]
+        "deb-profiles" ]
   in
   StdOptions.DistribOptions.add_debian_options ~default options ;
   StdOptions.DistribOptions.add_opam_options ~default options
@@ -102,16 +100,12 @@ let timer = Util.Timer.create "Solver"
 (* (input_format * add_format ?) *)
 let guess_format t l =
   match Filename.basename Sys.argv.(0) with
-  | "debcheck" | "dose-debcheck" ->
-      (`Deb, true)
-  | "eclipsecheck" | "dose-eclipsecheck" ->
-      (`Pef, true)
-  | "rpmcheck" | "dose-rpmcheck" ->
-      (`Synthesis, true)
+  | "debcheck" | "dose-debcheck" -> (`Deb, true)
+  | "eclipsecheck" | "dose-eclipsecheck" -> (`Pef, true)
+  | "rpmcheck" | "dose-rpmcheck" -> (`Synthesis, true)
   | _ when OptParse.Opt.is_set t ->
       (Url.scheme_of_string (OptParse.Opt.get t), true)
-  | _ ->
-      (Input.guess_format [l], false)
+  | _ -> (Input.guess_format [l], false)
 
 let main () =
   let posargs = OptParse.OptParser.parse_argv Options.options in
@@ -146,13 +140,11 @@ let main () =
   info "Cudf Universe: %d packages" universe_size ;
   (* we get back a bit of memory *)
   if universe_size > 500000 then Gc.full_major () ;
-  if
-    OptParse.Opt.is_set Options.checkonly && OptParse.Opt.is_set Options.coinst
+  if OptParse.Opt.is_set Options.checkonly && OptParse.Opt.is_set Options.coinst
   then fatal "--checkonly and --coinst cannot be specified together" ;
   let checklist =
     if OptParse.Opt.is_set Options.checkonly then (
-      info
-        "--checkonly specified, consider all packages as background packages" ;
+      info "--checkonly specified, consider all packages as background packages" ;
       let co = OptParse.Opt.get Options.checkonly in
       match
         List.flatten
@@ -170,8 +162,7 @@ let main () =
           fatal
             "Cannot find any package corresponding to the selector %s"
             (Util.string_of_list ~sep:", " Dose_pef.Printer.string_of_vpkg co)
-      | l ->
-          l )
+      | l -> l)
     else fg_pkglist
   in
   let coinstlist =
@@ -181,18 +172,15 @@ let main () =
       List.map
         (fun ((n, a), c) ->
           match
-            let (name, filter) =
-              Dose_pef.Pefcudf.pefvpkg to_cudf ((n, a), c)
-            in
+            let (name, filter) = Dose_pef.Pefcudf.pefvpkg to_cudf ((n, a), c) in
             Cudf.lookup_packages ~filter universe name
           with
           | [] ->
               fatal
                 "Cannot find any package corresponding to the selector %s"
                 (Dose_pef.Printer.string_of_vpkg ((n, a), c))
-          | l ->
-              l)
-        co )
+          | l -> l)
+        co)
     else []
   in
   let fields =
@@ -227,7 +215,7 @@ let main () =
   in
   let results = Diagnostic.default_result universe_size in
   Diagnostic.pp_out_version fmt ;
-  ( match options with
+  (match options with
   | Some (StdOptions.Deb o) | Some (StdOptions.Edsp o) ->
       if Option.is_some o.Dose_debian.Debcudf.native then
         Format.fprintf
@@ -239,8 +227,7 @@ let main () =
           fmt
           "foreign-architecture: %s@."
           (String.concat "," o.Dose_debian.Debcudf.foreign)
-  | _ ->
-      () ) ;
+  | _ -> ()) ;
   if failure || success then Format.fprintf fmt "@[<v 1>report:@," ;
   let callback d =
     let pp =
@@ -248,19 +235,11 @@ let main () =
       else fun pkg -> pp ?decode:None pkg
     in
     if summary then Diagnostic.collect results d ;
-    ( if (not (Diagnostic.is_solution d)) && OptParse.Opt.get Options.dot then
-      let dir = OptParse.Opt.opt Options.outdir in
-      Diagnostic.print_dot ~pp ~addmissing:explain ?dir d ) ;
+    (if (not (Diagnostic.is_solution d)) && OptParse.Opt.get Options.dot then
+     let dir = OptParse.Opt.opt Options.outdir in
+     Diagnostic.print_dot ~pp ~addmissing:explain ?dir d) ;
     if failure || success then
-      Diagnostic.fprintf
-        ~pp
-        ~failure
-        ~success
-        ~explain
-        ~minimal
-        ~condense
-        fmt
-        d
+      Diagnostic.fprintf ~pp ~failure ~success ~explain ~minimal ~condense fmt d
   in
   let pp = pp ?decode:None in
   Util.Timer.start timer ;
@@ -278,15 +257,15 @@ let main () =
     Format.fprintf fmt "total-packages: %d@." universe_size ;
     Format.fprintf fmt "total-tuples: %d@." number_checks ;
     Format.fprintf fmt "broken-tuples: %d@." nbt ;
-    nbt )
+    nbt)
   else
     let univcheck =
       if OptParse.Opt.get Options.lowmem then Depsolver.univcheck
       else Depsolver.univcheck_lowmem
     in
     let nbp =
-      if OptParse.Opt.is_set Options.checkonly && List.length checklist = 0
-      then 0
+      if OptParse.Opt.is_set Options.checkonly && List.length checklist = 0 then
+        0
       else if OptParse.Opt.is_set Options.checkonly || not (bg_pkglist = [])
       then
         Depsolver.listcheck
@@ -305,7 +284,7 @@ let main () =
     in
     if nb > 0 then (
       Format.fprintf fmt "background-packages: %d@." nb ;
-      Format.fprintf fmt "foreground-packages: %d@." nf ) ;
+      Format.fprintf fmt "foreground-packages: %d@." nf) ;
     Format.fprintf fmt "total-packages: %d@." universe_size ;
     Format.fprintf fmt "broken-packages: %d@." nbp ;
     if summary then
@@ -319,14 +298,12 @@ let main () =
 ;;
 StdUtils.if_application
   ~alternatives:
-    [
-      "debcheck";
+    [ "debcheck";
       "dose-debcheck";
       "dose-distcheck";
       "eclipsecheck";
       "dose-eclipsecheck";
       "rpmcheck";
-      "dose-rpmcheck";
-    ]
+      "dose-rpmcheck" ]
   "distcheck"
   main

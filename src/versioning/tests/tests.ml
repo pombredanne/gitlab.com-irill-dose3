@@ -23,8 +23,7 @@ let test_parse_version_major =
   let function_to_test v = get_major (parse_version v) in
   let returns = returns_result ~printer function_to_test in
   ( returns,
-    [
-      ("1.2.3", 1);
+    [ ("1.2.3", 1);
       (" 1.2.3 ", 1);
       (" 2.2.3-4 ", 2);
       (" 3.2.3-pre ", 3);
@@ -32,15 +31,13 @@ let test_parse_version_major =
       (" v8.2.3 ", 8);
       ("\t13.2.3", 13);
       ("=21.2.3", 21);
-      ("v=34.2.3", 34);
-    ] )
+      ("v=34.2.3", 34) ] )
 
 let test_parse_version_minor =
   let function_to_test v = get_minor (parse_version v) in
   let returns = returns_result ~printer function_to_test in
   ( returns,
-    [
-      ("1.1.3", 1);
+    [ ("1.1.3", 1);
       (" 1.1.3 ", 1);
       (" 1.2.3-4 ", 2);
       (" 1.3.3-pre ", 3);
@@ -48,15 +45,13 @@ let test_parse_version_minor =
       (" v1.8.3 ", 8);
       ("\t1.13.3", 13);
       ("=1.21.3", 21);
-      ("v=1.34.3", 34);
-    ] )
+      ("v=1.34.3", 34) ] )
 
 let test_parse_version_patch =
   let function_to_test v = get_patch (parse_version v) in
   let returns = returns_result ~printer function_to_test in
   ( returns,
-    [
-      ("1.2.1", 1);
+    [ ("1.2.1", 1);
       (" 1.2.1 ", 1);
       (" 1.2.2-4 ", 2);
       (" 1.2.3-pre ", 3);
@@ -64,8 +59,7 @@ let test_parse_version_patch =
       (" v1.2.8 ", 8);
       ("\t1.2.13", 13);
       ("=1.2.21", 21);
-      ("v=1.2.34", 34);
-    ] )
+      ("v=1.2.34", 34) ] )
 
 let make_test_cases_parse (assert_function, triplets) =
   List.map (fun (v, result) -> v >:: assert_function result v) triplets
@@ -74,8 +68,7 @@ let test_parse_and_compare_gt =
   let function_to_test (v1, v2) = compare v1 v2 in
   let returns = returns_result ~printer function_to_test in
   ( returns,
-    [
-      ("0.0.0", "0.0.0-foo", 1);
+    [ ("0.0.0", "0.0.0-foo", 1);
       ("0.0.0", "0.0.0-foo", 1);
       ("0.0.1", "0.0.0", 1);
       ("1.0.0", "0.9.9", 1);
@@ -106,15 +99,13 @@ let test_parse_and_compare_gt =
       ("1.2.3-a.b", "1.2.3-a", 1);
       ("1.2.3-a.b.c.10.d.5", "1.2.3-a.b.c.5.d.100", 1);
       ("1.2.3-r2", "1.2.3-r100", 1);
-      ("1.2.3-r100", "1.2.3-R2", 1);
-    ] )
+      ("1.2.3-r100", "1.2.3-R2", 1) ] )
 
 let test_parse_and_compare_eq =
   let function_to_test (v1, v2) = compare v1 v2 in
   let returns = returns_result ~printer function_to_test in
   ( returns,
-    [
-      ("1.2.3", "v1.2.3", 0);
+    [ ("1.2.3", "v1.2.3", 0);
       ("1.2.3", "=1.2.3", 0);
       ("1.2.3", "v 1.2.3", 0);
       ("1.2.3", "= 1.2.3", 0);
@@ -150,8 +141,7 @@ let test_parse_and_compare_eq =
       ("1.2.3+build", " = 1.2.3+otherbuild", 0);
       ("1.2.3-beta+build", "1.2.3-beta+otherbuild", 0);
       ("1.2.3+build", "1.2.3+otherbuild", 0);
-      ("  v1.2.3+build", "1.2.3+otherbuild", 0);
-    ] )
+      ("  v1.2.3+build", "1.2.3+otherbuild", 0) ] )
 
 let make_test_cases_compare (assert_function, triplets) =
   List.map
@@ -163,8 +153,7 @@ let test_decompose =
   let function_to_test v = compose (parse_version v) in
   let returns = returns_result ~printer:(fun x -> x) function_to_test in
   ( returns,
-    [
-      ("v1.2.3", "1.2.3");
+    [ ("v1.2.3", "1.2.3");
       ("=1.2.3", "1.2.3");
       ("v 1.2.3", "1.2.3");
       ("= 1.2.3", "1.2.3");
@@ -179,8 +168,7 @@ let test_decompose =
       ("1.2.3-beta", "1.2.3-beta");
       ("1.2.3-beta+build", "1.2.3-beta+build");
       ("1.2.3+build", "1.2.3+build");
-      ("  v1.2.3+build", "1.2.3+build");
-    ] )
+      ("  v1.2.3+build", "1.2.3+build") ] )
 
 let make_test_cases_decompose (assert_function, triplets) =
   List.map
@@ -189,8 +177,7 @@ let make_test_cases_decompose (assert_function, triplets) =
 
 let suite =
   "suite"
-  >::: [
-         "test_parse_version_major"
+  >::: [ "test_parse_version_major"
          >::: make_test_cases_parse test_parse_version_major;
          "test_parse_version_minor"
          >::: make_test_cases_parse test_parse_version_minor;
@@ -200,8 +187,7 @@ let suite =
          >::: make_test_cases_compare test_parse_and_compare_gt;
          "test_parse_and_compare_eq"
          >::: make_test_cases_compare test_parse_and_compare_eq;
-         "test_decompose" >::: make_test_cases_decompose test_decompose;
-       ]
+         "test_decompose" >::: make_test_cases_decompose test_decompose ]
 
 let main () = OUnit.run_test_tt_main suite
 

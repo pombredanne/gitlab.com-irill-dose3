@@ -38,12 +38,10 @@ let pkglist_option ?default ?(metavar = " <pkglst>") () =
     let _loc = Format822.dummy_loc in
     List.map
       (function
-        | ((n, a), Some ("=", v)) ->
-            (n, a, v)
+        | ((n, a), Some ("=", v)) -> (n, a, v)
         | ((_, _), None) ->
             raise (Format822.ParseError ([], s, "you must specify a version"))
-        | _ ->
-            raise (Format822.ParseError ([], s, "")))
+        | _ -> raise (Format822.ParseError ([], s, "")))
       (Dose_pef.Packages.parse_vpkglist ("cmdline <pkglst>", (_loc, s)))
   in
   OptParse.Opt.value_option metavar default parse_vpkglist (fun _ s ->

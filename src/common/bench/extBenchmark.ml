@@ -27,19 +27,10 @@ let string_of_date ut =
 (* -------------------------------------- *)
 
 let rec pp_list ?(sep = "") pp_element fmt = function
-  | [h] ->
-      Format.fprintf fmt "%a" pp_element h
+  | [h] -> Format.fprintf fmt "%a" pp_element h
   | h :: t ->
-      Format.fprintf
-        fmt
-        "%a%s@,%a"
-        pp_element
-        h
-        sep
-        (pp_list ~sep pp_element)
-        t
-  | [] ->
-      ()
+      Format.fprintf fmt "%a%s@,%a" pp_element h sep (pp_list ~sep pp_element) t
+  | [] -> ()
 
 let pp_header widths fmt header =
   let first_row = Array.map (fun x -> String.make (x + 1) ' ') widths in
@@ -100,13 +91,12 @@ let parse_test s =
   in
   let ex n s = float_of_string (Str.matched_group n s) in
   if Str.string_match s_re s 0 then
-    {
-      Benchmark.wall = ex 1 s;
+    { Benchmark.wall = ex 1 s;
       utime = ex 2 s;
       stime = ex 3 s;
       cutime = 0.;
       cstime = 0.;
-      iters = Int64.of_string (Str.matched_group 6 s);
+      iters = Int64.of_string (Str.matched_group 6 s)
     }
   else failwith (Printf.sprintf "invalid test %s" s)
 
@@ -131,21 +121,19 @@ let parse_benchmark filename =
   let ic = open_in filename in
   let d = parse_date (input_line ic) in
   let h = Hashtbl.create 17 in
-  ( try
-      while true do
-        let (f, l) = parse_sample (input_line ic) in
-        Hashtbl.add h f l
-      done
-    with End_of_file -> close_in ic ) ;
+  (try
+     while true do
+       let (f, l) = parse_sample (input_line ic) in
+       Hashtbl.add h f l
+     done
+   with End_of_file -> close_in ic) ;
   (d, h)
 
 (* -------------------------------------- *)
 
 (* Printing *)
 let pp_benchmark fmt (ut, h) =
-  let pp_t fmt t =
-    Format.fprintf fmt "%s" (Benchmark.to_string ~fdigits:6 t)
-  in
+  let pp_t fmt t = Format.fprintf fmt "%s" (Benchmark.to_string ~fdigits:6 t) in
   Format.fprintf fmt "date %.f@." ut ;
   Hashtbl.iter
     (fun s tl ->
@@ -210,8 +198,7 @@ let pp_benchmarks fmt data =
           let avg =
             try
               match Hashtbl.find h fa.(j) with
-              | [] ->
-                  "n/a"
+              | [] -> "n/a"
               | h :: _ ->
                   (* XXX : I should only compare up to 3 decimal digits *)
                   let a =
@@ -265,11 +252,11 @@ end
 
 let main run =
   ignore (OptParse.OptParser.parse_argv Options.options) ;
-  ( if OptParse.Opt.get Options.run then
-    let b = make_benchmark (run ()) in
-    if OptParse.Opt.get Options.save then save_benchmark b
-    else if not (OptParse.Opt.get Options.show) then
-      Format.printf "%a@." pp_benchmarks [b] ) ;
+  (if OptParse.Opt.get Options.run then
+   let b = make_benchmark (run ()) in
+   if OptParse.Opt.get Options.save then save_benchmark b
+   else if not (OptParse.Opt.get Options.show) then
+     Format.printf "%a@." pp_benchmarks [b]) ;
   (* this will also read the new benchmark *)
   if OptParse.Opt.get Options.show then
     let l = parse_benchmarks () in

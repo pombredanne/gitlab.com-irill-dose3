@@ -27,21 +27,20 @@ end
 
 module S = EdosSolver.M (R)
 
-type solver = {
-  constraints : S.state;
-  map : Util.projection;
-  globalid : (bool * bool) * int;
-}
+type solver =
+  { constraints : S.state;
+    map : Util.projection;
+    globalid : (bool * bool) * int
+  }
 
 type global_constraints = (Cudf_types.vpkglist * int list) list
 
 type dep_t =
-  (Cudf_types.vpkg list * S.var list) list
-  * (Cudf_types.vpkg * S.var list) list
+  (Cudf_types.vpkg list * S.var list) list * (Cudf_types.vpkg * S.var list) list
 
 and pool = dep_t array
 
-and t = [`SolverPool of pool | `CudfPool of bool * pool]
+and t = [ `SolverPool of pool | `CudfPool of bool * pool ]
 
 type result =
   | Success of (unit -> int list)
@@ -72,46 +71,43 @@ let init_pool_univ ~global_constraints univ =
               List.filter_map
                 (fun vpkg ->
                   match CudfAdd.resolve_vpkg_int univ vpkg with
-                  | [] ->
-                      None
-                  | l ->
-                      Some (vpkg, l))
+                  | [] -> None
+                  | l -> Some (vpkg, l))
                 pkg.Cudf.conflicts
             in
-            ( if pkg.Cudf.installed then
-              match pkg.Cudf.keep with
-              | `Keep_none ->
-                  ()
-              | `Keep_package ->
-                  List.iter
-                    (fun id ->
-                      CudfAdd.add_to_package_list
-                        keep
-                        (pkg.Cudf.package, None)
-                        id)
-                    (CudfAdd.resolve_vpkg_int univ (pkg.Cudf.package, None))
-              | `Keep_version ->
-                  CudfAdd.add_to_package_list
-                    keep
-                    (pkg.Cudf.package, Some (`Eq, pkg.Cudf.version))
-                    uid
-              | `Keep_feature ->
-                  List.iter
-                    (function
-                      | (name, None) ->
-                          List.iter
-                            (fun id ->
-                              CudfAdd.add_to_package_list keep (name, None) id)
-                            (CudfAdd.resolve_vpkg_int univ (name, None))
-                      | (name, Some (`Eq, v)) ->
-                          List.iter
-                            (fun id ->
-                              CudfAdd.add_to_package_list
-                                keep
-                                (name, Some (`Eq, v))
-                                id)
-                            (CudfAdd.resolve_vpkg_int univ (name, Some (`Eq, v))))
-                    pkg.Cudf.provides ) ;
+            (if pkg.Cudf.installed then
+             match pkg.Cudf.keep with
+             | `Keep_none -> ()
+             | `Keep_package ->
+                 List.iter
+                   (fun id ->
+                     CudfAdd.add_to_package_list
+                       keep
+                       (pkg.Cudf.package, None)
+                       id)
+                   (CudfAdd.resolve_vpkg_int univ (pkg.Cudf.package, None))
+             | `Keep_version ->
+                 CudfAdd.add_to_package_list
+                   keep
+                   (pkg.Cudf.package, Some (`Eq, pkg.Cudf.version))
+                   uid
+             | `Keep_feature ->
+                 List.iter
+                   (function
+                     | (name, None) ->
+                         List.iter
+                           (fun id ->
+                             CudfAdd.add_to_package_list keep (name, None) id)
+                           (CudfAdd.resolve_vpkg_int univ (name, None))
+                     | (name, Some (`Eq, v)) ->
+                         List.iter
+                           (fun id ->
+                             CudfAdd.add_to_package_list
+                               keep
+                               (name, Some (`Eq, v))
+                               id)
+                           (CudfAdd.resolve_vpkg_int univ (name, Some (`Eq, v))))
+                   pkg.Cudf.provides) ;
             (dll, cl)
         with Not_found ->
           fatal
@@ -121,7 +117,7 @@ let init_pool_univ ~global_constraints univ =
   in
   let keep_dll =
     Hashtbl.fold
-      (fun cnstr {contents = l} acc -> ([cnstr], l) :: acc)
+      (fun cnstr { contents = l } acc -> ([cnstr], l) :: acc)
       keep
       global_constraints
   in
@@ -177,7 +173,7 @@ let init_solver_cache ?(buffer = false) ?(explain = true) (`SolverPool varpool)
     if List.length l = 0 then
       S.add_rule
         constraints
-        [|lit|]
+        [| lit |]
         (if_explain [Diagnostic.MissingInt (pkg_id, vpkgs)])
     else
       let lits = List.map (fun id -> S.lit_of_var id true) l in
@@ -201,8 +197,8 @@ let init_solver_cache ?(buffer = false) ?(explain = true) (`SolverPool varpool)
         let q = S.lit_of_var j false in
         S.add_rule
           constraints
-          [|p; q|]
-          (if_explain [Diagnostic.ConflictInt (i, j, vpkg)]) )
+          [| p; q |]
+          (if_explain [Diagnostic.ConflictInt (i, j, vpkg)]))
   in
   let exec_depends constraints pkg_id dll =
     List.iter
@@ -246,30 +242,29 @@ let solve ?tested ~explain solver request =
         if not (Option.is_none tested) then
           List.iter (fun i -> (Option.get tested).(i) <- true) l ;
         Diagnostic.SuccessInt
-          (fun [@ocaml.warning "-27"] ?(all = false) () -> l) )
+          (fun [@ocaml.warning "-27"] ?(all = false) () -> l))
       else (
-        ( if not (Option.is_none tested) then
-          let l = S.assignment_true solver.constraints in
-          List.iter (fun i -> (Option.get tested).(i) <- true) l ) ;
+        (if not (Option.is_none tested) then
+         let l = S.assignment_true solver.constraints in
+         List.iter (fun i -> (Option.get tested).(i) <- true) l) ;
         Diagnostic.SuccessInt
-          (fun [@ocaml.warning "-27"] ?(all = false) () -> []) )
+          (fun [@ocaml.warning "-27"] ?(all = false) () -> []))
     else if explain then
       Diagnostic.FailureInt (fun () -> collect solver.constraints var)
     else Diagnostic.FailureInt (fun () -> [])
   in
   match (request, solver.globalid) with
   | ([], ((false, false), _)) ->
-      Diagnostic.SuccessInt
-        (fun [@ocaml.warning "-27"] ?(all = false) () -> [])
+      Diagnostic.SuccessInt (fun [@ocaml.warning "-27"] ?(all = false) () -> [])
   | ([], (((_, true) | (true, _)), gid)) ->
-      result S.solve S.collect_reasons ((solver.map)#vartoint gid)
+      result S.solve S.collect_reasons (solver.map#vartoint gid)
   | ([i], ((false, false), _)) ->
-      result S.solve S.collect_reasons ((solver.map)#vartoint i)
+      result S.solve S.collect_reasons (solver.map#vartoint i)
   | (l, ((false, false), _)) ->
-      let il = List.map (solver.map)#vartoint l in
+      let il = List.map solver.map#vartoint l in
       result S.solve_lst S.collect_reasons_lst il
   | (l, (_, gid)) ->
-      let il = List.map (solver.map)#vartoint (gid :: l) in
+      let il = List.map solver.map#vartoint (gid :: l) in
       result S.solve_lst S.collect_reasons_lst il
 
 (* this function is used to "distcheck" a list of packages. The id is a cudfpool index *)
@@ -289,23 +284,18 @@ let pkgcheck callback explain solver tested id =
       let f ?(all = false) () =
         if all then
           match solve solver ~explain [id] with
-          | Diagnostic.SuccessInt f_int ->
-              f_int ()
-          | Diagnostic.FailureInt _ ->
-              assert false (* impossible *)
+          | Diagnostic.SuccessInt f_int -> f_int ()
+          | Diagnostic.FailureInt _ -> assert false (* impossible *)
         else []
       in
       Diagnostic.SuccessInt f
       (* avoid to allocate anything on the stack if not stricly needed *)
     else
-      Diagnostic.SuccessInt
-        (fun [@ocaml.warning "-27"] ?(all = false) () -> [])
+      Diagnostic.SuccessInt (fun [@ocaml.warning "-27"] ?(all = false) () -> [])
   in
   match (callback, res) with
-  | (None, Diagnostic.SuccessInt _) ->
-      true
-  | (None, Diagnostic.FailureInt _) ->
-      false
+  | (None, Diagnostic.SuccessInt _) -> true
+  | (None, Diagnostic.FailureInt _) -> false
   | (Some f, Diagnostic.SuccessInt _) ->
       f (res, [id]) ;
       true
@@ -330,7 +320,7 @@ let init_solver_univ ~global_constraints ?(buffer = false) ?(explain = true)
   let constraints = init_solver_cache ~buffer ~explain varpool in
   let gid = Cudf.universe_size univ in
   let global_constraints = global_constraints <> [] in
-  {constraints; map; globalid = ((keep_constraints, global_constraints), gid)}
+  { constraints; map; globalid = ((keep_constraints, global_constraints), gid) }
 
 (* pool = cudf pool - closure = dependency clousure . cudf uid list *)
 
@@ -350,10 +340,10 @@ let init_solver_closure ~global_constraints ?(buffer = false)
     init_solver_pool map (`CudfPool (keep_constraints, cudfpool)) closure
   in
   let constraints = init_solver_cache ~buffer varpool in
-  {constraints; map; globalid = ((keep_constraints, global_constraints), gid)}
+  { constraints; map; globalid = ((keep_constraints, global_constraints), gid) }
 
 (** return a copy of the state of the solver *)
-let copy_solver solver = {solver with constraints = S.copy solver.constraints}
+let copy_solver solver = { solver with constraints = S.copy solver.constraints }
 
 (***********************************************************)
 
@@ -396,17 +386,15 @@ let dependency_closure_cache ?(maxdepth = max_int) ?(conjunctive = false)
       List.iter
         (function
           | (_, [i]) when conjunctive = true ->
-              if not (Hashtbl.mem visited i) then
-                Queue.add (i, level + 1) queue
+              if not (Hashtbl.mem visited i) then Queue.add (i, level + 1) queue
           | (_, dsj) when conjunctive = false ->
               List.iter
                 (fun i ->
                   if not (Hashtbl.mem visited i) then
                     Queue.add (i, level + 1) queue)
                 dsj
-          | _ ->
-              ())
-        l )
+          | _ -> ())
+        l)
   done ;
   Hashtbl.fold (fun k _ l -> k :: l) visited []
 
@@ -437,9 +425,8 @@ let reverse_dependency_closure ?(maxdepth = max_int) reverse =
           Hashtbl.add visited id () ;
           List.iter
             (fun i ->
-              if not (Hashtbl.mem visited i) then
-                Queue.add (i, level + 1) queue)
-            reverse.(id) )
+              if not (Hashtbl.mem visited i) then Queue.add (i, level + 1) queue)
+            reverse.(id))
       done ;
       let result = Hashtbl.fold (fun k _ l -> k :: l) visited [] in
       Hashtbl.add h (idlist, maxdepth) result ;

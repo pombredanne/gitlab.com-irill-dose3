@@ -69,8 +69,7 @@ let univcheck ?(global_constraints = []) ?callback ?(explain = true) universe =
   in
   let map = new Dose_common.Util.identity in
   match callback with
-  | None ->
-      aux universe
+  | None -> aux universe
   | Some f ->
       let callback_int (res, req) =
         f (Diagnostic.diagnosis map universe res req)
@@ -104,7 +103,7 @@ let listcheck ?(global_constraints = []) ?callback ?(explain = true) universe
       Depsolver_int.progressbar_univcheck
       (List.length idlist) ;
     let check = Depsolver_int.pkgcheck callback explain solver tested in
-    ( match fst solver.Depsolver_int.globalid with
+    (match fst solver.Depsolver_int.globalid with
     | (false, false) ->
         List.iter (fun id -> if not (check id) then incr failed) idlist
     | _ ->
@@ -112,15 +111,14 @@ let listcheck ?(global_constraints = []) ?callback ?(explain = true) universe
         List.iter
           (function
             | id when id = gid -> () | id -> if not (check id) then incr failed)
-          idlist ) ;
+          idlist) ;
     Util.Progress.reset Depsolver_int.progressbar_univcheck ;
     Util.Timer.stop timer_solver !failed
   in
   let idlist = List.map (CudfAdd.pkgtoint universe) pkglist in
   let map = new Dose_common.Util.identity in
   match callback with
-  | None ->
-      aux universe idlist
+  | None -> aux universe idlist
   | Some f ->
       let callback_int (res, req) =
         f (Diagnostic.diagnosis map universe res req)
@@ -138,8 +136,7 @@ let univcheck_lowmem ?(global_constraints = []) ?callback ?(explain = true)
   debug "univcheck lowmem make paritions chunksize=%d" chunkssize ;
   let partitions keepset l =
     let rec aux (univ, tested) = function
-      | [] ->
-          (univ, [])
+      | [] -> (univ, [])
       | pkg :: rest ->
           if not (Cudf_set.mem pkg tested || Cudf_set.mem pkg univ) then
             let pkgcone = CudfAdd.to_set (CudfAdd.cone universe [pkg]) in
@@ -155,8 +152,7 @@ let univcheck_lowmem ?(global_constraints = []) ?callback ?(explain = true)
       Enum.make
         ~next:(fun () ->
           match !lr with
-          | (_, []) ->
-              raise Enum.No_more_elements
+          | (_, []) -> raise Enum.No_more_elements
           | (tested, t) ->
               decr count ;
               let (newuniv, rest) = aux (keepset, tested) t in
@@ -223,40 +219,35 @@ let edos_coinstall_prod ?(global_constraints = []) universe ll =
   let return a = [a] in
   let bind m f = List.flatten (List.map f m) in
   let rec permutation = function
-    | [] ->
-        return []
-    | h :: t ->
-        bind (permutation t) (fun t1 -> List.map (fun h1 -> h1 :: t1) h)
+    | [] -> return []
+    | h :: t -> bind (permutation t) (fun t1 -> List.map (fun h1 -> h1 :: t1) h)
   in
   List.map (edos_install_cache universe cudfpool) (permutation ll)
 
 let is_consistent univ =
   match Cudf_checker.is_consistent univ with
   | (true, None) ->
-      {
-        Diagnostic.request = [];
+      { Diagnostic.request = [];
         result =
           Diagnostic.Success
             (fun ?(all = false) () ->
               if all then
                 Cudf.get_packages ~filter:(fun p -> p.Cudf.installed) univ
-              else []);
+              else [])
       }
   | (false, Some (`Unsat_dep (nv, vpkgformula))) ->
       let pkg = Cudf.lookup_package univ nv in
-      {
-        Diagnostic.request = [pkg];
+      { Diagnostic.request = [pkg];
         result =
           Diagnostic.Failure
             (fun () ->
               List.map
                 (fun vpkglist -> Diagnostic.Missing (pkg, vpkglist))
-                vpkgformula);
+                vpkgformula)
       }
   | (false, Some (`Conflict (nv, vpkglist))) ->
       let pkg1 = Cudf.lookup_package univ nv in
-      {
-        Diagnostic.request = [pkg1];
+      { Diagnostic.request = [pkg1];
         result =
           Diagnostic.Failure
             (fun () ->
@@ -266,20 +257,17 @@ let is_consistent univ =
                      List.map
                        (fun pkg2 -> Diagnostic.Conflict (pkg1, pkg2, vpkg))
                        (CudfAdd.who_provides univ vpkg))
-                   vpkglist));
+                   vpkglist))
       }
-  | ((true | false), _) ->
-      fatal "Bug in Cudf_checker.is_consistent"
+  | ((true | false), _) -> fatal "Bug in Cudf_checker.is_consistent"
 
 let trim ?(global_constraints = []) universe =
   let trimmed_pkgs = ref [] in
   let callback d =
     if Diagnostic.is_solution d then
       match d.Diagnostic.request with
-      | [p] ->
-          trimmed_pkgs := p :: !trimmed_pkgs
-      | _ ->
-          assert false
+      | [p] -> trimmed_pkgs := p :: !trimmed_pkgs
+      | _ -> assert false
   in
   ignore (univcheck ~global_constraints ~callback universe) ;
   Cudf.load_universe !trimmed_pkgs
@@ -289,10 +277,8 @@ let trimlist ?(global_constraints = []) universe pkglist =
   let callback d =
     if Diagnostic.is_solution d then
       match d.Diagnostic.request with
-      | [p] ->
-          trimmed_pkgs := p :: !trimmed_pkgs
-      | _ ->
-          assert false
+      | [p] -> trimmed_pkgs := p :: !trimmed_pkgs
+      | _ -> assert false
   in
   ignore (listcheck ~global_constraints ~callback universe pkglist) ;
   !trimmed_pkgs
@@ -302,22 +288,17 @@ let find_broken ?(global_constraints = []) universe =
   let callback d =
     if not (Diagnostic.is_solution d) then
       match d.Diagnostic.request with
-      | [p] ->
-          broken_pkgs := p :: !broken_pkgs
-      | _ ->
-          assert false
+      | [p] -> broken_pkgs := p :: !broken_pkgs
+      | _ -> assert false
   in
   ignore (univcheck ~global_constraints ~callback universe) ;
   !broken_pkgs
 
 let callback_aux acc d =
   match d.Diagnostic.request with
-  | [p] when Diagnostic.is_solution d ->
-      acc := p :: !acc
-  | [p] ->
-      warning "Package %s is not installable" (CudfAdd.string_of_package p)
-  | _ ->
-      ()
+  | [p] when Diagnostic.is_solution d -> acc := p :: !acc
+  | [p] -> warning "Package %s is not installable" (CudfAdd.string_of_package p)
+  | _ -> ()
 
 let find_installable ?(global_constraints = []) universe =
   let acc = ref [] in
@@ -336,10 +317,8 @@ let find_listbroken ?(global_constraints = []) universe pkglist =
   let callback d =
     if not (Diagnostic.is_solution d) then
       match d.Diagnostic.request with
-      | [p] ->
-          broken_pkgs := p :: !broken_pkgs
-      | _ ->
-          assert false
+      | [p] -> broken_pkgs := p :: !broken_pkgs
+      | _ -> assert false
   in
   ignore (listcheck ~global_constraints ~callback universe pkglist) ;
   !broken_pkgs
@@ -446,15 +425,13 @@ type solver_result =
   | Error of string
 
 let dummy_request =
-  {Cudf.default_package with Cudf.package = "dose-dummy-request"; version = 1}
+  { Cudf.default_package with Cudf.package = "dose-dummy-request"; version = 1 }
 
 (* add a version constraint to ensure name is upgraded *)
 let upgrade_constr universe name =
   match Cudf.get_installed universe name with
-  | [] ->
-      (name, None)
-  | [p] ->
-      (name, Some (`Geq, p.Cudf.version))
+  | [] -> (name, None)
+  | [p] -> (name, Some (`Geq, p.Cudf.version))
   | pl ->
       let p = List.hd (List.sort ~cmp:Cudf.( >% ) pl) in
       (name, Some (`Geq, p.Cudf.version))
@@ -483,10 +460,9 @@ let add_dummy universe request dummy =
     List.map (fun j -> [j]) l
   in
   let dummy =
-    {
-      dummy with
+    { dummy with
       Cudf.depends = deps @ dummy.Cudf.depends;
-      conflicts = request.Cudf.remove @ dummy.Cudf.conflicts;
+      conflicts = request.Cudf.remove @ dummy.Cudf.conflicts
     }
   in
   (* XXX it should be possible to add a package to a cudf document ! *)
@@ -513,38 +489,34 @@ let check_request_using ?call_solver ?dummy ?(explain = false)
       let (u, r) = add_dummy universe request dummy in
       remove_dummy pre (r, edos_install u r)
   | (Some call_solver, None) -> (
-    try
-      let (presol, sol) = call_solver (pre, universe, request) in
-      Sat (presol, sol)
-    with
-    | CudfSolver.Unsat when not explain ->
-        Unsat None
-    | CudfSolver.Unsat when explain ->
-        let (u, r) = add_dummy universe request dummy_request in
-        remove_dummy pre (r, edos_install u r) )
+      try
+        let (presol, sol) = call_solver (pre, universe, request) in
+        Sat (presol, sol)
+      with
+      | CudfSolver.Unsat when not explain -> Unsat None
+      | CudfSolver.Unsat when explain ->
+          let (u, r) = add_dummy universe request dummy_request in
+          remove_dummy pre (r, edos_install u r))
   | (Some call_solver, Some dummy) -> (
       let (u, dr) = add_dummy universe request dummy in
       let dr_constr = (dr.Cudf.package, Some (`Eq, dr.Cudf.version)) in
       let r =
-        {request with Cudf.install = dr_constr :: request.Cudf.install}
+        { request with Cudf.install = dr_constr :: request.Cudf.install }
       in
       try
         let (presol, sol) = call_solver (pre, u, r) in
         let is = List.remove_if (Cudf.( =% ) dr) (Cudf.get_packages sol) in
         Sat (presol, Cudf.load_universe is)
       with
-      | CudfSolver.Unsat when not explain ->
-          Unsat None
+      | CudfSolver.Unsat when not explain -> Unsat None
       | CudfSolver.Unsat when explain -> (
           let (u, r) = add_dummy universe request dummy in
           match remove_dummy pre (r, edos_install u r) with
           | Sat _ as sol ->
               warning "External and Internal Solver do not agree." ;
               sol
-          | sol ->
-              sol )
-      | CudfSolver.Error s ->
-          Error s )
+          | sol -> sol)
+      | CudfSolver.Error s -> Error s)
 
 (** check if a cudf request is satisfiable. we do not care about
     universe consistency . We try to install a dummy package *)
@@ -554,8 +526,7 @@ let check_request ?cmd ?criteria ?dummy ?explain cudf =
     | Some cmd ->
         let criteria = Option.default "-removed,-new" criteria in
         Some (CudfSolver.execsolver cmd criteria)
-    | None ->
-        None
+    | None -> None
   in
   check_request_using ?call_solver ?dummy ?explain cudf
 
@@ -581,16 +552,15 @@ let depclean ?(global_constraints = []) ?(callback = fun _ -> ()) universe
       with Not_found ->
         let r = edos_install_cache universe cudfpool [pkg] in
         let res = not (Diagnostic.is_solution r) in
-        Hashtbl.add cache pkg res ; res
+        Hashtbl.add cache pkg res ;
+        res
   in
   let enum_conf univ pkg =
     List.map
       (fun vpkg ->
         match CudfAdd.who_provides univ vpkg with
-        | [] ->
-            (vpkg, [])
-        | l ->
-            (vpkg, l))
+        | [] -> (vpkg, [])
+        | l -> (vpkg, l))
       pkg.Cudf.conflicts
   in
   (* for each vpkglist in the depends field create a new vpkgformula
@@ -604,15 +574,12 @@ let depclean ?(global_constraints = []) ?(callback = fun _ -> ()) universe
             List.map
               (fun vpkg ->
                 match CudfAdd.who_provides univ vpkg with
-                | [] ->
-                    (vpkglist, vpkg, [], [])
-                | l ->
-                    (vpkglist, vpkg, before @ [[vpkg]] @ after, l))
+                | [] -> (vpkglist, vpkg, [], [])
+                | l -> (vpkglist, vpkg, before @ [[vpkg]] @ after, l))
               vpkglist
           in
           aux (before @ [vpkglist]) (l :: acc) after
-      | [] ->
-          List.flatten acc
+      | [] -> List.flatten acc
     in
     aux [] [] pkg.Cudf.depends
   in
@@ -620,9 +587,11 @@ let depclean ?(global_constraints = []) ?(callback = fun _ -> ()) universe
      then the conflict can be removed *)
   let test_conflict l =
     List.fold_left
-      (fun acc -> function (vpkg, []) -> (vpkg, []) :: acc | (_, _) -> acc
+      (fun acc -> function
+        | (vpkg, []) -> (vpkg, []) :: acc
+        | (_, _) -> acc
         (* if the conflict is with a broken package,
-         it is still a valid conflict *))
+           it is still a valid conflict *))
       []
       l
   in
@@ -631,8 +600,9 @@ let depclean ?(global_constraints = []) ?(callback = fun _ -> ()) universe
      be equally removed *)
   let test_depends univ (`CudfPool (_, pool)) pkg l =
     List.fold_left
-      (fun acc -> function (vpkglist, vpkg, _, []) ->
-            (vpkglist, vpkg, []) :: acc | (vpkglist, vpkg, depends, l) ->
+      (fun acc -> function
+        | (vpkglist, vpkg, _, []) -> (vpkglist, vpkg, []) :: acc
+        | (vpkglist, vpkg, depends, l) ->
             let pkgid = Cudf.uid_by_package univ pkg in
             let (pkgdeps, pkgconf) = pool.(pkgid) in
             let dll =
@@ -656,11 +626,10 @@ let depclean ?(global_constraints = []) ?(callback = fun _ -> ()) universe
         in
         let resconf = test_conflict (enum_conf universe pkg) in
         match (resdep, resconf) with
-        | ([], []) ->
-            None
+        | ([], []) -> None
         | (_, _) ->
             callback (pkg, resdep, resconf) ;
-            Some (pkg, resdep, resconf) )
+            Some (pkg, resdep, resconf))
       else None)
     pkglist
 

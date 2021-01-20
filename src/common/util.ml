@@ -26,10 +26,8 @@ let list_unique l =
     | hd :: tl when not (Hashtbl.mem seen hd) ->
         Hashtbl.add seen hd () ;
         add (hd :: acc) tl
-    | _ :: tl ->
-        add acc tl
-    | [] ->
-        acc
+    | _ :: tl -> add acc tl
+    | [] -> acc
   in
   add [] l
 
@@ -40,7 +38,8 @@ let memo f =
     try Hashtbl.find h i
     with Not_found ->
       let r = f i in
-      Hashtbl.add h i r ; r
+      Hashtbl.add h i r ;
+      r
 
 let timestamp () =
   let tm = Unix.localtime (Unix.time ()) in
@@ -54,8 +53,7 @@ let timestamp () =
     tm.Unix.tm_sec
 
 let max32int =
-  if Int32.to_int Int32.max_int < 0 then max_int
-  else Int32.to_int Int32.max_int
+  if Int32.to_int Int32.max_int < 0 then max_int else Int32.to_int Int32.max_int
 
 type label = string
 
@@ -85,7 +83,7 @@ module MakeMessages (X : sig
   val label : string
 end) =
 struct
-  type t = {label : string; mutable enabled : bool}
+  type t = { label : string; mutable enabled : bool }
 
   let messages = Hashtbl.create 10
 
@@ -98,21 +96,21 @@ struct
   let create ?(enabled = false) label =
     if label = "" then (
       Printf.eprintf "Logging Label Empty\n" ;
-      Stdlib.exit 64 )
+      Stdlib.exit 64)
     else if not (Hashtbl.mem messages label) then (
-      let t = {label = clean label; enabled} in
+      let t = { label = clean label; enabled } in
       Hashtbl.add messages (clean label) t ;
-      t )
+      t)
     else (
       Printf.eprintf "The label (%s) %s already exists\n" X.label label ;
-      Stdlib.exit 64 )
+      Stdlib.exit 64)
 
   let eprintf ?(raw = false) t fmt =
     Printf.ksprintf
-      ( if t.enabled then fun s ->
-        if raw then Printf.eprintf "(%s)%s: %s" X.label t.label s
-        else Printf.eprintf "(%s)%s: %s\n%!" X.label t.label s
-      else ignore )
+      (if t.enabled then fun s ->
+       if raw then Printf.eprintf "(%s)%s: %s" X.label t.label s
+       else Printf.eprintf "(%s)%s: %s\n%!" X.label t.label s
+      else ignore)
       fmt
 
   let onoff s b =
@@ -194,15 +192,15 @@ end)
 (** Printf bars are printed immediately on stderr.
  * they can be enabled or disabled (default) *)
 module Progress = struct
-  type t = {
-    name : string;
-    buffer : Buffer.t;
-    mutable total : int;
-    mutable perc : int;
-    mutable rotation : int;
-    mutable enabled : bool;
-    mutable unbounded : bool;
-  }
+  type t =
+    { name : string;
+      buffer : Buffer.t;
+      mutable total : int;
+      mutable perc : int;
+      mutable rotation : int;
+      mutable enabled : bool;
+      mutable unbounded : bool
+    }
 
   let columns = 75
 
@@ -214,17 +212,17 @@ module Progress = struct
 
   let create ?(enabled = false) ?(total = 0) ?(unbounded = false) s =
     let c =
-      {
-        name = s;
+      { name = s;
         buffer = Buffer.create columns;
         total = (if unbounded then 100 else total);
         perc = 0;
         rotation = 0;
         enabled;
-        unbounded;
+        unbounded
       }
     in
-    Hashtbl.add bars s c ; c
+    Hashtbl.add bars s c ;
+    c
 
   let enable s =
     try
@@ -263,20 +261,20 @@ module Progress = struct
       if f = 100.0 && not c.unbounded then Buffer.add_string c.buffer full
       else (
         c.rotation <- (1 + c.rotation) land 3 ;
-        Printf.bprintf c.buffer "%c %%%4.1f" rotate.[c.rotation] f ) ;
-      Printf.eprintf "%s%!" (Buffer.contents c.buffer) )
+        Printf.bprintf c.buffer "%c %%%4.1f" rotate.[c.rotation] f) ;
+      Printf.eprintf "%s%!" (Buffer.contents c.buffer))
 end
 
 (** Timers are printed all together when the function dump is called.
  * they can be enabled or disabled (default) *)
 module Timer = struct
-  type t = {
-    name : string;
-    mutable total : float;
-    mutable last : float;
-    mutable is_in : bool;
-    mutable enabled : bool;
-  }
+  type t =
+    { name : string;
+      mutable total : float;
+      mutable last : float;
+      mutable is_in : bool;
+      mutable enabled : bool
+    }
 
   let timers = Hashtbl.create 10
 
@@ -292,8 +290,9 @@ module Timer = struct
     Hashtbl.iter (fun _ c -> if c.enabled then pp_timer fmt c) timers
 
   let create ?(enabled = false) s =
-    let c = {name = s; total = 0.; last = 0.; is_in = false; enabled} in
-    Hashtbl.add timers s c ; c
+    let c = { name = s; total = 0.; last = 0.; is_in = false; enabled } in
+    Hashtbl.add timers s c ;
+    c
 
   let enable s =
     try
@@ -337,7 +336,8 @@ let miss = ref 0
 let hashcons table x =
   try
     let s = StringHashtbl.find table x in
-    incr hits ; s
+    incr hits ;
+    s
   with Not_found ->
     incr miss ;
     StringHashtbl.add table x x ;
@@ -374,8 +374,7 @@ let range i j =
 let string_of_list ?(delim = ("", "")) ?(sep = ",") string_of_item l =
   let buf = Buffer.create 1023 in
   let rec aux = function
-    | [] ->
-        assert false
+    | [] -> assert false
     | [last] ->
         (* last item, no trailing sep *)
         Buffer.add_string buf (string_of_item last)
@@ -386,13 +385,10 @@ let string_of_list ?(delim = ("", "")) ?(sep = ",") string_of_item l =
         aux tl
   in
   Buffer.add_string buf (fst delim) ;
-  ( match l with
-  | [] ->
-      ()
-  | [sole] ->
-      Buffer.add_string buf (string_of_item sole)
-  | _ ->
-      aux l ) ;
+  (match l with
+  | [] -> ()
+  | [sole] -> Buffer.add_string buf (string_of_item sole)
+  | _ -> aux l) ;
   Buffer.add_string buf (snd delim) ;
   Buffer.contents buf
 

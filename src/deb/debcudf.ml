@@ -29,30 +29,29 @@ end)
 
 module SMap = Map.Make (String)
 
-type tables = {
-  virtual_table : (string, SSet.t ref) OcamlHashtbl.t;
-      (** all names of virtual packages    *)
-  unit_table : unit Util.StringHashtbl.t;
-      (** all names of real packages       *)
-  versions_table : int Util.StringHashtbl.t;
-      (** version -> int table             *)
-  reverse_table : string SMap.t ref Util.IntHashtbl.t;
-  versioned_table : unit Util.StringHashtbl.t;
-      (** all (versions,name) tuples.
+type tables =
+  { virtual_table : (string, SSet.t ref) OcamlHashtbl.t;
+        (** all names of virtual packages    *)
+    unit_table : unit Util.StringHashtbl.t;
+        (** all names of real packages       *)
+    versions_table : int Util.StringHashtbl.t;
+        (** version -> int table             *)
+    reverse_table : string SMap.t ref Util.IntHashtbl.t;
+    versioned_table : unit Util.StringHashtbl.t;
+        (** all (versions,name) tuples.
                                                         all versions mentioned of depends,
                                                         pre_depends, conflict and breaks   *)
-  essential_table : (string, Packages.package list ref) Hashtbl.t;
-      (** name -> packages list            *)
-}
+    essential_table : (string, Packages.package list ref) Hashtbl.t
+        (** name -> packages list            *)
+  }
 
 let create n =
-  {
-    virtual_table = OcamlHashtbl.create (10 * n);
+  { virtual_table = OcamlHashtbl.create (10 * n);
     unit_table = Util.StringHashtbl.create (2 * n);
     versions_table = Util.StringHashtbl.create (10 * n);
     versioned_table = Util.StringHashtbl.create (10 * n);
     reverse_table = Util.IntHashtbl.create (10 * n);
-    essential_table = Hashtbl.create (n / 100);
+    essential_table = Hashtbl.create (n / 100)
   }
 
 (*
@@ -64,24 +63,23 @@ type lookup = {
 
 type extramap = (string * (string * Cudf_types.typedecl1)) list
 
-type options = {
-  extras_opt : extramap;
-  native : string option;
-  (* the native architecture *)
-  foreign : string list;
-  (* list of foreign architectures *)
-  host : string option;
-  (* the host architecture - cross compile *)
-  ignore_essential : bool;
-  builds_from : bool;
-  drop_bd_indep : bool;
-  drop_bd_arch : bool;
-  profiles : string list; (* list of active build profiles *)
-}
+type options =
+  { extras_opt : extramap;
+    native : string option;
+    (* the native architecture *)
+    foreign : string list;
+    (* list of foreign architectures *)
+    host : string option;
+    (* the host architecture - cross compile *)
+    ignore_essential : bool;
+    builds_from : bool;
+    drop_bd_indep : bool;
+    drop_bd_arch : bool;
+    profiles : string list (* list of active build profiles *)
+  }
 
 let default_options =
-  {
-    extras_opt = [];
+  { extras_opt = [];
     native = None;
     foreign = [];
     host = None;
@@ -89,20 +87,16 @@ let default_options =
     builds_from = false;
     drop_bd_indep = false;
     drop_bd_arch = false;
-    profiles = [];
+    profiles = []
   }
 
 let add_name_arch n = function
-  | "" ->
-      CudfAdd.encode n
-  | a ->
-      CudfAdd.encode (Printf.sprintf "%s:%s" n a)
+  | "" -> CudfAdd.encode n
+  | a -> CudfAdd.encode (Printf.sprintf "%s:%s" n a)
 
 let add_arch native_arch name = function
-  | "all" ->
-      add_name_arch name native_arch
-  | package_arch ->
-      add_name_arch name package_arch
+  | "all" -> add_name_arch name native_arch
+  | package_arch -> add_name_arch name package_arch
 
 (* add arch info to a vpkg
  - if it's a :any dependency then just encode the name without arch information :
@@ -116,14 +110,10 @@ let add_arch native_arch name = function
      of the package we are considering
 *)
 let add_arch_info ?(native_arch = "") ?(package_arch = "") = function
-  | (n, Some "any") ->
-      CudfAdd.encode n
-  | (n, Some "native") ->
-      add_name_arch n native_arch
-  | (n, Some a) ->
-      add_name_arch n a
-  | (n, None) ->
-      add_arch native_arch n package_arch
+  | (n, Some "any") -> CudfAdd.encode n
+  | (n, Some "native") -> add_name_arch n native_arch
+  | (n, Some a) -> add_name_arch n a
+  | (n, None) -> add_arch native_arch n package_arch
 
 let clear tables =
   OcamlHashtbl.clear tables.virtual_table ;
@@ -140,8 +130,7 @@ let add_v tables k v =
 
 (* package names Set *)
 let add_p table k =
-  if not (Util.StringHashtbl.mem table k) then
-    Util.StringHashtbl.add table k ()
+  if not (Util.StringHashtbl.mem table k) then Util.StringHashtbl.add table k ()
 
 (* (version,name) Set *)
 let add_pairs table (v, p) =
@@ -174,18 +163,14 @@ let init_versions_table tables table pkg =
       (fun ((name, _), constr) ->
         add_p versionedtables name ;
         match constr with
-        | None ->
-            ()
-        | Some (_, version) ->
-            add_pairs table (version, name))
+        | None -> ()
+        | Some (_, version) -> add_pairs table (version, name))
       l
   in
   let cnf_iter ll = List.iter conj_iter ll in
   let add_source pv = function
-    | (p, None) ->
-        add_pairs table (pv, p)
-    | (p, Some v) ->
-        add_pairs table (v, p)
+    | (p, None) -> add_pairs table (pv, p)
+    | (p, Some v) -> add_pairs table (v, p)
   in
   add_pairs table (pkg#version, pkg#name) ;
   conj_iter pkg#breaks ;
@@ -210,12 +195,15 @@ let init_tables ?(options = default_options) ?(step = 1) ?(versionlist = [])
       CudfAdd.add_to_package_list tables.essential_table pkg#name pkg
   in
   List.iter (fun v -> add_pairs temp_versions_table (v, "")) versionlist ;
-  List.iter (fun pkg -> iet pkg ; ivt pkg ; ivrt pkg ; iut pkg) pkglist ;
+  List.iter
+    (fun pkg ->
+      iet pkg ;
+      ivt pkg ;
+      ivrt pkg ;
+      iut pkg)
+    pkglist ;
   let l =
-    Util.StringPairHashtbl.fold
-      (fun v _ acc -> v :: acc)
-      temp_versions_table
-      []
+    Util.StringPairHashtbl.fold (fun v _ acc -> v :: acc) temp_versions_table []
   in
   let add_reverse i (n, v) =
     try
@@ -227,17 +215,16 @@ let init_tables ?(options = default_options) ?(step = 1) ?(versionlist = [])
   in
   let sl = List.sort ~cmp:(fun x y -> Version.compare (fst x) (fst y)) l in
   let rec numbers (prec, i) = function
-    | [] ->
-        ()
+    | [] -> ()
     | (v, n) :: t ->
         if Version.equal v prec then (
           add_v tables v i ;
           if n <> "" then add_reverse i (n, v) ;
-          numbers (prec, i) t )
+          numbers (prec, i) t)
         else (
           add_v tables v (i + step) ;
           if n <> "" then add_reverse (i + step) (n, v) ;
-          numbers (v, i + step) t )
+          numbers (v, i + step) t)
   in
   (* versions start from 1 *)
   numbers ("", 1) sl ;
@@ -321,10 +308,8 @@ let loadll ?native_arch ?package_arch tables ll =
   List.filter_map
     (fun l ->
       match loadl ?native_arch ?package_arch tables l with
-      | [] ->
-          None
-      | l ->
-          Some l)
+      | [] -> None
+      | l -> Some l)
     ll
 
 (* we add a self conflict here, because in debian each package is in conflict
@@ -340,8 +325,7 @@ let loadlp ?native_arch ?package_arch tables l =
          let vencname = "--virtual-" ^ encname in
          let vvencname = "--virtual--versioned-" ^ encname in
          match constr with
-         | None ->
-             [(vencname, Some (`Eq, Util.max32int - 1))]
+         | None -> [(vencname, Some (`Eq, Util.max32int - 1))]
          | Some ("=", v) ->
              let constr = Some (`Eq, get_cudf_version tables (name, v)) in
              [(vvencname, constr); (vencname, Some (`Eq, Util.max32int - 1))]
@@ -355,9 +339,8 @@ let loadlp ?native_arch ?package_arch tables l =
 
 let preamble =
   let l =
-    [
-      (* name,number,type,architecture are mandatory properties -- no default *)
-        ("name", `String None);
+    [ (* name,number,type,architecture are mandatory properties -- no default *)
+      ("name", `String None);
       ("number", `String None);
       ("type", `String None);
       ("architecture", `String None);
@@ -371,8 +354,7 @@ let preamble =
       ("filename", `String (Some ""));
       ("installedsize", `Int (Some 0));
       ("multiarch", `String (Some ""));
-      ("native", `Int (Some 0));
-    ]
+      ("native", `Int (Some 0)) ]
   in
   CudfAdd.add_properties Cudf.default_preamble l
 
@@ -394,12 +376,9 @@ let add_extra ?native_arch extras tables pkg =
   let (source, sourcenumber, sourceversion) =
     let (n, v) =
       match pkg#source with
-      | ("", _) ->
-          (pkg#name, pkg#version)
-      | (n, None) ->
-          (n, pkg#version)
-      | (n, Some v) ->
-          (n, v)
+      | ("", _) -> (pkg#name, pkg#version)
+      | (n, None) -> (n, pkg#version)
+      | (n, Some v) -> (n, v)
     in
     let cv = get_cudf_version tables ("", v) in
     ( Some ("source", `String n),
@@ -408,17 +387,13 @@ let add_extra ?native_arch extras tables pkg =
   in
   let recommends =
     match loadll tables pkg#recommends with
-    | [] ->
-        None
-    | l ->
-        Some ("recommends", `Vpkgformula l)
+    | [] -> None
+    | l -> Some ("recommends", `Vpkgformula l)
   in
   let replaces =
     match loadl tables pkg#replaces with
-    | [] ->
-        None
-    | l ->
-        Some ("replaces", `Vpkglist l)
+    | [] -> None
+    | l -> Some ("replaces", `Vpkglist l)
   in
   let native =
     if Option.is_some native_arch && Option.get native_arch = pkg#architecture
@@ -449,16 +424,11 @@ let add_extra ?native_arch extras tables pkg =
   in
   List.filter_map
     (function
-      | Some (_, `Vpkglist []) ->
-          None
-      | Some (_, `Vpkgformula []) ->
-          None
-      | Some (_, `String "") ->
-          None
-      | e ->
-          e)
-    [
-      priority;
+      | Some (_, `Vpkglist []) -> None
+      | Some (_, `Vpkgformula []) -> None
+      | Some (_, `String "") -> None
+      | e -> e)
+    [ priority;
       name;
       architecture;
       number;
@@ -468,8 +438,7 @@ let add_extra ?native_arch extras tables pkg =
       recommends;
       replaces;
       essential;
-      native;
-    ]
+      native ]
   @ l
 
 let add_inst inst pkg = inst || Packages.is_installed pkg
@@ -484,8 +453,8 @@ let tocudf tables ?(options = default_options) ?(inst = false) pkg =
         match options.host with
         | None ->
             native_arch (* source package : build deps on the native arch *)
-        | Some host_arch ->
-            host_arch (* source package : build deps on the cross arch *)
+        | Some host_arch -> host_arch
+        (* source package : build deps on the cross arch *)
       else pkg#architecture
       (* binary package : dependencies are package specific *)
     in
@@ -505,7 +474,7 @@ let tocudf tables ?(options = default_options) ?(inst = false) pkg =
             loadlp ~native_arch ~package_arch tables pkg#provides
         | `Foreign ->
             (* packages of same name and version of itself in all archs except its own
-              each package this package provides is provided in all arches *)
+               each package this package provides is provided in all arches *)
             bind (native_arch :: options.foreign) (function
                 | arch when arch = package_arch ->
                     loadlp ~native_arch ~package_arch:arch tables pkg#provides
@@ -548,8 +517,7 @@ let tocudf tables ?(options = default_options) ?(inst = false) pkg =
             let masc =
               List.filter_map
                 (function
-                  | arch when arch = package_arch ->
-                      None
+                  | arch when arch = package_arch -> None
                   | arch ->
                       Some
                         ( add_arch native_arch pkg#name arch,
@@ -567,58 +535,72 @@ let tocudf tables ?(options = default_options) ?(inst = false) pkg =
             (* XXX: This code does not correctly handle versioned provides, nor
              * versioned constraints. *)
             let selfconflict = function
-              | ((n,_),None) -> (n = pkg#name) || List.exists (fun ((p,_),_) -> p=n) pkg#provides
-              | ((n,_),_)    -> (n = pkg#name)
+              | ((n, _), None) ->
+                  n = pkg#name
+                  || List.exists (fun ((p, _), _) -> p = n) pkg#provides
+              | ((n, _), _) -> n = pkg#name
             in
             let realpackage = Util.StringHashtbl.mem tables.unit_table in
             (* XXX : Duplicated conflicts ! *)
             bind (native_arch :: options.foreign) (fun arch ->
-              bind originalconflicts (fun ((n,a),c) ->
-                (*
+                bind originalconflicts (fun ((n, a), c) ->
+                    (*
                 debug "M-A-Same: examining pkg %s, conflicting with package %s (self confl = %b)" pkg.name n (selfconflict ((n,a),c));
                 *)
-                match selfconflict ((n,a),c) with
-                | false ->
-                    let l = match realpackage n, c with
-                    | false, Some(_) -> [] (* real conflict on non-existent package, drop it *)
-                    | _ -> [((n,a),c)]     (* real conflict or virtual conflict *)
-                    in loadl ~native_arch ~package_arch:arch tables l
-                | true ->                  (* self conflict *)
-                    (* We have a Multi-Arch: Same package A whose Conflicts
-                     * matches itself, either the real package or a virtual
-                     * provides. For non-virtual packages, things are easy, we
-                     * can just drop the Conflicts, since self-conflicts are
-                     * supposed to be ignored, and this avoids the nastiness
-                     * that's to follow.
-                     *
-                     * However, if Conflicts is a virtual package (regardless
-                     * of whether it is also a real package), we need to be
-                     * very careful. We want to conflict with every other
-                     * provider of that virtual package, but not ourselves, not
-                     * even other architectures, which means we cannot conflict
-                     * with --virtual-foo:arch (cudf will allow A:arch1 to
-                     * conflict with A:arch1, but not A:arch2).  Thus we must
-                     * expand out any self-conflicting virtual Conflicts to the
-                     * real packages providing them, with extra care taken in
-                     * case the package name is both real and virtual (we would
-                     * otherwise get the desired foo:arch with an undesired
-                     * --virtual-foo:arch, the very thing we are trying to get
-                     * rid of!). Thus we make sure to call add_arch_info
-                     * manually here rather than loadl on the whole result in
-                     * order to bypass the virtual_table check. *)
-                    (*debug "M-A-Same: pkg %s has a self-conflict via package: %s" pkg#name n;*)
-                    try
-                      List.filter_map (fun (pn,_) ->
-                        if pn <> pkg#name then begin
-                          (*debug "M-A-Same: adding conflict on real package %s for %s" pn pkg#name; *)
-                          let encname = add_arch_info ~native_arch ~package_arch:arch (pn,a) in
-                          Some(encname, None)
-                        end else None
-                      ) ((if realpackage n then [(n,c)] else []) @
-                         (SSet.elements !(OcamlHashtbl.find tables.virtual_table n)))
-                    with Not_found -> [] (* self conflict without virtual package *)
-              )
-              )
+                    match selfconflict ((n, a), c) with
+                    | false ->
+                        let l =
+                          match (realpackage n, c) with
+                          | (false, Some _) ->
+                              []
+                              (* real conflict on non-existent package, drop it *)
+                          | _ -> [((n, a), c)]
+                          (* real conflict or virtual conflict *)
+                        in
+                        loadl ~native_arch ~package_arch:arch tables l
+                    | true -> (
+                        (* self conflict *)
+                        (* We have a Multi-Arch: Same package A whose Conflicts
+                         * matches itself, either the real package or a virtual
+                         * provides. For non-virtual packages, things are easy, we
+                         * can just drop the Conflicts, since self-conflicts are
+                         * supposed to be ignored, and this avoids the nastiness
+                         * that's to follow.
+                         *
+                         * However, if Conflicts is a virtual package (regardless
+                         * of whether it is also a real package), we need to be
+                         * very careful. We want to conflict with every other
+                         * provider of that virtual package, but not ourselves, not
+                         * even other architectures, which means we cannot conflict
+                         * with --virtual-foo:arch (cudf will allow A:arch1 to
+                         * conflict with A:arch1, but not A:arch2).  Thus we must
+                         * expand out any self-conflicting virtual Conflicts to the
+                         * real packages providing them, with extra care taken in
+                         * case the package name is both real and virtual (we would
+                         * otherwise get the desired foo:arch with an undesired
+                         * --virtual-foo:arch, the very thing we are trying to get
+                         * rid of!). Thus we make sure to call add_arch_info
+                         * manually here rather than loadl on the whole result in
+                         * order to bypass the virtual_table check. *)
+                        (*debug "M-A-Same: pkg %s has a self-conflict via package: %s" pkg#name n;*)
+                        try
+                          List.filter_map
+                            (fun (pn, _) ->
+                              if pn <> pkg#name then
+                                (*debug "M-A-Same: adding conflict on real package %s for %s" pn pkg#name; *)
+                                let encname =
+                                  add_arch_info
+                                    ~native_arch
+                                    ~package_arch:arch
+                                    (pn, a)
+                                in
+                                Some (encname, None)
+                              else None)
+                            ((if realpackage n then [(n, c)] else [])
+                            @ SSet.elements
+                                !(OcamlHashtbl.find tables.virtual_table n))
+                        with Not_found -> [])
+                    (* self conflict without virtual package *)))
       in
       multiarchconflicts @ multiarchconstraints
     in
@@ -631,8 +613,7 @@ let tocudf tables ?(options = default_options) ?(inst = false) pkg =
         `Keep_version
       else `Keep_none
     in
-    {
-      Cudf.default_package with
+    { Cudf.default_package with
       Cudf.package = _name;
       Cudf.version = _version;
       Cudf.keep = _keep pkg;
@@ -640,7 +621,7 @@ let tocudf tables ?(options = default_options) ?(inst = false) pkg =
       Cudf.conflicts = _conflicts;
       Cudf.provides = _provides;
       Cudf.installed = add_inst inst pkg;
-      Cudf.pkg_extra = add_extra ~native_arch options.extras_opt tables pkg;
+      Cudf.pkg_extra = add_extra ~native_arch options.extras_opt tables pkg
     }
   else
     (* :any and :native are not yet allowed in the Debian archive because of
@@ -650,8 +631,7 @@ let tocudf tables ?(options = default_options) ?(inst = false) pkg =
      * architecture are considered here anyways
      * XXX : in the future, dependencies on :$arch will be introduced (for example
      * for building cross compilers) they have to be handled here as well *)
-    {
-      Cudf.default_package with
+    { Cudf.default_package with
       Cudf.package = encpkgname;
       Cudf.version = get_cudf_version tables (pkg#name, pkg#version);
       Cudf.keep =
@@ -660,12 +640,12 @@ let tocudf tables ?(options = default_options) ?(inst = false) pkg =
       Cudf.conflicts = loadlc tables pkg#name (pkg#breaks @ pkg#conflicts);
       Cudf.provides = loadlp tables pkg#provides;
       Cudf.installed = add_inst inst pkg;
-      Cudf.pkg_extra = add_extra options.extras_opt tables pkg;
+      Cudf.pkg_extra = add_extra options.extras_opt tables pkg
     }
 
 let get_essential ?(options = default_options) tables =
   Hashtbl.fold
-    (fun name {contents = l} acc ->
+    (fun name { contents = l } acc ->
       ([(name, None)], List.map (tocudf tables ~options) l) :: acc)
     tables.essential_table
     []

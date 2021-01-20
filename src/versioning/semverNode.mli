@@ -19,13 +19,13 @@ type raw_version = string * string * string * string list * string list
 
 type ident = S of string | N of int
 
-type version = {
-  major : int;
-  minor : int;
-  patch : int;
-  pre : ident list;
-  build : string list;
-}
+type version =
+  { major : int;
+    minor : int;
+    patch : int;
+    pre : ident list;
+    build : string list
+  }
 
 (** Parses a string into a version. 
     Fail if the version can not be parsed *)

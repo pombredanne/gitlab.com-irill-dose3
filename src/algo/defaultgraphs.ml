@@ -82,7 +82,7 @@ end
     - [Conflict] : conflict
     *)
 module SyntacticDependencyGraph = struct
-  type pkg = {value : Cudf.package; root : bool}
+  type pkg = { value : Cudf.package; root : bool }
 
   module PkgV = struct
     type t =
@@ -93,41 +93,28 @@ module SyntacticDependencyGraph = struct
 
     let compare x y =
       match (x, y) with
-      | (Or i1, Or i2) ->
-          i1 - i2
-      | (Pkg {value = p1; _}, Pkg {value = p2; _}) ->
-          CudfAdd.compare p1 p2
-      | (Set s1, Set s2) ->
-          CudfAdd.Cudf_set.compare s1 s2
-      | (_, _) ->
-          Stdlib.compare x y
+      | (Or i1, Or i2) -> i1 - i2
+      | (Pkg { value = p1; _ }, Pkg { value = p2; _ }) -> CudfAdd.compare p1 p2
+      | (Set s1, Set s2) -> CudfAdd.Cudf_set.compare s1 s2
+      | (_, _) -> Stdlib.compare x y
 
     (* XXX *)
 
     let hash = function
-      | Pkg {value; _} ->
-          CudfAdd.hash value
-      | Set s ->
-          Hashtbl.hash s (* XXX Can fail ! *)
-      | Or i ->
-          Hashtbl.hash i
-      | Missing i ->
-          Hashtbl.hash i
+      | Pkg { value; _ } -> CudfAdd.hash value
+      | Set s -> Hashtbl.hash s (* XXX Can fail ! *)
+      | Or i -> Hashtbl.hash i
+      | Missing i -> Hashtbl.hash i
 
     (* XXX *)
 
     let equal x y =
       match (x, y) with
-      | (Or i1, Or i2) ->
-          i1 = i2
-      | (Pkg {value = p1; _}, Pkg {value = p2; _}) ->
-          CudfAdd.equal p1 p2
-      | (Set s1, Set s2) ->
-          CudfAdd.Cudf_set.equal s1 s2
-      | (Missing i, Missing j) ->
-          i = j (* XXX *)
-      | _ ->
-          false
+      | (Or i1, Or i2) -> i1 = i2
+      | (Pkg { value = p1; _ }, Pkg { value = p2; _ }) -> CudfAdd.equal p1 p2
+      | (Set s1, Set s2) -> CudfAdd.Cudf_set.equal s1 s2
+      | (Missing i, Missing j) -> i = j (* XXX *)
+      | _ -> false
   end
 
   module PkgE = struct
@@ -159,8 +146,7 @@ module SyntacticDependencyGraph = struct
 
       let vertex_name v = string_of_int (G.V.hash v)
 
-      let graph_attributes _ =
-        [`Rankdir `LeftToRight (* ; `Concentrate true *)]
+      let graph_attributes _ = [`Rankdir `LeftToRight (* ; `Concentrate true *)]
 
       let get_subgraph _ = None
 
@@ -180,9 +166,8 @@ module SyntacticDependencyGraph = struct
 
       let vertex_attributes v =
         match G.V.label v with
-        | PkgV.Or _ ->
-            [`Label "Or"; `Shape `Diamond]
-        | PkgV.Pkg {value; root} ->
+        | PkgV.Or _ -> [`Label "Or"; `Shape `Diamond]
+        | PkgV.Pkg { value; root } ->
             let al = ref [`Label (CudfAdd.string_of_package value)] in
             if value.Cudf.installed then al := `Color 0x00FF00 :: !al ;
             if root then al := `Shape `Record :: !al ;
@@ -200,41 +185,34 @@ module SyntacticDependencyGraph = struct
                    l)
             in
             [`Label str; `Shape `Record]
-        | PkgV.Set _ ->
-            [`Label "empty??"; `Shape `Record]
-        | PkgV.Missing _ ->
-            [`Label "Missing"; `Color 0x00FF00; `Shape `Ellipse]
+        | PkgV.Set _ -> [`Label "empty??"; `Shape `Record]
+        | PkgV.Missing _ -> [`Label "Missing"; `Color 0x00FF00; `Shape `Ellipse]
 
       let edge_attributes e =
         match !(G.E.label e) with
-        | PkgE.DirDepends _ ->
-            [`Style `Solid]
-        | PkgE.OrDepends _ ->
-            [`Style `Dashed]
+        | PkgE.DirDepends _ -> [`Style `Solid]
+        | PkgE.OrDepends _ -> [`Style `Dashed]
         | PkgE.MissingDepends vpkgs ->
             let style =
               match G.E.src e with
-              | PkgV.Or _ ->
-                  `Style `Dashed
-              | _ ->
-                  `Style `Solid
+              | PkgV.Or _ -> `Style `Dashed
+              | _ -> `Style `Solid
             in
-            [
-              style;
+            [ style;
               `Label
                 (CudfAdd.string_of
                    (CudfAdd.pp_vpkglist !default_pp)
-                   (List.unique vpkgs));
-            ]
+                   (List.unique vpkgs)) ]
         | PkgE.Conflict _ ->
             [`Color 0xFF0000; `Style `Solid; `Dir `None; `Label "#"]
-        | PkgE.Condensed ->
-            [`Style `Solid]
+        | PkgE.Condensed -> [`Style `Solid]
     end
 
     include Graph.Graphviz.Dot (Display)
 
-    let print fmt g = fprint_graph fmt g ; Format.fprintf fmt "@."
+    let print fmt g =
+      fprint_graph fmt g ;
+      Format.fprintf fmt "@."
   end
 
   module S = Set.Make (PkgV)
@@ -253,8 +231,7 @@ module SyntacticDependencyGraph = struct
       (G)
       (struct
         let vertex_properties =
-          [
-            ("package", "string", None);
+          [ ("package", "string", None);
             ("version", "string", None);
             ("architecture", "string", None);
             ("type", "string", None);
@@ -262,8 +239,7 @@ module SyntacticDependencyGraph = struct
             ("sourcenumber", "string", None);
             ("multiarch", "string", None);
             ("realpackage", "string", None);
-            ("realversion", "string", None);
-          ]
+            ("realversion", "string", None) ]
 
         let edge_properties =
           [("vpkglist", "string", None); ("binaries", "string", None)]
@@ -271,7 +247,7 @@ module SyntacticDependencyGraph = struct
         let map_edge _ = []
 
         let map_vertex = function
-          | PkgV.Pkg {value; _} ->
+          | PkgV.Pkg { value; _ } ->
               let name = ("realpackage", CudfAdd.decode value.Cudf.package) in
               let version = ("realversion", CudfAdd.string_of_version value) in
               let props =
@@ -282,12 +258,9 @@ module SyntacticDependencyGraph = struct
                   vertex_properties
               in
               name :: version :: props
-          | PkgV.Set _ ->
-              [] (* XXX *)
-          | PkgV.Or _ ->
-              []
-          | PkgV.Missing _ ->
-              []
+          | PkgV.Set _ -> [] (* XXX *)
+          | PkgV.Or _ -> []
+          | PkgV.Missing _ -> []
 
         let edge_uid e = Hashtbl.hash e
 
@@ -308,8 +281,7 @@ module SyntacticDependencyGraph = struct
           labelold := PkgE.DirDepends (vpkgs1 @ vpkgs2)
       | (PkgE.OrDepends vpkgs1, PkgE.OrDepends vpkgs2) ->
           labelold := PkgE.OrDepends (vpkgs1 @ vpkgs2)
-      | (_, _) ->
-          G.add_edge_e gr (G.E.create s (ref label) d)
+      | (_, _) -> G.add_edge_e gr (G.E.create s (ref label) d)
     with Not_found -> G.add_edge_e gr (G.E.create s (ref label) d)
 
   (** Build the syntactic dependency graph from the give cudf universe *)
@@ -318,11 +290,9 @@ module SyntacticDependencyGraph = struct
       let root =
         match root with None -> false | Some pkg -> CudfAdd.equal value pkg
       in
-      G.V.create (PkgV.Pkg {value; root})
+      G.V.create (PkgV.Pkg { value; root })
     in
-    let timer =
-      Util.Timer.create "SyntacticDependencyGraph.dependency_graph"
-    in
+    let timer = Util.Timer.create "SyntacticDependencyGraph.dependency_graph" in
     Util.Timer.start timer ;
     let conflicts = CudfAdd.init_conflicts univ in
     Util.Progress.set_total depgraphbar (Cudf.universe_size univ) ;
@@ -375,18 +345,13 @@ module ActionGraph = struct
 
     let compare x y =
       match (x, y) with
-      | (Install p1, Install p2) ->
-          CudfAdd.compare p1 p2
-      | (Remove p1, Remove p2) ->
-          CudfAdd.compare p1 p2
-      | (x, y) ->
-          Stdlib.compare x y
+      | (Install p1, Install p2) -> CudfAdd.compare p1 p2
+      | (Remove p1, Remove p2) -> CudfAdd.compare p1 p2
+      | (x, y) -> Stdlib.compare x y
 
     let hash = function
-      | Install p ->
-          Hashtbl.hash (1, p.Cudf.package, p.Cudf.version)
-      | Remove p ->
-          Hashtbl.hash (0, p.Cudf.package, p.Cudf.version)
+      | Install p -> Hashtbl.hash (1, p.Cudf.package, p.Cudf.version)
+      | Remove p -> Hashtbl.hash (0, p.Cudf.package, p.Cudf.version)
 
     let equal x y = compare x y = 0
   end
@@ -433,7 +398,7 @@ module ActionGraph = struct
           if satisfied then (
             Hashtbl.remove tocheck v ;
             Hashtbl.replace localprocessed v () ;
-            G.iter_pred (fun pred -> Hashtbl.replace tocheck pred ()) g v ))
+            G.iter_pred (fun pred -> Hashtbl.replace tocheck pred ()) g v))
         tocheck ;
       (* add results of this round to global variables *)
       let l =
@@ -467,10 +432,8 @@ module ActionGraph = struct
       let default_vertex_attributes _ = []
 
       let vertex_attributes = function
-        | PkgV.Install _ ->
-            [`Color 0x00FF00]
-        | PkgV.Remove _ ->
-            [`Color 0xFF0000]
+        | PkgV.Install _ -> [`Color 0x00FF00]
+        | PkgV.Remove _ -> [`Color 0xFF0000]
 
       let edge_attributes _ = []
     end
@@ -550,8 +513,7 @@ module PackageGraph = struct
       (G)
       (struct
         let vertex_properties =
-          [
-            ("package", "string", None);
+          [ ("package", "string", None);
             ("version", "string", None);
             ("architecture", "string", None);
             ("type", "string", None);
@@ -559,8 +521,7 @@ module PackageGraph = struct
             ("sourcenumber", "string", None);
             ("multiarch", "string", None);
             ("realpackage", "string", None);
-            ("realversion", "string", None);
-          ]
+            ("realversion", "string", None) ]
 
         let edge_properties =
           [("vpkglist", "string", None); ("binaries", "string", None)]
@@ -613,8 +574,7 @@ module PackageGraph = struct
         i
     in
     match transitive with
-    | None ->
-        G.add_edge graph i j
+    | None -> G.add_edge graph i j
     | Some true ->
         (* add an edge and maintain the transitive clousure of the graph *)
         insert graph i j
@@ -628,10 +588,8 @@ module PackageGraph = struct
     List.iter
       (fun vpkgs ->
         match CudfAdd.resolve_deps univ vpkgs with
-        | [q] when not (CudfAdd.equal q p) ->
-            add_edge ~transitive graph p q
-        | _ ->
-            ())
+        | [q] when not (CudfAdd.equal q p) -> add_edge ~transitive graph p q
+        | _ -> ())
       p.Cudf.depends
 
   (** for all id \in idlist add to the graph all conjunctive dependencies *)
@@ -658,12 +616,9 @@ module PackageGraph = struct
     List.iter
       (fun vpkgs ->
         match CudfAdd.resolve_deps universe vpkgs with
-        | [p] ->
-            G.add_edge gr pkg p
-        | l when not conjunctive ->
-            List.iter (G.add_edge gr pkg) l
-        | _ ->
-            ())
+        | [p] -> G.add_edge gr pkg p
+        | l when not conjunctive -> List.iter (G.add_edge gr pkg) l
+        | _ -> ())
       pkg.Cudf.depends
 
   (** Build the dependency graph from the given cudf universe *)
@@ -729,12 +684,9 @@ module PackageGraph = struct
     let visited = Hashtbl.create (G.nb_vertex g) in
     let rec get_cycle res path v =
       match path with
-      | [] ->
-          fatal "No cycle in path!"
-      | h :: t when G.V.equal h v ->
-          (t, res)
-      | h :: t ->
-          get_cycle (h :: res) t v
+      | [] -> fatal "No cycle in path!"
+      | h :: t when G.V.equal h v -> (t, res)
+      | h :: t -> get_cycle (h :: res) t v
     in
     let reduce_cycle path v =
       (* Somewhere, v should be in path. This is the cycle. *)
@@ -747,10 +699,9 @@ module PackageGraph = struct
                ~cmp:compare
                (List.map (fun p -> p.Cudf.package) (v :: c)))
         in
-        {
-          Cudf.default_package with
+        { Cudf.default_package with
           Cudf.package = CudfAdd.encode name;
-          Cudf.version = 1;
+          Cudf.version = 1
         }
       in
       G.add_vertex g nv ;
@@ -766,7 +717,7 @@ module PackageGraph = struct
               (fun q -> if not (Set.mem q s) then G.add_edge g nv q)
               g
               p ;
-            G.remove_vertex g p ) ;
+            G.remove_vertex g p) ;
           Hashtbl.remove visited p)
         (v :: c) ;
       (other, nv)
@@ -783,7 +734,7 @@ module PackageGraph = struct
             with Not_found -> visit (v :: path) w)
           g
           v ;
-        Hashtbl.replace visited v false )
+        Hashtbl.replace visited v false)
     in
     G.iter_vertex (fun v -> if not (Hashtbl.mem visited v) then visit [] v) g
 
@@ -797,19 +748,19 @@ module PackageGraph = struct
       debug
         "After transitive reduction : nodes %d , edges %d"
         (G.nb_vertex pkggraph)
-        (G.nb_edges pkggraph) ) ;
+        (G.nb_edges pkggraph)) ;
     if dump <> None then (
       let f = Option.get dump in
       debug "Saving marshal graph in %s\n" f ;
       let oc = open_out f in
       Marshal.to_channel oc ((detrans, pkggraph) :> bool * G.t) [] ;
-      close_out oc ) ;
+      close_out oc) ;
     if dot <> None then (
       let f = Option.get dot in
       debug "Saving dot graph in %s\n" f ;
       let oc = open_out f in
       DotPrinter.output_graph oc pkggraph ;
-      close_out oc )
+      close_out oc)
 
   let load _pkglist filename =
     let timer = Util.Timer.create "Defaultgraph.PackageGraph.load" in
@@ -823,7 +774,7 @@ module PackageGraph = struct
       if detrans then (
         info "Computing transitive closure" ;
         (* O.add_transitive_closure graph *)
-        graph )
+        graph)
       else graph
     in
     Util.Timer.stop timer sg
@@ -878,10 +829,8 @@ module IntPkgGraph = struct
          (struct
            let node (id, _) _ =
              match id with
-             | Graph.Dot_ast.String s ->
-                 int_of_string s
-             | _ ->
-                 assert false
+             | Graph.Dot_ast.String s -> int_of_string s
+             | _ -> assert false
 
            let edge _ = ()
          end)
@@ -906,10 +855,8 @@ module IntPkgGraph = struct
     List.iter
       (fun vpkgs ->
         match CudfAdd.resolve_vpkgs_int univ vpkgs with
-        | [q] when q <> id ->
-            add_edge graph id q
-        | _ ->
-            ())
+        | [q] when q <> id -> add_edge graph id q
+        | _ -> ())
       p.Cudf.depends
 
   (** for all id \in idlist add to the graph all conjunctive dependencies *)
@@ -942,12 +889,9 @@ module IntPkgGraph = struct
         List.iter
           (fun vpkgs ->
             match CudfAdd.resolve_vpkgs_int universe vpkgs with
-            | [p] ->
-                G.add_edge graph id p
-            | l when not conjunctive ->
-                List.iter (G.add_edge graph id) l
-            | _ ->
-                ())
+            | [p] -> G.add_edge graph id p
+            | l when not conjunctive -> List.iter (G.add_edge graph id) l
+            | _ -> ())
           pkg.Cudf.depends)
       universe ;
     graph
@@ -967,16 +911,17 @@ module IntPkgGraph = struct
           (fun vpkgs ->
             match CudfAdd.resolve_vpkgs_int universe vpkgs with
             | [i] when not (Hashtbl.mem visited i) ->
-                Queue.add i queue ; G.add_edge graph id i
+                Queue.add i queue ;
+                G.add_edge graph id i
             | dsj when not conjunctive ->
                 List.iter
                   (fun i ->
                     if not (Hashtbl.mem visited i) then (
-                      Queue.add i queue ; G.add_edge graph id i ))
+                      Queue.add i queue ;
+                      G.add_edge graph id i))
                   dsj
-            | _ ->
-                ())
-          pkg.Cudf.depends )
+            | _ -> ())
+          pkg.Cudf.depends)
     done ;
     graph
 
@@ -992,7 +937,7 @@ module IntPkgGraph = struct
       if detrans then (
         info "Computing transitive closure" ;
         (* O.add_transitive_closure graph *)
-        graph )
+        graph)
       else graph
     in
     Util.Timer.stop timer sg

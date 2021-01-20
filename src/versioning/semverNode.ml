@@ -25,43 +25,34 @@ type raw_version = string * string * string * string list * string list
 
 type ident = S of string | N of int
 
-type version = {
-  major : int;
-  minor : int;
-  patch : int;
-  pre : ident list;
-  build : string list;
-}
+type version =
+  { major : int;
+    minor : int;
+    patch : int;
+    pre : ident list;
+    build : string list
+  }
 
 let compose_raw (major, minor, patch, pre, build) =
   let str =
     match (major, minor, patch) with
-    | ("", "", "") ->
-        Printf.sprintf "*"
-    | (_, "", "") ->
-        Printf.sprintf "%s" major
-    | (_, _, "") ->
-        Printf.sprintf "%s.%s" major minor
-    | (_, _, _) ->
-        Printf.sprintf "%s.%s.%s" major minor patch
+    | ("", "", "") -> Printf.sprintf "*"
+    | (_, "", "") -> Printf.sprintf "%s" major
+    | (_, _, "") -> Printf.sprintf "%s.%s" major minor
+    | (_, _, _) -> Printf.sprintf "%s.%s.%s" major minor patch
   in
   let str_pre l = String.concat "." l in
   let str_build l = String.concat "." l in
   match (pre, build) with
-  | ([], []) ->
-      str
-  | (l, []) ->
-      Printf.sprintf "%s-%s" str (str_pre l)
-  | ([], l) ->
-      Printf.sprintf "%s+%s" str (str_build l)
-  | (lp, lb) ->
-      Printf.sprintf "%s-%s+%s" str (str_pre lp) (str_build lb)
+  | ([], []) -> str
+  | (l, []) -> Printf.sprintf "%s-%s" str (str_pre l)
+  | ([], l) -> Printf.sprintf "%s+%s" str (str_build l)
+  | (lp, lb) -> Printf.sprintf "%s-%s+%s" str (str_pre lp) (str_build lb)
 
 let convert ((major, minor, patch, pre, build) as raw) =
   (* if x = "" then this is intepreted as a partial version and converted to 0 *)
   let c_int = function
-    | "" ->
-        0
+    | "" -> 0
     | "x" | "X" ->
         let composed = compose_raw raw in
         raise
@@ -71,23 +62,23 @@ let convert ((major, minor, patch, pre, build) as raw) =
                  integer"
                 composed))
     | s -> (
-      try int_of_string s
-      with Failure _ ->
-        let composed = compose_raw raw in
-        raise
-          (Invalid_argument
-             (Printf.sprintf
-                "%s: Conversion Error: \"%s\" cannot be converted to an integer"
-                composed
-                s)) )
+        try int_of_string s
+        with Failure _ ->
+          let composed = compose_raw raw in
+          raise
+            (Invalid_argument
+               (Printf.sprintf
+                  "%s: Conversion Error: \"%s\" cannot be converted to an \
+                   integer"
+                  composed
+                  s)))
   in
   let c_pre x = try N (int_of_string x) with Failure _ -> S x in
-  {
-    major = c_int major;
+  { major = c_int major;
     minor = c_int minor;
     patch = c_int patch;
     pre = List.map c_pre pre;
-    build;
+    build
   }
 
 let compose v =
@@ -99,25 +90,21 @@ let compose v =
   in
   let str_build l = String.concat "." l in
   match (v.pre, v.build) with
-  | ([], []) ->
-      str
-  | (l, []) ->
-      Printf.sprintf "%s-%s" str (str_pre l)
-  | ([], l) ->
-      Printf.sprintf "%s+%s" str (str_build l)
-  | (lp, lb) ->
-      Printf.sprintf "%s-%s+%s" str (str_pre lp) (str_build lb)
+  | ([], []) -> str
+  | (l, []) -> Printf.sprintf "%s-%s" str (str_pre l)
+  | ([], l) -> Printf.sprintf "%s+%s" str (str_build l)
+  | (lp, lb) -> Printf.sprintf "%s-%s+%s" str (str_pre lp) (str_build lb)
 
 let rex =
   Pcre.regexp
-    ( "^\\s*[v=]*\\s*"
-    (* optional version identifier *)
-    ^ "([0-9]+|[xX*])(\\.([0-9]+|[xX*])?(\\.([0-9]+|[xX*])?)?)?"
+    ("^\\s*[v=]*\\s*"
+   (* optional version identifier *)
+   ^ "([0-9]+|[xX*])(\\.([0-9]+|[xX*])?(\\.([0-9]+|[xX*])?)?)?"
     (* 3-dotted notation *)
     ^ "(?:-((?:[a-zA-Z0-9]+|[a-zA-Z0-9-])(?:\\.[a-zA-Z0-9]+|[a-zA-Z0-9-])*))?"
     ^ (* pre release *)
-      "(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?\\s*$"
-      (* build indentifier *) )
+    "(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?\\s*$" (* build indentifier *)
+    )
 
 let sep_re = Pcre.regexp "\\."
 
@@ -141,14 +128,10 @@ let parse_version version =
 
 (*Compare  two elements of the prerelease part of a version*)
 let compare_pre = function
-  | (N x1, N y1) ->
-      Stdlib.compare x1 y1
-  | (S _, N _) ->
-      1
-  | (N _, S _) ->
-      -1
-  | (S s1, S s2) ->
-      String.compare s1 s2
+  | (N x1, N y1) -> Stdlib.compare x1 y1
+  | (S _, N _) -> 1
+  | (N _, S _) -> -1
+  | (S s1, S s2) -> String.compare s1 s2
 
 (* 1. Not having a prerelease is > that having one
    2. We compare each pre-release, the one with with less elements win or the
@@ -162,18 +145,12 @@ let compare_pre (l1, l2) =
   else if lenl1 = 0 && lenl2 = 0 then 0
   else
     let rec check acc = function
-      | ([], []) ->
-          acc
-      | (_ :: l1, [_]) when l1 <> [] ->
-          1
-      | ([_], _ :: l2) when l2 <> [] ->
-          -1
-      | (x1 :: l1, x2 :: l2) when x1 = x2 ->
-          check 0 (l1, l2)
-      | (x1 :: _, x2 :: _) ->
-          compare_pre (x1, x2)
-      | (_, _) ->
-          assert false
+      | ([], []) -> acc
+      | (_ :: l1, [_]) when l1 <> [] -> 1
+      | ([_], _ :: l2) when l2 <> [] -> -1
+      | (x1 :: l1, x2 :: l2) when x1 = x2 -> check 0 (l1, l2)
+      | (x1 :: _, x2 :: _) -> compare_pre (x1, x2)
+      | (_, _) -> assert false
     in
     check 0 (l1, l2)
 

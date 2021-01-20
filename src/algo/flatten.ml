@@ -12,8 +12,7 @@ end)
 
 let print_list fmt pr sep l =
   match l with
-  | [] ->
-      ()
+  | [] -> ()
   | x :: r ->
       pr fmt x ;
       List.iter (fun x -> Format.fprintf fmt "%s%a" sep pr x) r
@@ -264,10 +263,8 @@ let remove_self_conflicts deps confl =
         Formula.exists
           (fun d ->
             match Disj.to_lit d with
-            | Some q ->
-                Conflict.check confl p q
-            | None ->
-                false)
+            | Some q -> Conflict.check confl p q
+            | None -> false)
           f
       then s := PSet.add p !s)
     deps ;
@@ -285,8 +282,7 @@ let remove_redundant_conflicts deps confl =
   let conj_deps p =
     let f = PTbl.get deps p in
     Formula.fold
-      (fun d s ->
-        match Disj.to_lit d with Some p -> PSet.add p s | None -> s)
+      (fun d s -> match Disj.to_lit d with Some p -> PSet.add p s | None -> s)
       f
       PSet.empty
   in
@@ -360,8 +356,7 @@ let rec remove_deps deps confl =
         Formula.filter
           (fun d ->
             let b =
-              (not (maybe_remove deps confl p f d))
-              || is_composition deps p f d
+              (not (maybe_remove deps confl p f d)) || is_composition deps p f d
             in
             if not b then changed := true ;
             b)

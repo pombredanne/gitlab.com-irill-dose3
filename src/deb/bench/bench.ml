@@ -18,11 +18,9 @@ let run () =
   in
   let ch = Input.open_file "tests/Packages" in
   let extras_properties =
-    [
-      ("maintainer", ("maintainer", `String None));
+    [ ("maintainer", ("maintainer", `String None));
       ("size", ("size", `Nat None));
-      ("installed-Size", ("installedsize", `Nat None));
-    ]
+      ("installed-Size", ("installedsize", `Nat None)) ]
   in
   let extras = List.map fst extras_properties in
   let ipr_list = Packages.parse_packages_in ~extras (fun x -> x) ch in
@@ -54,13 +52,11 @@ let run () =
   List.fold_left
     Benchmark.merge
     []
-    [
-      (* test_ipr_list (); *)
-        test_tables ();
+    [ (* test_ipr_list (); *)
+      test_tables ();
       test_cudf_list ();
       test_universe ();
-      test_maps ();
-    ]
+      test_maps () ]
 
 ;;
 ExtBenchmark.main run

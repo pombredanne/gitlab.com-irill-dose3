@@ -15,33 +15,24 @@ open Dose_common
 module Version = Dose_versioning.Debian
 
 type range =
-  [`Hi of string | `In of string * string | `Lo of string | `Eq of string]
+  [ `Hi of string | `In of string * string | `Lo of string | `Eq of string ]
 
 let string_of_range = function
-  | `Hi v ->
-      Printf.sprintf "%s < ." v
-  | `Lo v ->
-      Printf.sprintf ". < %s" v
-  | `Eq v ->
-      Printf.sprintf "= %s" v
-  | `In (v1, v2) ->
-      Printf.sprintf "%s < . < %s" v1 v2
+  | `Hi v -> Printf.sprintf "%s < ." v
+  | `Lo v -> Printf.sprintf ". < %s" v
+  | `Eq v -> Printf.sprintf "= %s" v
+  | `In (v1, v2) -> Printf.sprintf "%s < . < %s" v1 v2
 
 (* returns a list of ranges w.r.t. the list of versions vl *)
 (* the range is a [ ... [ kind of interval *)
 let range ?(bottom = false) vl =
   let l = List.sort ~cmp:(fun v1 v2 -> Version.compare v2 v1) vl in
   let rec aux acc = function
-    | (None, []) ->
-        acc
-    | (None, a :: t) ->
-        aux (`Hi a :: acc) (Some a, t)
-    | (Some b, a :: t) ->
-        aux (`In (a, b) :: `Eq b :: acc) (Some a, t)
-    | (Some b, []) when bottom = false ->
-        `Eq b :: acc
-    | (Some b, []) ->
-        `Lo b :: `Eq b :: acc
+    | (None, []) -> acc
+    | (None, a :: t) -> aux (`Hi a :: acc) (Some a, t)
+    | (Some b, a :: t) -> aux (`In (a, b) :: `Eq b :: acc) (Some a, t)
+    | (Some b, []) when bottom = false -> `Eq b :: acc
+    | (Some b, []) -> `Lo b :: `Eq b :: acc
   in
   aux [] (None, l)
 
@@ -78,15 +69,15 @@ let add_unique h k v =
     if not (Hashtbl.mem vh v) then Hashtbl.add vh v ()
   with Not_found ->
     let vh = Hashtbl.create 17 in
-    Hashtbl.add vh v () ; Hashtbl.add h k vh
+    Hashtbl.add vh v () ;
+    Hashtbl.add h k vh
 
 (* collect dependency information *)
 let conj_iter t l =
   List.iter
     (fun ((name, _), sel) ->
       match sel with
-      | None ->
-          add_unique t name None
+      | None -> add_unique t name None
       | Some (c, v) ->
           add_unique t name (Some (Dose_pef.Pefcudf.pefcudf_op c, v)))
     l
@@ -126,8 +117,7 @@ let all_constraints table pkgname =
 (* return a new target rebased accordingly to the epoch of the base version *)
 let align version target =
   match Version.decompose version with
-  | Version.NonNative ("", _, _, _) | Version.Native ("", _, _) ->
-      target
+  | Version.NonNative ("", _, _, _) | Version.Native ("", _, _) -> target
   | Version.Native (pe, _, _) | Version.NonNative (pe, _, _, _) -> (
       let rebase v =
         match Version.decompose v with
@@ -137,14 +127,10 @@ let align version target =
             Version.compose (Version.NonNative (pe, u, r, b))
       in
       match target with
-      | `Eq v ->
-          `Eq (rebase v)
-      | `Hi v ->
-          `Hi (rebase v)
-      | `Lo v ->
-          `Lo (rebase v)
-      | `In (v, w) ->
-          `In (rebase v, rebase w) )
+      | `Eq v -> `Eq (rebase v)
+      | `Hi v -> `Hi (rebase v)
+      | `Lo v -> `Lo (rebase v)
+      | `In (v, w) -> `In (rebase v, rebase w))
 
 (* all versions mentioned in a list of constraints *)
 let all_versions constr = Util.list_unique (List.map snd constr)
@@ -183,8 +169,7 @@ let add_epochs el vl =
           | Version.NonNative ("", u, r, b) ->
               let n = Version.compose (Version.NonNative (e, u, r, b)) in
               n :: v :: acc2
-          | _ ->
-              v :: acc2)
+          | _ -> v :: acc2)
         acc1
         vl)
     []

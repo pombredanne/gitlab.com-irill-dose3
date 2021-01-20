@@ -55,11 +55,7 @@ module Options = struct
     ~long_name:"detrans"
     ~help:"Print the transitive reduction of the strong dependency graph"
     detrans ;
-  add
-    options
-    ~long_name:"checkonly"
-    ~help:"Check only these packages"
-    checkonly ;
+  add options ~long_name:"checkonly" ~help:"Check only these packages" checkonly ;
   add
     options
     ~long_name:"conj-only"
@@ -84,21 +80,17 @@ let default_options = function
   | `Deb ->
       Some
         (StdOptions.Deb
-           {
-             Debian.Debcudf.default_options with
-             Debian.Debcudf.ignore_essential = true;
+           { Debian.Debcudf.default_options with
+             Debian.Debcudf.ignore_essential = true
            })
   | `Edsp ->
       Some
         (StdOptions.Edsp
-           {
-             Debian.Debcudf.default_options with
-             Debian.Debcudf.ignore_essential = true;
+           { Debian.Debcudf.default_options with
+             Debian.Debcudf.ignore_essential = true
            })
-  | `Pef ->
-      Some (StdOptions.Pef Debian.Debcudf.default_options)
-  | _ ->
-      None
+  | `Pef -> Some (StdOptions.Pef Debian.Debcudf.default_options)
+  | _ -> None
 
 let main () =
   let posargs = OptParse.OptParser.parse_argv Options.options in
@@ -130,7 +122,7 @@ let main () =
         if OptParse.Opt.get Options.dot then (
           if OptParse.Opt.get Options.detrans then
             O.transitive_reduction sdgraph ;
-          Defaultgraphs.PackageGraph.DotPrinter.output_graph stdout sdgraph )
+          Defaultgraphs.PackageGraph.DotPrinter.output_graph stdout sdgraph)
         else
           let pp_list = Diagnostic.pp_list CudfAdd.pp_package in
           List.iter
@@ -153,7 +145,7 @@ let main () =
     in
     if OptParse.Opt.get Options.dot then (
       if OptParse.Opt.get Options.detrans then O.transitive_reduction sdgraph ;
-      Defaultgraphs.PackageGraph.DotPrinter.output_graph stdout sdgraph )
+      Defaultgraphs.PackageGraph.DotPrinter.output_graph stdout sdgraph)
     else
       let depgraph = Defaultgraphs.PackageGraph.dependency_graph universe in
       let l =
@@ -174,9 +166,7 @@ let main () =
           depgraph
           []
       in
-      Printf.fprintf
-        stdout
-        "name, #str-out, #str-in, #dir-out, #dir-in, diff\n" ;
+      Printf.fprintf stdout "name, #str-out, #str-in, #dir-out, #dir-in, diff\n" ;
       List.iter
         (fun (p, diff, rs, s, rd, d) ->
           let pkg = CudfAdd.string_of_package p in

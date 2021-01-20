@@ -99,41 +99,33 @@ let default_options = function
   | `Deb ->
       Some
         (StdOptions.Deb
-           {
-             Debian.Debcudf.default_options with
-             Debian.Debcudf.ignore_essential = true;
+           { Debian.Debcudf.default_options with
+             Debian.Debcudf.ignore_essential = true
            })
   | `Edsp ->
       Some
         (StdOptions.Edsp
-           {
-             Debian.Debcudf.default_options with
-             Debian.Debcudf.ignore_essential = true;
+           { Debian.Debcudf.default_options with
+             Debian.Debcudf.ignore_essential = true
            })
-  | `Pef ->
-      Some (StdOptions.Pef Debian.Debcudf.default_options)
-  | _ ->
-      None
+  | `Pef -> Some (StdOptions.Pef Debian.Debcudf.default_options)
+  | _ -> None
 
 let main () =
   let posargs = OptParse.OptParser.parse_argv Options.options in
   let timers =
-    [
-      "Strongdeps_int.strong";
+    [ "Strongdeps_int.strong";
       "Strongdeps_int.conjdep";
       "Algo.Dominators.dom_transitive_reduction";
       "Algo.Dominators.sd_transitive_reduction";
       "Algo.Dominators.dominators_direct";
-      "Algo.Dominators.dominators_tarjan";
-    ]
+      "Algo.Dominators.dominators_tarjan" ]
   in
   let bars =
-    [
-      "Strongdeps_int.main";
+    [ "Strongdeps_int.main";
       "Strongdeps_int.conj";
       "Algo.dominators";
-      "Defaultgraph.GraphOper.transitive_reduction";
-    ]
+      "Defaultgraph.GraphOper.transitive_reduction" ]
   in
   StdDebug.enable_debug (OptParse.Opt.get Options.verbose) ;
   Util.Debug.disable "Depsolver_int" ;

@@ -68,20 +68,20 @@ let make_difference ~universe ~solution =
    returns a list that contains for each version its status : installed, 
    removed, upgraded, etc
 *)
-type tmp_summary = {
-  mutable i : Cudf.package list;
-  (* installed *)
-  mutable r : Cudf.package list;
-  (* removed *)
-  mutable u : (Cudf.package * Cudf.package) option;
-  (* upgraded *)
-  mutable d : (Cudf.package * Cudf.package) option;
-  (* downgraded *)
-  mutable nc : Cudf.package list; (* not changed *)
-}
+type tmp_summary =
+  { mutable i : Cudf.package list;
+    (* installed *)
+    mutable r : Cudf.package list;
+    (* removed *)
+    mutable u : (Cudf.package * Cudf.package) option;
+    (* upgraded *)
+    mutable d : (Cudf.package * Cudf.package) option;
+    (* downgraded *)
+    mutable nc : Cudf.package list (* not changed *)
+  }
 
 let uniqueversion all (install, remove) =
-  let l = {u = None; d = None; i = []; r = []; nc = []} in
+  let l = { u = None; d = None; i = []; r = []; nc = [] } in
   let i = Cudf_set.filter (fun pkg -> pkg.Cudf.installed) all in
   if Cudf_set.cardinal i <= 1 && Cudf_set.cardinal install <= 1 then (
     if Cudf_set.cardinal install = 1 then
@@ -91,31 +91,26 @@ let uniqueversion all (install, remove) =
         if np.Cudf.version < op.Cudf.version then l.u <- Some (np, op)
         else l.d <- Some (op, np)
       else l.i <- Cudf_set.elements install
-    else if not (Cudf_set.is_empty remove) then l.r <- Cudf_set.elements remove
-    )
+    else if not (Cudf_set.is_empty remove) then l.r <- Cudf_set.elements remove)
   else (
     if not (Cudf_set.is_empty remove) then l.r <- Cudf_set.elements remove ;
-    if not (Cudf_set.is_empty install) then l.i <- Cudf_set.elements install ) ;
+    if not (Cudf_set.is_empty install) then l.i <- Cudf_set.elements install) ;
   l.nc <- Cudf_set.elements (Cudf_set.diff i (Cudf_set.union install remove)) ;
   l
 
-type summary = {
-  install : Cudf.package list;
-  remove : Cudf.package list;
-  upgrade : (Cudf.package * Cudf.package) list;
-  downgrade : (Cudf.package * Cudf.package) list;
-  notchange : Cudf.package list;
-}
+type summary =
+  { install : Cudf.package list;
+    remove : Cudf.package list;
+    upgrade : (Cudf.package * Cudf.package) list;
+    downgrade : (Cudf.package * Cudf.package) list;
+    notchange : Cudf.package list
+  }
 
 (* [summary univ diff] return a tuple with 5 lists containing packages
  * installed, upgraded, downgraded, removed, not upgraded 
  * (all packages marked as installed but not in the categories above) *)
 let make_summary univ diff =
-  let i = ref []
-  and u = ref []
-  and d = ref []
-  and r = ref []
-  and nc = ref [] in
+  let i = ref [] and u = ref [] and d = ref [] and r = ref [] and nc = ref [] in
   let names = CudfAdd.pkgnames univ in
   StringSet.iter
     (fun pkgname ->
@@ -128,4 +123,4 @@ let make_summary univ diff =
       if not (Option.is_none l.d) then d := Option.get l.d :: !d ;
       nc := l.nc @ !nc)
     names ;
-  {install = !i; remove = !r; upgrade = !u; downgrade = !d; notchange = !nc}
+  { install = !i; remove = !r; upgrade = !u; downgrade = !d; notchange = !nc }

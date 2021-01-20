@@ -64,14 +64,10 @@ let error_wrapper t f lexer lexbuf =
     raise (Syntax_error (Printf.sprintf "%s (%s)" (error lexbuf msg) t))
   in
   try f lexer lexbuf with
-  | Parsing.Parse_error ->
-      syntax_error "parse error"
-  | Parse_error_822 s ->
-      syntax_error s
-  | Failure _m when String.starts_with _m "lexing" ->
-      syntax_error "lexer error"
-  | Type_error _ ->
-      syntax_error "type error"
+  | Parsing.Parse_error -> syntax_error "parse error"
+  | Parse_error_822 s -> syntax_error s
+  | Failure _m when String.starts_with _m "lexing" -> syntax_error "lexer error"
+  | Type_error _ -> syntax_error "type error"
 
 (* here the _loc is taken from the the caller and not from the parser *)
 let lexbuf_wrapper type_parser type_lexer (label, (_loc, s)) =
@@ -86,26 +82,24 @@ let lexbuf_wrapper type_parser type_lexer (label, (_loc, s)) =
       raise (ParseError ([], label, msg))
 
 let string_of_loc (start_pos, end_pos) =
-  let line {Lexing.pos_lnum = l; _} = l in
+  let line { Lexing.pos_lnum = l; _ } = l in
   if line start_pos = line end_pos then
     Printf.sprintf "line: %d" (line start_pos)
   else Printf.sprintf "lines: %d-%d" (line start_pos) (line end_pos)
 
-type f822_parser = {lexbuf : Lexing.lexbuf; fname : string}
+type f822_parser = { lexbuf : Lexing.lexbuf; fname : string }
 
 let from_channel ic =
   let f s n = try IO.input ic s 0 n with IO.No_more_input -> 0 in
-  {lexbuf = Lexing.from_function f; fname = "from-input-channel"}
+  { lexbuf = Lexing.from_function f; fname = "from-input-channel" }
 
 (* since somebody else provides the channel, we do not close it here *)
 let parser_wrapper_ch ic _parser = _parser (from_channel ic)
 
 let parse_from_ch _parser ic =
   try parser_wrapper_ch ic _parser with
-  | Syntax_error msg ->
-      fatal "%s" msg
-  | Parse_error_822 msg ->
-      fatal "%s" msg
+  | Syntax_error msg -> fatal "%s" msg
+  | Parse_error_822 msg -> fatal "%s" msg
 
 let timer = Util.Timer.create "Format822"
 
@@ -121,10 +115,8 @@ module RawInput (Set : Set.S) = struct
               match file with
               (* XXX not sure about this, maybe it should be an option
                * insted of "-" ... *)
-              | "-" ->
-                  IO.input_channel stdin
-              | _ ->
-                  Input.open_file file
+              | "-" -> IO.input_channel stdin
+              | _ -> Input.open_file file
             in
             let l = parse file ch in
             let _ = Input.close_ch ch in

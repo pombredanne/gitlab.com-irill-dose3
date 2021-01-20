@@ -10,7 +10,7 @@ type buildprofile = string
 
 type vpkgname = string * architecture option
 
-type multiarch = [`Foreign | `Allowed | `No | `Same]
+type multiarch = [ `Foreign | `Allowed | `No | `Same ]
 
 type source = name * version option
 

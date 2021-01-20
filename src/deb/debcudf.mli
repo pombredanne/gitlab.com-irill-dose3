@@ -17,20 +17,20 @@ type tables
 
 type extramap = (string * (string * Cudf_types.typedecl1)) list
 
-type options = {
-  extras_opt : extramap;
-  native : string option;  (** the native architecture *)
-  foreign : string list;  (** list of foreign architectures *)
-  host : string option;  (** the host architecture - cross compile *)
-  ignore_essential : bool;
-  builds_from : bool;
-      (** whether to add the builds-from relationship from binary to source packages *)
-  drop_bd_indep : bool;
-      (** whether or not to ignore the Build-Depends-Indep field *)
-  drop_bd_arch : bool;
-      (** whether or not to ignore the Build-Depends-Arch field *)
-  profiles : string list;  (** list of active build profiles *)
-}
+type options =
+  { extras_opt : extramap;
+    native : string option;  (** the native architecture *)
+    foreign : string list;  (** list of foreign architectures *)
+    host : string option;  (** the host architecture - cross compile *)
+    ignore_essential : bool;
+    builds_from : bool;
+        (** whether to add the builds-from relationship from binary to source packages *)
+    drop_bd_indep : bool;
+        (** whether or not to ignore the Build-Depends-Indep field *)
+    drop_bd_arch : bool;
+        (** whether or not to ignore the Build-Depends-Arch field *)
+    profiles : string list  (** list of active build profiles *)
+  }
 
 val default_options : options
 

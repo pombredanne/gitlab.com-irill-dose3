@@ -40,7 +40,7 @@ type result =
       (** If unsuccessful returns a function containing the list of reason *)
 
 (** The aggregated result from the solver *)
-type diagnosis = {result : result; request : request}
+type diagnosis = { result : result; request : request }
 
 (** {2 Low level Integer Un-installability reasons} *)
 type reason_int =
@@ -80,15 +80,15 @@ val request : Cudf.universe -> request_int -> Cudf.package list
 module ResultHash : Hashtbl.S with type key = reason
 
 (** Collect aggregate information about not installable packages *)
-type summary = {
-  mutable missing : int;
-  mutable conflict : int;
-  mutable unique_missing : int;
-  mutable unique_conflict : int;
-  mutable unique_selfconflict : int;
-  summary : Cudf.package list ref ResultHash.t;
-  statistic : (int * int, int ref) Hashtbl.t;
-}
+type summary =
+  { mutable missing : int;
+    mutable conflict : int;
+    mutable unique_missing : int;
+    mutable unique_conflict : int;
+    mutable unique_selfconflict : int;
+    summary : Cudf.package list ref ResultHash.t;
+    statistic : (int * int, int ref) Hashtbl.t
+  }
 
 val default_result : int -> summary
 

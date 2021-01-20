@@ -20,23 +20,22 @@ include Util.Logging (struct
   let label = "dose_deb.edsp"
 end)
 
-type request = {
-  request : string;
-  install : Dose_pef.Packages_types.vpkg list;
-  remove : Dose_pef.Packages_types.vpkg list;
-  architecture : Dose_pef.Packages_types.architecture option;
-  architectures : Dose_pef.Packages_types.architectures;
-  autoremove : bool;
-  upgrade : bool;
-  distupgrade : bool;
-  strict_pin : bool;
-  preferences : string;
-  cmdline : string;
-}
+type request =
+  { request : string;
+    install : Dose_pef.Packages_types.vpkg list;
+    remove : Dose_pef.Packages_types.vpkg list;
+    architecture : Dose_pef.Packages_types.architecture option;
+    architectures : Dose_pef.Packages_types.architectures;
+    autoremove : bool;
+    upgrade : bool;
+    distupgrade : bool;
+    strict_pin : bool;
+    preferences : string;
+    cmdline : string
+  }
 
 let default_request =
-  {
-    request = "";
+  { request = "";
     install = [];
     remove = [];
     architecture = None;
@@ -46,7 +45,7 @@ let default_request =
     distupgrade = false;
     strict_pin = false;
     preferences = "";
-    cmdline = "";
+    cmdline = ""
   }
 
 (* convert a apt command line request to edsp request *)
@@ -55,62 +54,55 @@ let from_apt_request arch request = function
       List.fold_left
         (fun acc -> function
           | (Some Dose_pef.Packages_types.I, ((n, None), c), _) ->
-              {acc with install = ((n, arch), c) :: acc.install}
+              { acc with install = ((n, arch), c) :: acc.install }
           | (Some Dose_pef.Packages_types.R, ((n, None), c), _) ->
-              {acc with remove = ((n, arch), c) :: acc.remove}
+              { acc with remove = ((n, arch), c) :: acc.remove }
           | (None, ((n, None), c), _) ->
-              {acc with install = ((n, arch), c) :: acc.install}
+              { acc with install = ((n, arch), c) :: acc.install }
           | (Some Dose_pef.Packages_types.I, vpkg, _) ->
-              {acc with install = vpkg :: acc.install}
+              { acc with install = vpkg :: acc.install }
           | (Some Dose_pef.Packages_types.R, vpkg, _) ->
-              {acc with remove = vpkg :: acc.remove} | (None, vpkg, _) ->
-              {acc with install = vpkg :: acc.install})
+              { acc with remove = vpkg :: acc.remove }
+          | (None, vpkg, _) -> { acc with install = vpkg :: acc.install })
         request
         vpkgreqlist
   | Apt.Remove vpkgreqlist ->
       List.fold_left
         (fun acc -> function
           | (Some Dose_pef.Packages_types.I, ((n, None), c), _) ->
-              {acc with install = ((n, arch), c) :: acc.install}
+              { acc with install = ((n, arch), c) :: acc.install }
           | (Some Dose_pef.Packages_types.R, ((n, None), c), _) ->
-              {acc with remove = ((n, arch), c) :: acc.remove}
+              { acc with remove = ((n, arch), c) :: acc.remove }
           | (None, ((n, None), c), _) ->
-              {acc with remove = ((n, arch), c) :: acc.remove}
+              { acc with remove = ((n, arch), c) :: acc.remove }
           | (Some Dose_pef.Packages_types.I, vpkg, _) ->
-              {acc with install = vpkg :: acc.install}
+              { acc with install = vpkg :: acc.install }
           | (Some Dose_pef.Packages_types.R, vpkg, _) ->
-              {acc with remove = vpkg :: acc.remove} | (None, vpkg, _) ->
-              {acc with remove = vpkg :: acc.remove})
+              { acc with remove = vpkg :: acc.remove }
+          | (None, vpkg, _) -> { acc with remove = vpkg :: acc.remove })
         request
         vpkgreqlist
-  | Apt.Upgrade _ ->
-      {request with upgrade = true}
-  | Apt.DistUpgrade _ ->
-      {request with distupgrade = true}
+  | Apt.Upgrade _ -> { request with upgrade = true }
+  | Apt.DistUpgrade _ -> { request with distupgrade = true }
 
 let parse_req (label, (loc, s)) =
   let aux v =
-    Dose_pef.Packages.lexbuf_wrapper
-      Dose_pef.Packages_parser.vpkg_top
-      (label, v)
+    Dose_pef.Packages.lexbuf_wrapper Dose_pef.Packages_parser.vpkg_top (label, v)
   in
   let l = Pcre.split ~rex:Apt.blank_regexp s in
   List.map (fun s -> aux (loc, s)) l
 
 let parse_edsp_version (label, (_, s)) =
   match String.nsplit s " " with
-  | ["EDSP"; s] when float_of_string s >= 0.4 ->
-      s
-  | _ ->
-      raise (Format822.ParseError ([], label, "Invalid EDSP version."))
+  | ["EDSP"; s] when float_of_string s >= 0.4 -> s
+  | _ -> raise (Format822.ParseError ([], label, "Invalid EDSP version."))
 
 let parse_request_stanza par =
   (* request must be parse before any other fields *)
   let request =
     Dose_pef.Packages.parse_s ~required:true parse_edsp_version "Request" par
   in
-  {
-    request;
+  { request;
     install = Dose_pef.Packages.parse_s ~default:[] parse_req "Install" par;
     remove = Dose_pef.Packages.parse_s ~default:[] parse_req "Remove" par;
     upgrade =
@@ -160,7 +152,7 @@ let parse_request_stanza par =
         ~default:""
         Dose_pef.Packages.parse_string
         "Command-Line"
-        par;
+        par
   }
 
 let parse_installed = Dose_pef.Packages.parse_s Dose_pef.Packages.parse_bool_s
@@ -181,16 +173,14 @@ let parse_section = Dose_pef.Packages.parse_s Dose_pef.Packages.parse_string
 
 (* (field,opt,err,multi,parsing function) *)
 let extras =
-  [
-    ("Installed", Some parse_installed);
+  [ ("Installed", Some parse_installed);
     ("Hold", Some parse_hold);
     ("APT-ID", Some parse_apt_id);
     ("APT-Pin", Some parse_apt_pin);
     ("APT-Candidate", Some parse_candidate);
     ("APT-Automatic", Some parse_automatic);
     ("Section", Some parse_section);
-    ("APT-Release", None);
-  ]
+    ("APT-Release", None) ]
 
 (* parse the entire file while filtering out unwanted stanzas *)
 let rec packages_parser ?(request = false) (req, acc) p =
@@ -212,25 +202,19 @@ let rec packages_parser ?(request = false) (req, acc) p =
   match
     Format822_parser.stanza_822 Format822_lexer.token_822 p.Format822.lexbuf
   with
-  | None ->
-      (req, acc) (* end of file *)
+  | None -> (req, acc) (* end of file *)
   | Some stanza when request = true ->
       let req = parse_request_stanza stanza in
       packages_parser (req, acc) p
   | Some stanza when req.strict_pin = true -> (
-    match Packages.parse_package_stanza (Some filter) archs extras stanza with
-    | None ->
-        packages_parser (req, acc) p
-    | Some st ->
-        packages_parser (req, st :: acc) p )
+      match Packages.parse_package_stanza (Some filter) archs extras stanza with
+      | None -> packages_parser (req, acc) p
+      | Some st -> packages_parser (req, st :: acc) p)
   | Some stanza when req.strict_pin = false -> (
-    match Packages.parse_package_stanza None archs extras stanza with
-    | None ->
-        assert false (* this is not possible in this branch *)
-    | Some st ->
-        packages_parser (req, st :: acc) p )
-  | _ ->
-      assert false
+      match Packages.parse_package_stanza None archs extras stanza with
+      | None -> assert false (* this is not possible in this branch *)
+      | Some st -> packages_parser (req, st :: acc) p)
+  | _ -> assert false
 
 let input_raw_ch ic =
   Format822.parse_from_ch
@@ -241,10 +225,8 @@ let input_raw file =
   try
     let ch =
       match file with
-      | "-" ->
-          IO.input_channel stdin
-      | _ ->
-          Input.open_file file
+      | "-" -> IO.input_channel stdin
+      | _ -> Input.open_file file
     in
     let l = input_raw_ch ch in
     let _ = Input.close_ch ch in
@@ -252,14 +234,12 @@ let input_raw file =
   with Input.File_empty -> (default_request, [])
 
 let extras_tocudf =
-  [
-    ("Hold", ("hold", `Bool (Some false)));
+  [ ("Hold", ("hold", `Bool (Some false)));
     ("APT-Pin", ("apt-pin", `Int None));
     ("APT-ID", ("apt-id", `String None));
     ("APT-Candidate", ("apt-candidate", `Bool (Some false)));
     ("APT-Automatic", ("apt-automatic", `Bool (Some false)));
-    ("Section", ("section", `String (Some "")));
-  ]
+    ("Section", ("section", `String (Some ""))) ]
 
 let is_installed pkg =
   try
@@ -276,7 +256,7 @@ let is_on_hold pkg =
   with Not_found -> false
 
 let tocudf tables ?(options = Debcudf.default_options) pkg =
-  let options = {options with Debcudf.extras_opt = extras_tocudf} in
+  let options = { options with Debcudf.extras_opt = extras_tocudf } in
   let pkg =
     if is_installed pkg then
       let s =
@@ -311,8 +291,7 @@ let requesttocudf tables universe request =
         if remove then (name, None)
         else
           match (constr, request.strict_pin) with
-          | (None, false) ->
-              (name, None)
+          | (None, false) -> (name, None)
           | (_, _) ->
               (name, Some (`Eq, (get_candidate (name, constr)).Cudf.version))
         (* FIXME: when apt will accept version constraints different from `Eq,
@@ -325,19 +304,16 @@ let requesttocudf tables universe request =
           let filter pkg = pkg.Cudf.installed in
           let l = Cudf.get_packages ~filter universe in
           List.map (fun pkg -> (pkg.Cudf.package, None)) l
-      | l ->
-          select_packages l
+      | l -> select_packages l
     in
-    {
-      Cudf.default_request with
+    { Cudf.default_request with
       Cudf.request_id = request.request;
       Cudf.upgrade = to_upgrade request.install;
-      Cudf.remove = select_packages ~remove:true request.remove;
+      Cudf.remove = select_packages ~remove:true request.remove
     }
   else
-    {
-      Cudf.default_request with
+    { Cudf.default_request with
       Cudf.request_id = request.request;
       Cudf.install = select_packages request.install;
-      Cudf.remove = select_packages ~remove:true request.remove;
+      Cudf.remove = select_packages ~remove:true request.remove
     }

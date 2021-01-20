@@ -35,21 +35,19 @@ let strong_depends solver p q =
   Depsolver_int.S.reset solver.Depsolver_int.constraints ;
   let solver = Depsolver_int.copy_solver solver in
   let lit =
-    Depsolver_int.S.lit_of_var ((solver.Depsolver_int.map)#vartoint q) false
+    Depsolver_int.S.lit_of_var (solver.Depsolver_int.map#vartoint q) false
   in
-  Depsolver_int.S.add_rule solver.Depsolver_int.constraints [|lit|] [] ;
+  Depsolver_int.S.add_rule solver.Depsolver_int.constraints [| lit |] [] ;
   match Depsolver_int.solve solver ~explain:false [p] with
-  | Diagnostic.FailureInt _ ->
-      true
-  | Diagnostic.SuccessInt _ ->
-      false
+  | Diagnostic.FailureInt _ -> true
+  | Diagnostic.SuccessInt _ -> false
 
 (** check if [p] strong depends on any packages in [l] *)
 let check_strong univ transitive graph solver p l =
   let pkg_p = CudfAdd.inttopkg univ p in
   List.iter
     (fun q ->
-      let q = (solver.Depsolver_int.map)#inttovar q in
+      let q = solver.Depsolver_int.map#inttovar q in
       let gid = snd solver.Depsolver_int.globalid in
       if q <> gid then
         let pkg_q = CudfAdd.inttopkg univ q in
@@ -91,14 +89,10 @@ let strongdeps_int ?(transitive = true) graph univ pkglist =
       if pkglist_size <> universe_size || somedisj cudfpool id then
         let closure = Depsolver_int.dependency_closure_cache cudfpool [id] in
         let solver =
-          Depsolver_int.init_solver_closure
-            ~global_constraints
-            cudfpool
-            closure
+          Depsolver_int.init_solver_closure ~global_constraints cudfpool closure
         in
         match Depsolver_int.solve solver ~explain:true [id] with
-        | Diagnostic.FailureInt _ ->
-            ()
+        | Diagnostic.FailureInt _ -> ()
         | Diagnostic.SuccessInt f_int ->
             check_strong univ transitive graph solver id (f_int ()))
     pkglist ;

@@ -122,10 +122,7 @@ let string_of pp arg =
 
 let pp_version fmt pkg =
   try
-    Format.fprintf
-      fmt
-      "%s"
-      (decode (Cudf.lookup_package_property pkg "number"))
+    Format.fprintf fmt "%s" (decode (Cudf.lookup_package_property pkg "number"))
   with Not_found -> Format.fprintf fmt "%d" pkg.Cudf.version
 
 let pp_package fmt pkg =
@@ -163,43 +160,32 @@ let pp from_cudf ?(fields = []) ?(decode = decode) pkg =
 
 let pp_vpkg pp fmt vpkg =
   let string_of_relop = function
-    | `Eq ->
-        "="
-    | `Neq ->
-        "!="
-    | `Geq ->
-        ">="
-    | `Gt ->
-        ">"
-    | `Leq ->
-        "<="
-    | `Lt ->
-        "<"
+    | `Eq -> "="
+    | `Neq -> "!="
+    | `Geq -> ">="
+    | `Gt -> ">"
+    | `Leq -> "<="
+    | `Lt -> "<"
   in
-  let dummy p v = {Cudf.default_package with Cudf.package = p; version = v} in
+  let dummy p v = { Cudf.default_package with Cudf.package = p; version = v } in
   match vpkg with
   | (p, None) -> (
-    match pp (dummy p Util.max32int) with
-    | (p, None, _, _) ->
-        Format.fprintf fmt "%s" p
-    | (p, Some a, _, _) ->
-        Format.fprintf fmt "%s:%s" p a )
+      match pp (dummy p Util.max32int) with
+      | (p, None, _, _) -> Format.fprintf fmt "%s" p
+      | (p, Some a, _, _) -> Format.fprintf fmt "%s:%s" p a)
   | (p, Some (c, v)) -> (
-    match pp (dummy p v) with
-    | (p, None, ("nan" | ""), _) ->
-        Format.fprintf fmt "%s" p
-    | (p, None, v, _) ->
-        Format.fprintf fmt "%s (%s %s)" p (string_of_relop c) v
-    | (p, Some a, ("nan" | ""), _) ->
-        Format.fprintf fmt "%s:%s" p a
-    | (p, Some a, v, _) ->
-        Format.fprintf fmt "%s:%s (%s %s)" p a (string_of_relop c) v )
+      match pp (dummy p v) with
+      | (p, None, ("nan" | ""), _) -> Format.fprintf fmt "%s" p
+      | (p, None, v, _) ->
+          Format.fprintf fmt "%s (%s %s)" p (string_of_relop c) v
+      | (p, Some a, ("nan" | ""), _) -> Format.fprintf fmt "%s:%s" p a
+      | (p, Some a, v, _) ->
+          Format.fprintf fmt "%s:%s (%s %s)" p a (string_of_relop c) v)
 
 let pp_vpkglist pp fmt =
   let pp_list fmt ~pp_item ~sep l =
     let rec aux fmt = function
-      | [] ->
-          assert false
+      | [] -> assert false
       | [last] ->
           (* last item, no trailing sep *)
           Format.fprintf fmt "@,%a" pp_item last
@@ -209,12 +195,9 @@ let pp_vpkglist pp fmt =
           aux fmt tl
     in
     match l with
-    | [] ->
-        ()
-    | [sole] ->
-        pp_item fmt sole
-    | _ ->
-        Format.fprintf fmt "@[<h>%a@]" aux l
+    | [] -> ()
+    | [sole] -> pp_item fmt sole
+    | _ -> Format.fprintf fmt "@[<h>%a@]" aux l
   in
   pp_list fmt ~pp_item:(pp_vpkg pp) ~sep:" | "
 
@@ -244,13 +227,15 @@ let pkgnames_ universe =
 
 let add_properties preamble l =
   List.fold_left
-    (fun pre prop -> {pre with Cudf.property = prop :: pre.Cudf.property})
+    (fun pre prop -> { pre with Cudf.property = prop :: pre.Cudf.property })
     preamble
     l
 
 let get_property prop pkg =
   try Cudf.lookup_package_property pkg prop
-  with Not_found -> warning "%s missing" prop ; raise Not_found
+  with Not_found ->
+    warning "%s missing" prop ;
+    raise Not_found
 
 let is_essential pkg =
   try Cudf.lookup_package_property pkg "essential" = "true"
@@ -285,12 +270,9 @@ let who_provides univ (pkgname, constr) =
   let pkgl = Cudf.lookup_packages ~filter:constr univ pkgname in
   let prol = Cudf.who_provides ~installed:false univ (pkgname, constr) in
   let filter = function
-    | (p, None) ->
-        Some p
-    | (p, Some v) when Cudf.version_matches v constr ->
-        Some p
-    | _ ->
-        None
+    | (p, None) -> Some p
+    | (p, Some v) when Cudf.version_matches v constr -> Some p
+    | _ -> None
   in
   pkgl @ List.filter_map filter prol
 
@@ -331,7 +313,7 @@ let init_conflicts univ =
           if n <> i && not (Hashtbl.mem conflict_pairs pair) then (
             Hashtbl.add conflict_pairs pair () ;
             add_to_package_list conflicts_packages i n ;
-            add_to_package_list conflicts_packages n i ))
+            add_to_package_list conflicts_packages n i))
         (resolve_vpkgs_int univ p.Cudf.conflicts))
     univ ;
   conflicts_packages
@@ -368,7 +350,7 @@ let latest ?(n = 1) pkglist =
   let h = Hashtbl.create (List.length pkglist) in
   List.iter (fun p -> add_to_package_list h p.Cudf.package p) pkglist ;
   Hashtbl.fold
-    (fun _ {contents = l} acc ->
+    (fun _ { contents = l } acc ->
       if List.length l <= n then l @ acc
       else fst (List.split_nth n (sort ~asc:true l)) @ acc)
     h
@@ -378,9 +360,7 @@ let cone universe pkgs =
   let l = ref [] in
   let queue = Queue.create () in
   let visited = Hashtbl.create (2 * List.length pkgs) in
-  List.iter
-    (fun pkg -> Queue.add (Cudf.uid_by_package universe pkg) queue)
-    pkgs ;
+  List.iter (fun pkg -> Queue.add (Cudf.uid_by_package universe pkg) queue) pkgs ;
   while Queue.length queue > 0 do
     let id = Queue.take queue in
     let pkg = Cudf.package_by_uid universe id in
@@ -390,13 +370,11 @@ let cone universe pkgs =
       List.iter
         (fun vpkgs ->
           match resolve_vpkgs_int universe vpkgs with
-          | [i] when not (Hashtbl.mem visited i) ->
-              Queue.add i queue
+          | [i] when not (Hashtbl.mem visited i) -> Queue.add i queue
           | dsj ->
               List.iter
-                (fun i ->
-                  if not (Hashtbl.mem visited i) then Queue.add i queue)
+                (fun i -> if not (Hashtbl.mem visited i) then Queue.add i queue)
                 dsj)
-        pkg.Cudf.depends )
+        pkg.Cudf.depends)
   done ;
   !l

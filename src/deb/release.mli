@@ -20,23 +20,23 @@
 *)
 
 (** The type for representing the contents of one release file *)
-type release = {
-  fname : string;
-  origin : string;
-  label : string;
-  suite : string;
-  version : string;
-  codename : string;
-  date : string;
-  architecture : string;
-  component : string;
-  notauto : bool;
-  autoup : bool;
-  description : string;
-  md5sums : (string * string * string) list;
-  sha1 : (string * string * string) list;
-  sha256 : (string * string * string) list;
-}
+type release =
+  { fname : string;
+    origin : string;
+    label : string;
+    suite : string;
+    version : string;
+    codename : string;
+    date : string;
+    architecture : string;
+    component : string;
+    notauto : bool;
+    autoup : bool;
+    description : string;
+    md5sums : (string * string * string) list;
+    sha1 : (string * string * string) list;
+    sha256 : (string * string * string) list
+  }
 
 (** [parse_release_in filename channel] parses the contents of a release
     file of name [filename] from the input channel [channel]. Returns

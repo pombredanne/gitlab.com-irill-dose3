@@ -35,18 +35,18 @@ module S : Dose_common.EdosSolver.T with module X = R
 (** internal state of the sat solver. The map allows to transform
     sat solver variables (that must be contiguous) to integers
     representing the id of a package *)
-type solver = {
-  constraints : S.state;  (** the sat problem *)
-  map : Dose_common.Util.projection;
-      (** a map from cudf package ids to solver ids *)
-  globalid : (bool * bool) * int;
-      (** (keep_constrains,global_constrains),gui) where
+type solver =
+  { constraints : S.state;  (** the sat problem *)
+    map : Dose_common.Util.projection;
+        (** a map from cudf package ids to solver ids *)
+    globalid : (bool * bool) * int
+        (** (keep_constrains,global_constrains),gui) where
                                      gid is the last index of the cudfpool. Used to encode
                                      a 'dummy' package and to enforce global constraints.
                                      keep_constrains and global_constrains are true if either
                                      keep_constrains or global_constrains are enforceble.
                                   *)
-}
+  }
 
 type global_constraints = (Cudf_types.vpkglist * int list) list
 
@@ -64,7 +64,7 @@ and pool = dep_t array
     where all integers are interpreted as cudf package indentifiers. The
     boolean associate to the cudfpool is true if keep_constrains are
     present in the universe. The last index of the pool is the globalid *)
-and t = [`SolverPool of pool | `CudfPool of bool * pool]
+and t = [ `SolverPool of pool | `CudfPool of bool * pool ]
 
 type result =
   | Success of (unit -> int list)
@@ -81,19 +81,19 @@ type result =
 val init_pool_univ :
   global_constraints:global_constraints ->
   Cudf.universe ->
-  [> `CudfPool of bool * pool]
+  [> `CudfPool of bool * pool ]
 
 (** this function creates an array indexed by solver ids that can be
     used to init the edos solver. Return a [SolverPool] *)
 val init_solver_pool :
   Dose_common.Util.projection ->
-  [< `CudfPool of bool * pool] ->
+  [< `CudfPool of bool * pool ] ->
   'a list ->
-  [> `SolverPool of pool]
+  [> `SolverPool of pool ]
 
 (** Initalise the sat solver. Operates only on solver ids [SolverPool] *)
 val init_solver_cache :
-  ?buffer:bool -> ?explain:bool -> [< `SolverPool of pool] -> S.state
+  ?buffer:bool -> ?explain:bool -> [< `SolverPool of pool ] -> S.state
 
 (** Call the sat solver
 
@@ -142,7 +142,7 @@ val init_solver_univ :
 val init_solver_closure :
   global_constraints:global_constraints ->
   ?buffer:bool ->
-  [< `CudfPool of bool * pool] ->
+  [< `CudfPool of bool * pool ] ->
   int list ->
   solver
 
@@ -166,7 +166,7 @@ val reverse_dependencies : Cudf.universe -> int list array
 val dependency_closure_cache :
   ?maxdepth:int ->
   ?conjunctive:bool ->
-  [< `CudfPool of bool * pool] ->
+  [< `CudfPool of bool * pool ] ->
   int list ->
   int list
 

@@ -20,12 +20,9 @@ end)
 
 let get_source pkg =
   match pkg#source with
-  | ("", None) ->
-      (pkg#name, pkg#version)
-  | (n, None) ->
-      (n, pkg#version)
-  | (n, Some v) ->
-      (n, v)
+  | ("", None) -> (pkg#name, pkg#version)
+  | (n, None) -> (n, pkg#version)
+  | (n, Some v) -> (n, v)
 
 (* the idea is : if the normalized version of the package is equal to
  * the source version, then add it to the table indexed by source version,
@@ -70,7 +67,7 @@ let cluster packagelist =
     (fun (s, v) thv ->
       let l =
         Hashtbl.fold
-          (fun v ({contents = l}, rv) acc -> (v, rv, l) :: acc)
+          (fun v ({ contents = l }, rv) acc -> (v, rv, l) :: acc)
           thv
           []
       in

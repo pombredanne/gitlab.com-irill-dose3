@@ -27,46 +27,40 @@ type options =
   * Dose_pef.Packages_types.architecture list
   * Dose_pef.Packages_types.buildprofile list
 
-type request = {
-  install : Dose_pef.Packages_types.vpkg list;
-  remove : Dose_pef.Packages_types.vpkg list;
-  upgrade : Dose_pef.Packages_types.vpkg list;
-  dist_upgrade : bool;
-  switch : string;
-  switches : string list;
-  profiles : string list;
-  preferences : string;
-}
+type request =
+  { install : Dose_pef.Packages_types.vpkg list;
+    remove : Dose_pef.Packages_types.vpkg list;
+    upgrade : Dose_pef.Packages_types.vpkg list;
+    dist_upgrade : bool;
+    switch : string;
+    switches : string list;
+    profiles : string list;
+    preferences : string
+  }
 
 let default_request =
-  {
-    install = [];
+  { install = [];
     remove = [];
     upgrade = [];
     dist_upgrade = false;
     switch = "";
     switches = [];
     profiles = [];
-    preferences = "";
+    preferences = ""
   }
 
 let matchswitch switches = function
-  | [] ->
-      true
-  | (true, _) :: _ as al ->
-      List.exists (fun (_, a) -> List.mem a switches) al
+  | [] -> true
+  | (true, _) :: _ as al -> List.exists (fun (_, a) -> List.mem a switches) al
   | (false, _) :: _ as al ->
       List.for_all (fun (_, a) -> not (List.mem a switches)) al
 
 let matchos profiles = function
-  | [] ->
-      true
-  | ll ->
-      List.exists (List.for_all (fun (c, p) -> c = List.mem p profiles)) ll
+  | [] -> true
+  | ll -> List.exists (List.for_all (fun (c, p) -> c = List.mem p profiles)) ll
 
 let select (switch, switches, profiles) (v, al, pl) =
-  if matchswitch (switch :: switches) al && matchos profiles pl then [v]
-  else []
+  if matchswitch (switch :: switches) al && matchos profiles pl then [v] else []
 
 let vpkglist_filter options l = List.flatten (List.map (select options) l)
 
@@ -80,8 +74,7 @@ let parse_req =
 
 let parse_request_stanza par =
   try
-    {
-      install = Dose_pef.Packages.parse_s ~default:[] parse_req "install" par;
+    { install = Dose_pef.Packages.parse_s ~default:[] parse_req "install" par;
       remove = Dose_pef.Packages.parse_s ~default:[] parse_req "remove" par;
       upgrade = Dose_pef.Packages.parse_s ~default:[] parse_req "upgrade" par;
       dist_upgrade =
@@ -113,7 +106,7 @@ let parse_request_stanza par =
           ~default:""
           Dose_pef.Packages.parse_string
           "preferences"
-          par;
+          par
     }
   with Format822.ParseError (cl, f, err) ->
     let c = "Parser Error in Preamble" in
@@ -128,8 +121,14 @@ class package ?(name = ("package", None)) ?(version = ("version", None))
   object
     inherit
       Dose_pef.Packages.package
-        ~name ~version ~depends ~conflicts ~provides ~recommends:depopts
-          ~extras par
+        ~name
+        ~version
+        ~depends
+        ~conflicts
+        ~provides
+        ~recommends:depopts
+        ~extras
+        par
 
     val switch : string * string list =
       let p =
@@ -198,8 +197,8 @@ let parse_package_stanza ((switch, switches, _profiles) as options)
     in
     if
       not
-        ( List.mem "all" pkg_switch
-        || List.exists (fun s -> List.mem s pkg_switch) (switch :: switches) )
+        (List.mem "all" pkg_switch
+        || List.exists (fun s -> List.mem s pkg_switch) (switch :: switches))
     then
       raise
         (Dose_pef.Packages.IgnorePackage
@@ -294,17 +293,14 @@ let rec packages_parser ?(request = false) (req, acc) p =
   match
     Format822_parser.stanza_822 Format822_lexer.token_822 p.Format822.lexbuf
   with
-  | None ->
-      (req, acc) (* end of file *)
+  | None -> (req, acc) (* end of file *)
   | Some stanza when request = true ->
       let req = parse_request_stanza stanza in
       packages_parser (req, acc) p
   | Some stanza -> (
-    match parse_package_stanza options stanza with
-    | None ->
-        packages_parser (req, acc) p
-    | Some st ->
-        packages_parser (req, st :: acc) p )
+      match parse_package_stanza options stanza with
+      | None -> packages_parser (req, acc) p
+      | Some st -> packages_parser (req, st :: acc) p)
 
 (* this function raise Format822.ParseError *)
 let input_raw_in ic =
@@ -316,17 +312,14 @@ let input_raw file =
   try
     let ch =
       match file with
-      | "-" ->
-          IO.input_channel stdin
-      | _ ->
-          Input.open_file file
+      | "-" -> IO.input_channel stdin
+      | _ -> Input.open_file file
     in
     let l = input_raw_in ch in
     let _ = Input.close_ch ch in
     l
   with
-  | Input.File_empty ->
-      (default_request, [])
+  | Input.File_empty -> (default_request, [])
   | Format822.ParseError (cl, field, errmsg) ->
       fatal
         "Filename %s\n %s\n %s : %s"

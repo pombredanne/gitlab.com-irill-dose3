@@ -26,9 +26,15 @@ let check_fail file =
   let ic = open_in file in
   try
     let l = input_line ic in
-    try close_in ic ; l = "FAIL"
-    with Scanf.Scan_failure _ -> close_in ic ; false
-  with End_of_file -> close_in ic ; false
+    try
+      close_in ic ;
+      l = "FAIL"
+    with Scanf.Scan_failure _ ->
+      close_in ic ;
+      false
+  with End_of_file ->
+    close_in ic ;
+    false
 
 let prng = lazy (Random.State.make_self_init ())
 
@@ -41,17 +47,19 @@ let mktmpdir prefix suffix =
   in
   let rec try_name counter =
     let name = temp_file_name temp_dir prefix suffix in
-    try Unix.mkdir name 0o700 ; name
+    try
+      Unix.mkdir name 0o700 ;
+      name
     with Unix.Unix_error _ as e ->
       if counter >= 1000 then raise e else try_name (counter + 1)
   in
   try_name 0
 
 let rmtmpdir path =
-  ( try
-      Sys.remove (Filename.concat path "in-cudf") ;
-      Sys.remove (Filename.concat path "out-cudf")
-    with _e -> warning "Cannot remove %s/{in-cudf,out-cudf}" path ) ;
+  (try
+     Sys.remove (Filename.concat path "in-cudf") ;
+     Sys.remove (Filename.concat path "out-cudf")
+   with _e -> warning "Cannot remove %s/{in-cudf,out-cudf}" path) ;
   try Unix.rmdir path
   with e ->
     warning "cannot delete temporary directory %s - not empty?" path ;
@@ -77,8 +85,7 @@ let interpolate_solver_pat exec cudf_in cudf_out pref =
     try Shell_lexer.parse_string exec with
     | Shell_lexer.UnknownShellEscape s ->
         fatal "Unknown shell escape character: %s" s
-    | Shell_lexer.UnmatchedChar c ->
-        fatal "Unmatched character: %c" c
+    | Shell_lexer.UnmatchedChar c -> fatal "Unmatched character: %c" c
   in
   (* assoc list mapping from wildcard to value *)
   let mapping =
@@ -99,21 +106,20 @@ exception Unsat
 let raise_error fmt = Printf.kprintf (fun s -> raise (Error s)) fmt
 
 let check_exit_status cmd = function
-  | Unix.WEXITED 0 ->
-      ()
-  | Unix.WEXITED i ->
-      raise_error "command '%s' failed with code %d" cmd i
-  | Unix.WSIGNALED i ->
-      raise_error "command '%s' killed by signal %d" cmd i
-  | Unix.WSTOPPED i ->
-      raise_error "command '%s' stopped by signal %d" cmd i
+  | Unix.WEXITED 0 -> ()
+  | Unix.WEXITED i -> raise_error "command '%s' failed with code %d" cmd i
+  | Unix.WSIGNALED i -> raise_error "command '%s' killed by signal %d" cmd i
+  | Unix.WSTOPPED i -> raise_error "command '%s' stopped by signal %d" cmd i
 
 let timer3 = Util.Timer.create "cudfio"
 
 let timer4 = Util.Timer.create "solver"
 
 let try_set_close_on_exec fd =
-  try Unix.set_close_on_exec fd ; true with Invalid_argument _ -> false
+  try
+    Unix.set_close_on_exec fd ;
+    true
+  with Invalid_argument _ -> false
 
 let open_proc_full cmd env input output error toclose =
   let cloexec = List.for_all try_set_close_on_exec toclose in
@@ -127,9 +133,8 @@ let open_proc_full cmd env input output error toclose =
       Unix.close error ;
       if not cloexec then List.iter Unix.close toclose ;
       try Unix.execvpe (List.hd cmd) (Array.of_list cmd) env
-      with _ -> exit 127 )
-  | id ->
-      id
+      with _ -> exit 127)
+  | id -> id
 
 (* bits and pieces borrowed from ocaml stdlib/filename.ml *)
 let open_process argv env =
@@ -194,15 +199,15 @@ let execsolver exec_pat criteria cudf =
     let env = Unix.environment () in
     let (cin, cout, cerr, pid) = open_process argv env in
     Util.Timer.start timer3 ;
-    ( try
-        let solver_in_fd =
-          Unix.openfile solver_in [Unix.O_WRONLY; Unix.O_SYNC] 0
-        in
-        let oc = Unix.out_channel_of_descr solver_in_fd in
-        Cudf_printer.pp_cudf oc cudf ;
-        close_out oc
-      with Unix.Unix_error (Unix.EINTR, _, _) ->
-        info "Interrupted by EINTR while executing command '%s'" command ) ;
+    (try
+       let solver_in_fd =
+         Unix.openfile solver_in [Unix.O_WRONLY; Unix.O_SYNC] 0
+       in
+       let oc = Unix.out_channel_of_descr solver_in_fd in
+       Cudf_printer.pp_cudf oc cudf ;
+       close_out oc
+     with Unix.Unix_error (Unix.EINTR, _, _) ->
+       info "Interrupted by EINTR while executing command '%s'" command) ;
     Util.Timer.stop timer3 () ;
     (* restore previous behaviour on sigchild *)
     Sys.set_signal Sys.sigchld eintr_handl ;
@@ -225,4 +230,5 @@ let execsolver exec_pat criteria cudf =
         raise_error "(CUDF) Malformed solution: %s" s
   in
   let res = aux () in
-  rmtmpdir tmpdir ; res
+  rmtmpdir tmpdir ;
+  res

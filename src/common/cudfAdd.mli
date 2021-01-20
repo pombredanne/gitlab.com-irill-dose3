@@ -64,8 +64,7 @@ type ctable = (int, int list ref) ExtLib.Hashtbl.t
 val init_conflicts : Cudf.universe -> ctable
 
 (** Return the list of packages in conflict with the given package *)
-val who_conflicts :
-  ctable -> Cudf.universe -> Cudf.package -> Cudf.package list
+val who_conflicts : ctable -> Cudf.universe -> Cudf.package -> Cudf.package list
 
 (** Like who_provides but returns a list of cudf ids *)
 val resolve_vpkg_int : Cudf.universe -> Cudf_types.vpkg -> int list
@@ -158,8 +157,7 @@ val cudf_constr:
 
 val compute_pool : Cudf.universe -> int list list array * int list array
 
-val add_to_package_list :
-  ('a, 'b list ref) ExtLib.Hashtbl.t -> 'a -> 'b -> unit
+val add_to_package_list : ('a, 'b list ref) ExtLib.Hashtbl.t -> 'a -> 'b -> unit
 
 val get_package_list : ('a, 'b list ref) ExtLib.Hashtbl.t -> 'a -> 'b list
 

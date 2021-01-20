@@ -19,28 +19,26 @@ include Util.Logging (struct
   let label = "dose_opam.opamcudf"
 end)
 
-type options = {
-  switch : string;
-  (* the active switch *)
-  switches : string list;
-  (* list of available switches *)
-  profiles : string list;
-  (* list of build profiles *)
-  depopts : bool; (* add depopts as hard dependencies *)
-}
+type options =
+  { switch : string;
+    (* the active switch *)
+    switches : string list;
+    (* list of available switches *)
+    profiles : string list;
+    (* list of build profiles *)
+    depopts : bool (* add depopts as hard dependencies *)
+  }
 
 let default_options =
-  {switch = ""; switches = []; profiles = []; depopts = false}
+  { switch = ""; switches = []; profiles = []; depopts = false }
 
 let preamble =
   let l =
-    [
-      ("depopts", `Vpkgformula (Some []));
+    [ ("depopts", `Vpkgformula (Some []));
       ("number", `String None);
       ("active", `Int None);
       ("version-lag", `Nat (Some 0));
-      ("switch", `String None);
-    ]
+      ("switch", `String None) ]
   in
   CudfAdd.add_properties Cudf.default_preamble l
 
@@ -115,8 +113,7 @@ let tocudf tables ?(options = default_options) ?(extras = []) pkg =
           else `Keep_none
         in
         let cudfpkg =
-          {
-            Cudf.default_package with
+          { Cudf.default_package with
             Cudf.package = CudfAdd.encode (pkg#name ^ ":" ^ switch);
             version =
               Dose_pef.Pefcudf.get_cudf_version tables (pkg#name, pkg#version);
@@ -140,7 +137,7 @@ let tocudf tables ?(options = default_options) ?(extras = []) pkg =
                 ~arch:switch
                 ~archs:all_switches
                 pkg#provides;
-            pkg_extra = add_extra extras tables (switch, options.switch) pkg;
+            pkg_extra = add_extra extras tables (switch, options.switch) pkg
           }
         in
         cudfpkg :: acc
@@ -169,24 +166,21 @@ let requesttocudf tables universe request =
           let filter pkg = pkg.Cudf.installed in
           let l = Cudf.get_packages ~filter universe in
           List.map (fun pkg -> (pkg.Cudf.package, None)) l
-      | l ->
-          encode_vpkglist tables switch l
+      | l -> encode_vpkglist tables switch l
     in
-    {
-      Cudf.default_request with
+    { Cudf.default_request with
       Cudf.request_id = "Opam";
       Cudf.upgrade = to_upgrade request.Packages.install;
       Cudf.remove =
-        remove (encode_vpkglist tables switch request.Packages.remove);
+        remove (encode_vpkglist tables switch request.Packages.remove)
     }
   else
-    {
-      Cudf.default_request with
+    { Cudf.default_request with
       Cudf.request_id = "Opam";
       Cudf.install = encode_vpkglist tables switch request.Packages.install;
       Cudf.remove =
         remove (encode_vpkglist tables switch request.Packages.remove);
-      Cudf.upgrade = encode_vpkglist tables switch request.Packages.upgrade;
+      Cudf.upgrade = encode_vpkglist tables switch request.Packages.upgrade
     }
 
 let load_list ?(options = default_options) compare l =

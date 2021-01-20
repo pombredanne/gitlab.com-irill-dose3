@@ -59,22 +59,21 @@ type result =
   | Failure of (unit -> reason list)
       (** If unsuccessful returns a function containing the list of reason *)
 
-type diagnosis = {result : result; request : request}
+type diagnosis = { result : result; request : request }
 
 let reason map universe =
   let from_sat = CudfAdd.inttopkg universe in
   let globalid = map#vartoint (Cudf.universe_size universe) in
   List.filter_map (function
-      | DependencyInt (i, _vl, _il) when i = globalid ->
-          None
+      | DependencyInt (i, _vl, _il) when i = globalid -> None
       | MissingInt (i, _vl) when i = globalid ->
           fatal
             "the package encoding global constraints can't be missing (uid %d)"
             i
       | ConflictInt (i, j, _vpkg) when i = globalid || j = globalid ->
           fatal
-            "the package encoding global constraints can't be in conflict \
-             (uid %d - %d)"
+            "the package encoding global constraints can't be in conflict (uid \
+             %d - %d)"
             i
             j
       | DependencyInt (i, vl, il) ->
@@ -83,8 +82,7 @@ let reason map universe =
                ( from_sat (map#inttovar i),
                  vl,
                  List.map (fun i -> from_sat (map#inttovar i)) il ))
-      | MissingInt (i, vl) ->
-          Some (Missing (from_sat (map#inttovar i), vl))
+      | MissingInt (i, vl) -> Some (Missing (from_sat (map#inttovar i), vl))
       | ConflictInt (i, j, vpkg) ->
           Some
             (Conflict
@@ -99,13 +97,12 @@ let result map universe result =
         (fun ?(all = false) () ->
           List.filter_map
             (function
-              | i when i = globalid ->
-                  None
+              | i when i = globalid -> None
               | i ->
-                  Some {(from_sat (map#inttovar i)) with Cudf.installed = true})
+                  Some
+                    { (from_sat (map#inttovar i)) with Cudf.installed = true })
             (f_int ~all ()))
-  | FailureInt f ->
-      Failure (fun () -> reason map universe (f ()))
+  | FailureInt f -> Failure (fun () -> reason map universe (f ()))
 
 let request universe result = List.map (CudfAdd.inttopkg universe) result
 
@@ -120,48 +117,41 @@ let request universe result = List.map (CudfAdd.inttopkg universe) result
 let diagnosis map universe res req =
   let result = result map universe res in
   let request = request universe req in
-  {result; request}
+  { result; request }
 
 module ResultHash = OcamlHash.Make (struct
   type t = reason
 
   let equal v w =
     match (v, w) with
-    | (Missing (_, v1), Missing (_, v2)) ->
-        v1 = v2
-    | (Conflict (i1, j1, _), Conflict (i2, j2, _)) ->
-        i1 = i2 && j1 = j2
-    | _ ->
-        false
+    | (Missing (_, v1), Missing (_, v2)) -> v1 = v2
+    | (Conflict (i1, j1, _), Conflict (i2, j2, _)) -> i1 = i2 && j1 = j2
+    | _ -> false
 
   let hash = function
-    | Missing (_, vpkgs) ->
-        OcamlHash.hash vpkgs
-    | Conflict (i, j, _) ->
-        OcamlHash.hash (i, j)
-    | _ ->
-        assert false
+    | Missing (_, vpkgs) -> OcamlHash.hash vpkgs
+    | Conflict (i, j, _) -> OcamlHash.hash (i, j)
+    | _ -> assert false
 end)
 
-type summary = {
-  mutable missing : int;
-  mutable conflict : int;
-  mutable unique_missing : int;
-  mutable unique_conflict : int;
-  mutable unique_selfconflict : int;
-  summary : Cudf.package list ref ResultHash.t;
-  statistic : (int * int, int ref) Hashtbl.t;
-}
+type summary =
+  { mutable missing : int;
+    mutable conflict : int;
+    mutable unique_missing : int;
+    mutable unique_conflict : int;
+    mutable unique_selfconflict : int;
+    summary : Cudf.package list ref ResultHash.t;
+    statistic : (int * int, int ref) Hashtbl.t
+  }
 
 let default_result n =
-  {
-    missing = 0;
+  { missing = 0;
     conflict = 0;
     unique_missing = 0;
     unique_conflict = 0;
     unique_selfconflict = 0;
     summary = ResultHash.create n;
-    statistic = Hashtbl.create 17;
+    statistic = Hashtbl.create 17
   }
 
 let pp_out_version fmt = Format.fprintf fmt "output-version: 1.2@."
@@ -172,14 +162,10 @@ let pp_package ?(source = false) ?(fields = false) pp fmt pkg =
   Format.fprintf fmt "version: %s" v ;
   List.iter
     (function
-      | (("source" | "sourcenumber" | "type" | "essential"), _) ->
-          ()
-      | (k, (v, true)) ->
-          Format.fprintf fmt "@,%s: %s" k v
-      | (k, (v, false)) when fields = true ->
-          Format.fprintf fmt "@,%s: %s" k v
-      | (_, (_, _)) ->
-          ())
+      | (("source" | "sourcenumber" | "type" | "essential"), _) -> ()
+      | (k, (v, true)) -> Format.fprintf fmt "@,%s: %s" k v
+      | (k, (v, false)) when fields = true -> Format.fprintf fmt "@,%s: %s" k v
+      | (_, (_, _)) -> ())
     fieldlist ;
   try
     if fst (List.assoc "essential" fieldlist) = "true" then
@@ -199,7 +185,7 @@ let pp_package ?(source = false) ?(fields = false) pp fmt pkg =
             with Not_found -> ""
           in
           Format.fprintf fmt "@,source: %s %s" source sourceversion
-        with Not_found -> () ) )
+        with Not_found -> ()))
 
 let pp_dependency pp ?(label = "depends") fmt (i, vpkgs) =
   Format.fprintf fmt "%a" (pp_package pp) i ;
@@ -207,28 +193,24 @@ let pp_dependency pp ?(label = "depends") fmt (i, vpkgs) =
     Format.fprintf fmt "@,%s: %a" label (CudfAdd.pp_vpkglist pp) vpkgs
 
 let rec pp_list pp fmt = function
-  | [h] ->
-      Format.fprintf fmt "@[<v 1>-@,%a@]" pp h
+  | [h] -> Format.fprintf fmt "@[<v 1>-@,%a@]" pp h
   | h :: t ->
       Format.fprintf fmt "@[<v 1>-@,%a@]@," pp h ;
       pp_list pp fmt t
-  | [] ->
-      ()
+  | [] -> ()
 
 let rec pp_collection pp fmt = function
-  | [h] ->
-      Format.fprintf fmt "@[<v 1>%a@]" pp h
+  | [h] -> Format.fprintf fmt "@[<v 1>%a@]" pp h
   | h :: t ->
       Format.fprintf fmt "@[<v 1>%a@]@," pp h ;
       pp_collection pp fmt t
-  | [] ->
-      ()
+  | [] -> ()
 
 (** Build a SyntacticDependencyGraph from the solver output. *)
 let build_explanation_graph ?(addmissing = false) root l =
   let open Defaultgraphs.SyntacticDependencyGraph in
   let add_node value =
-    G.V.create (PkgV.Pkg {value; root = CudfAdd.equal value root})
+    G.V.create (PkgV.Pkg { value; root = CudfAdd.equal value root })
   in
   let gr = G.create () in
   (* we add the root, there might be a problem on related to packages
@@ -242,13 +224,12 @@ let build_explanation_graph ?(addmissing = false) root l =
   let dup_or_table = Hashtbl.create 10 in
   List.iter
     (function
-      | e when Hashtbl.mem dup_reasons_table e ->
-          ()
+      | e when Hashtbl.mem dup_reasons_table e -> ()
       | e -> (
           Hashtbl.add dup_reasons_table e () ;
           match e with
           (* a dependency is direct only if there is only
-         one vpkg and only one package *)
+             one vpkg and only one package *)
           | Dependency (pkg, [vpkg], [p]) ->
               let vpid = add_node pkg in
               let vp = add_node p in
@@ -285,13 +266,13 @@ let build_explanation_graph ?(addmissing = false) root l =
                     vpkgs
                 in
                 (* we add this node if a package depends disjuctively on one
-               or more packages that exist in the repository, but are not
-               installable, and one that do not exist in the repository. For
-               the latter we add a missing node to the graph. *)
+                   or more packages that exist in the repository, but are not
+                   installable, and one that do not exist in the repository. For
+                   the latter we add a missing node to the graph. *)
                 if List.length missingvpkgs > 0 then (
                   let vp = G.V.create (PkgV.Missing missingvpkgs) in
                   incr c ;
-                  add_edge gr vor (PkgE.MissingDepends missingvpkgs) vp )
+                  add_edge gr vor (PkgE.MissingDepends missingvpkgs) vp)
           | Missing (pkg, vpkgs) ->
               let vpid = add_node pkg in
               let vp = G.V.create (PkgV.Missing vpkgs) in
@@ -306,8 +287,8 @@ let build_explanation_graph ?(addmissing = false) root l =
                 (*
             else
               add_edge gr vj PkgE.Conflict vi
-              *)
-                ) ))
+              *))
+          ))
     l ;
   gr
 
@@ -316,12 +297,9 @@ let cmp_ne x y =
   let open Defaultgraphs.SyntacticDependencyGraph in
   let rec cmplist v1 v2 =
     match (v1, v2) with
-    | ([], []) ->
-        0
-    | ([], _) ->
-        1
-    | (_, []) ->
-        -1
+    | ([], []) -> 0
+    | ([], _) -> 1
+    | (_, []) -> -1
     | (x :: xs, y :: ys) ->
         let c = G.V.compare x y in
         if c = 0 then cmplist xs ys else c
@@ -350,14 +328,10 @@ let name_and_edges gr v =
   let pl = List.sort ~cmp:G.V.compare (G.pred gr v) in
   let n =
     match v with
-    | PkgV.Pkg {value = p; _} ->
-        p.Cudf.package
-    | PkgV.Or i ->
-        Printf.sprintf "Or%d" i
-    | PkgV.Missing _ ->
-        "Missing"
-    | PkgV.Set _ ->
-        assert false
+    | PkgV.Pkg { value = p; _ } -> p.Cudf.package
+    | PkgV.Or i -> Printf.sprintf "Or%d" i
+    | PkgV.Missing _ -> "Missing"
+    | PkgV.Set _ -> assert false
   in
   (n, sl, pl)
 
@@ -376,10 +350,8 @@ let condense_graph gr =
   let h = Hashtbl.create 17 in
   let getlist =
     List.filter_map (function
-        | PkgV.Pkg {value = p; root = false} as v ->
-            Some (p, v)
-        | _ ->
-            None)
+        | PkgV.Pkg { value = p; root = false } as v -> Some (p, v)
+        | _ -> None)
   in
   Visit.postfix
     (function
@@ -387,10 +359,8 @@ let condense_graph gr =
           PMap.iter
             (fun (_name, sl, pl) l ->
               match getlist l with
-              | [] ->
-                  ()
-              | [(_, hd)] ->
-                  Hashtbl.add h hd (List.hd l, sl, pl)
+              | [] -> ()
+              | [(_, hd)] -> Hashtbl.add h hd (List.hd l, sl, pl)
               | pkgl ->
                   let vpid =
                     G.V.create (PkgV.Set (CudfAdd.to_set (List.map fst pkgl)))
@@ -402,10 +372,8 @@ let condense_graph gr =
           PMap.iter
             (fun (_name, sl, pl) l ->
               match getlist l with
-              | [] ->
-                  ()
-              | [(_, hd)] ->
-                  Hashtbl.add h hd (List.hd l, sl, pl)
+              | [] -> ()
+              | [(_, hd)] -> Hashtbl.add h hd (List.hd l, sl, pl)
               | pkgl ->
                   if
                     List.for_all
@@ -415,15 +383,13 @@ let condense_graph gr =
                       pkgl
                   then
                     let vpid =
-                      G.V.create
-                        (PkgV.Set (CudfAdd.to_set (List.map fst pkgl)))
+                      G.V.create (PkgV.Set (CudfAdd.to_set (List.map fst pkgl)))
                     in
                     List.iter
                       (fun (_, v) -> Hashtbl.add h v (vpid, sl, pl))
                       pkgl)
             (groupby cmp_ne (name_and_edges gr) (G.succ gr v))
-      | _ ->
-          ())
+      | _ -> ())
     gr ;
   let e_to_remove = ref [] in
   G.iter_vertex
@@ -465,9 +431,9 @@ let print_dot ?(pp = CudfAdd.default_pp) ?(condense = false)
   Defaultgraphs.SyntacticDependencyGraph.default_pp := pp ;
   let open Defaultgraphs.SyntacticDependencyGraph in
   function
-  | {result = Success _; _} ->
+  | { result = Success _; _ } ->
       fatal "Cannot build explanation graph on Success"
-  | {result = Failure f; request = [r]} ->
+  | { result = Failure f; request = [r] } ->
       let fmt =
         let n =
           Printf.sprintf
@@ -494,12 +460,9 @@ let print_error ?(condense = false) ?(minimal = false) pp root fmt l =
   let module DG = Defaultgraphs.SyntacticDependencyGraph in
   let get_package v =
     match v with
-    | DG.PkgV.Pkg {DG.value = p; _} ->
-        [p]
-    | DG.PkgV.Set s ->
-        CudfAdd.Cudf_set.elements s
-    | _ ->
-        raise Not_found
+    | DG.PkgV.Pkg { DG.value = p; _ } -> [p]
+    | DG.PkgV.Set s -> CudfAdd.Cudf_set.elements s
+    | _ -> raise Not_found
   in
   let pp_package_list ?(source = false) pp fmt pkgl =
     if List.length pkgl = 1 then pp_package ~source pp fmt (List.hd pkgl)
@@ -522,12 +485,9 @@ let print_error ?(condense = false) ?(minimal = false) pp root fmt l =
       try
         let l =
           match src with
-          | DG.PkgV.Pkg {DG.value = p; _} ->
-              [p]
-          | DG.PkgV.Set l ->
-              CudfAdd.Cudf_set.elements l
-          | _ ->
-              raise Not_found
+          | DG.PkgV.Pkg { DG.value = p; _ } -> [p]
+          | DG.PkgV.Set l -> CudfAdd.Cudf_set.elements l
+          | _ -> raise Not_found
         in
         let vpkgs =
           match !label with
@@ -535,8 +495,7 @@ let print_error ?(condense = false) ?(minimal = false) pp root fmt l =
           | DG.PkgE.DirDepends vpkgs
           | DG.PkgE.MissingDepends vpkgs ->
               vpkgs
-          | _ ->
-              []
+          | _ -> []
         in
         if List.length l > 0 then (
           Format.fprintf fmt "%a" (pp_package_list pp) l ;
@@ -545,7 +504,7 @@ let print_error ?(condense = false) ?(minimal = false) pp root fmt l =
               fmt
               "@,depends: %a"
               (CudfAdd.pp_vpkglist pp)
-              (List.unique vpkgs) )
+              (List.unique vpkgs))
       with Not_found -> ()
     in
     let filter (src, _, _) =
@@ -565,8 +524,7 @@ let print_error ?(condense = false) ?(minimal = false) pp root fmt l =
             (pp_list (pp_dependency pp))
             path ;
           aux fmt pathlist
-      | [] ->
-          ()
+      | [] -> ()
     in
     aux fmt [List.filter filter pl]
   in
@@ -582,10 +540,8 @@ let print_error ?(condense = false) ?(minimal = false) pp root fmt l =
 
         let weight e =
           match G.E.label e with
-          | {contents = PkgE.Conflict _} ->
-              1000
-          | _ ->
-              0
+          | { contents = PkgE.Conflict _ } -> 1000
+          | _ -> 0
 
         let compare = Stdlib.compare
 
@@ -598,7 +554,7 @@ let print_error ?(condense = false) ?(minimal = false) pp root fmt l =
     let g = build_explanation_graph ~addmissing:false root l in
     if condense then condense_graph g else g
   in
-  let vroot = DG.G.V.create (DG.PkgV.Pkg {value = root; DG.root = true}) in
+  let vroot = DG.G.V.create (DG.PkgV.Pkg { value = root; DG.root = true }) in
   let pp_reason_conflicts fmt (vi, vj, vpkg) =
     let (i, j) = (get_package vi, get_package vj) in
     Format.fprintf fmt "@[<v 1>conflict:@," ;
@@ -606,17 +562,13 @@ let print_error ?(condense = false) ?(minimal = false) pp root fmt l =
     Format.fprintf fmt "unsat-conflict: %a@]@," (CudfAdd.pp_vpkglist pp) [vpkg] ;
     Format.fprintf fmt "@[<v 1>pkg2:@,%a@]" (pp_package_list ~source:true pp) j ;
     if not minimal then (
-      let pl1 =
-        try fst (DJ.shortest_path gr vroot vi) with Not_found -> []
-      in
-      let pl2 =
-        try fst (DJ.shortest_path gr vroot vj) with Not_found -> []
-      in
+      let pl1 = try fst (DJ.shortest_path gr vroot vi) with Not_found -> [] in
+      let pl2 = try fst (DJ.shortest_path gr vroot vj) with Not_found -> [] in
       if pl1 <> [] then
         Format.fprintf fmt "@,@[<v 1>depchain1:@,%a@]" (pp_dependencies pp) pl1 ;
       if pl2 <> [] then
         Format.fprintf fmt "@,@[<v 1>depchain2:@,%a@]" (pp_dependencies pp) pl2 ;
-      Format.fprintf fmt "@]" )
+      Format.fprintf fmt "@]")
     else Format.fprintf fmt "@,@]"
   in
   let pp_reason_missing fmt (vi, vpkgs) =
@@ -631,7 +583,7 @@ let print_error ?(condense = false) ?(minimal = false) pp root fmt l =
       let pl = try fst (DJ.shortest_path gr vroot vi) with Not_found -> [] in
       if pl <> [] then (
         Format.fprintf fmt "@,@[<v 1>depchains:@,%a@]" (pp_dependencies pp) pl ;
-        Format.fprintf fmt "@]" )
+        Format.fprintf fmt "@]")
       else Format.fprintf fmt "@]"
     else Format.fprintf fmt "@]"
   in
@@ -642,12 +594,9 @@ let print_error ?(condense = false) ?(minimal = false) pp root fmt l =
   Defaultgraphs.SyntacticDependencyGraph.G.iter_edges_e
     (fun (src, label, dst) ->
       match !label with
-      | DG.PkgE.Conflict vpkg ->
-          conflicts := (src, dst, vpkg) :: !conflicts
-      | DG.PkgE.MissingDepends vpkgs ->
-          missing := (src, vpkgs) :: !missing
-      | _ ->
-          ())
+      | DG.PkgE.Conflict vpkg -> conflicts := (src, dst, vpkg) :: !conflicts
+      | DG.PkgE.MissingDepends vpkgs -> missing := (src, vpkgs) :: !missing
+      | _ -> ())
     gr ;
   pp_list pp_reason_conflicts fmt !conflicts ;
   if List.length !conflicts > 0 && List.length !missing > 0 then
@@ -673,32 +622,28 @@ let minimize roots l =
                 if Cudf.version_matches p.Cudf.version constr then visit p
               with Not_found -> ())
             vpkgformula)
-        pkg.Cudf.depends )
+        pkg.Cudf.depends)
   in
   (match roots with [r] -> visit r | _rl -> List.iter visit l) ;
   H.fold (fun k _ l -> k :: l) acc []
 
 let get_installationset ?(minimal = false) = function
-  | {result = Success f; request = req} ->
+  | { result = Success f; request = req } ->
       let s = f ~all:true () in
       if minimal then minimize req s else s
-  | {result = Failure _; _} ->
-      raise Not_found
+  | { result = Failure _; _ } -> raise Not_found
 
 let is_solution = function
-  | {result = Success _; _} ->
-      true
-  | {result = Failure _; _} ->
-      false
+  | { result = Success _; _ } -> true
+  | { result = Failure _; _ } -> false
 
 let fprintf ?(pp = CudfAdd.default_pp) ?(failure = false) ?(success = false)
     ?(explain = false) ?(minimal = false) ?(condense = false) fmt d =
   match d with
-  | {result = Success _; request = req} when success ->
+  | { result = Success _; request = req } when success ->
       Format.fprintf fmt "@[<v 1>-@," ;
-      ( match req with
-      | [] ->
-          Format.fprintf fmt "@[<v>consistent@]@,"
+      (match req with
+      | [] -> Format.fprintf fmt "@[<v>consistent@]@,"
       | [r] ->
           Format.fprintf
             fmt
@@ -716,16 +661,16 @@ let fprintf ?(pp = CudfAdd.default_pp) ?(failure = false) ?(success = false)
             Format.fprintf
               fmt
               "success: %s@,"
-              (String.concat " , " (List.map CudfAdd.string_of_package rl)) ) ;
+              (String.concat " , " (List.map CudfAdd.string_of_package rl))) ;
       Format.fprintf fmt "status: ok@," ;
-      ( if explain then
-        let is = get_installationset ~minimal d in
-        if is <> [] then (
-          Format.fprintf fmt "@[<v 1>installationset:@," ;
-          Format.fprintf fmt "@[<v>%a@]" (pp_list (pp_package pp)) is ;
-          Format.fprintf fmt "@]" ) ) ;
+      (if explain then
+       let is = get_installationset ~minimal d in
+       if is <> [] then (
+         Format.fprintf fmt "@[<v 1>installationset:@," ;
+         Format.fprintf fmt "@[<v>%a@]" (pp_list (pp_package pp)) is ;
+         Format.fprintf fmt "@]")) ;
       Format.fprintf fmt "@]@,"
-  | {result = Failure f; request = [r]} when failure ->
+  | { result = Failure f; request = [r] } when failure ->
       Format.fprintf fmt "@[<v 1>-@," ;
       Format.fprintf
         fmt
@@ -741,9 +686,9 @@ let fprintf ?(pp = CudfAdd.default_pp) ?(failure = false) ?(success = false)
           "@[<v>%a@]"
           (print_error ~minimal ~condense pp r)
           (f ()) ;
-        Format.fprintf fmt "@]" ) ;
+        Format.fprintf fmt "@]") ;
       Format.fprintf fmt "@]@,"
-  | {result = Failure f; request = rl} when failure ->
+  | { result = Failure f; request = rl } when failure ->
       Format.fprintf fmt "@[<v 1>-@," ;
       Format.fprintf
         fmt
@@ -766,9 +711,8 @@ let fprintf ?(pp = CudfAdd.default_pp) ?(failure = false) ?(success = false)
               (print_error ~minimal ~condense pp r)
               (f ()))
           rl ;
-        Format.fprintf fmt "@]@," )
-  | _ ->
-      ()
+        Format.fprintf fmt "@]@,")
+  | _ -> ()
 
 let printf ?(pp = CudfAdd.default_pp) ?(failure = false) ?(success = false)
     ?(explain = false) d =
@@ -782,7 +726,7 @@ let collect results d =
     with Not_found -> ResultHash.add h k (ref [v])
   in
   match d with
-  | {result = Failure f; request = [r]} -> (
+  | { result = Failure f; request = [r] } -> (
       let conflicts = ref 0 in
       let missing = ref 0 in
       List.iter
@@ -796,14 +740,12 @@ let collect results d =
               if not Cudf.(r =% i) then add results.summary reason r ;
               results.missing <- results.missing + 1 ;
               missing := !missing + 1
-          | _ ->
-              ())
+          | _ -> ())
         (f ()) ;
       let id = (!conflicts, !missing) in
       try incr (Hashtbl.find results.statistic id)
-      with Not_found -> Hashtbl.add results.statistic id (ref 1) )
-  | _ ->
-      ()
+      with Not_found -> Hashtbl.add results.statistic id (ref 1))
+  | _ -> ()
 
 let pp_summary_row explain pp fmt = function
   | (Conflict (i, j, _), pl) ->
@@ -814,7 +756,7 @@ let pp_summary_row explain pp fmt = function
       if explain then (
         Format.fprintf fmt "@,@[<v 1>packages:@," ;
         pp_list (pp_package ~source:true pp) fmt pl ;
-        Format.fprintf fmt "@]" ) ;
+        Format.fprintf fmt "@]") ;
       Format.fprintf fmt "@]"
   | (Missing (i, vpkgs), pl) ->
       Format.fprintf fmt "@[<v 1>missing:@," ;
@@ -828,27 +770,24 @@ let pp_summary_row explain pp fmt = function
       if explain then (
         Format.fprintf fmt "@,@[<v 1>packages:@," ;
         pp_list (pp_package ~source:true pp) fmt pl ;
-        Format.fprintf fmt "@]" ) ;
+        Format.fprintf fmt "@]") ;
       Format.fprintf fmt "@]"
-  | _ ->
-      ()
+  | _ -> ()
 
 let pp_summary ?(pp = CudfAdd.default_pp) ?(explain = false) () fmt result =
   let l =
     ResultHash.fold
       (fun k v acc ->
         let l1 = Util.list_unique !v in
-        ( match k with
+        (match k with
         | Conflict (i, j, _) ->
             let (pi, _, _, _) = pp i in
             let (pj, _, _, _) = pp j in
             result.unique_conflict <- result.unique_conflict + 1 ;
             if pi = pj then
               result.unique_selfconflict <- result.unique_selfconflict + 1
-        | Missing (_, _) ->
-            result.unique_missing <- result.unique_missing + 1
-        | _ ->
-            () ) ;
+        | Missing (_, _) -> result.unique_missing <- result.unique_missing + 1
+        | _ -> ()) ;
         if List.length l1 > 1 then (k, l1) :: acc else acc)
       result.summary
       []

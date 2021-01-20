@@ -38,19 +38,15 @@ let reason univ rl =
     (function
       | Diagnostic.DependencyInt (i, vl, il) ->
           Diagnostic.Dependency (from_sat i, vl, List.map from_sat il)
-      | Diagnostic.MissingInt (i, vl) ->
-          Diagnostic.Missing (from_sat i, vl)
+      | Diagnostic.MissingInt (i, vl) -> Diagnostic.Missing (from_sat i, vl)
       | Diagnostic.ConflictInt (i, j, vpkg) ->
           Diagnostic.Conflict (from_sat i, from_sat j, vpkg))
     rl
 
 let cvt univ = function
-  | Strongconflicts_int.Explicit ->
-      Explicit
-  | Strongconflicts_int.Conjunctive ->
-      Conjunctive
-  | Strongconflicts_int.Other l ->
-      Other (reason univ l)
+  | Strongconflicts_int.Explicit -> Explicit
+  | Strongconflicts_int.Conjunctive -> Conjunctive
+  | Strongconflicts_int.Other l -> Other (reason univ l)
 
 (** strongconflicts return the list of all strong conflicts in universe.
 

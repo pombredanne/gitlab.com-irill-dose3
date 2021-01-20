@@ -48,12 +48,9 @@ let parse_builddepsformula v =
 (* Using lists in this case is faster then using
  * specialized Maps or Hashtables : tested ! *)
 let rec assoc (n : string) = function
-  | (k, v) :: _ when k = n ->
-      v
-  | (_, _) :: t ->
-      assoc n t
-  | [] ->
-      raise Not_found
+  | (k, v) :: _ when k = n -> v
+  | (_, _) :: t -> assoc n t
+  | [] -> raise Not_found
 
 let parse_s ?default ?(required = false) f label par =
   try
@@ -61,12 +58,10 @@ let parse_s ?default ?(required = false) f label par =
     f (label, (_loc, s))
   with Not_found -> (
     match (required, default) with
-    | (false, None) ->
-        raise Not_found (* for extra labels *)
+    | (false, None) -> raise Not_found (* for extra labels *)
     | (true, None) ->
         raise (Format822.ParseError ([], label, "This label is required."))
-    | (_, Some d) ->
-        d )
+    | (_, Some d) -> d)
 
 (* required or not, I take into consideration the default *)
 
@@ -86,12 +81,9 @@ let parse_string_list ?(rex = blank_regexp) (_, (_, s)) =
 (* parse and convert to a specific type *)
 let parse_bool (label, (_, s)) =
   match s with
-  | "Yes" | "yes" | "True" | "true" ->
-      true
-  | "No" | "no" | "False" | "false" ->
-      false (* this one usually is not there *)
-  | s ->
-      raise (Format822.Type_error (label ^ " - wrong value : " ^ s))
+  | "Yes" | "yes" | "True" | "true" -> true
+  | "No" | "no" | "False" | "false" -> false (* this one usually is not there *)
+  | s -> raise (Format822.Type_error (label ^ " - wrong value : " ^ s))
 
 let parse_bool_s v = string_of_bool (parse_bool v)
 
@@ -103,10 +95,8 @@ let parse_e extras par =
     (fun (label, p) ->
       try
         match p with
-        | None ->
-            Some (label, parse_s parse_string label par)
-        | Some parse_f ->
-            Some (label, parse_f label par)
+        | None -> Some (label, parse_s parse_string label par)
+        | Some parse_f -> Some (label, parse_f label par)
       with Not_found -> None)
     extras
 
@@ -152,14 +142,10 @@ class package ?(name = ("Package", None)) ?(version = ("Version", None))
 
     val extras : (string * string) list =
       match extras with
-      | ([], None) ->
-          []
-      | (extras, None) ->
-          parse_e extras par
-      | ([], Some l) ->
-          l
-      | (extras, Some l) ->
-          l @ parse_e extras par
+      | ([], None) -> []
+      | (extras, None) -> parse_e extras par
+      | ([], Some l) -> l
+      | (extras, Some l) -> l @ parse_e extras par
 
     method name = snd name
 
@@ -209,14 +195,11 @@ let packages_parser fname stanza_parser p =
     match
       Format822_parser.stanza_822 Format822_lexer.token_822 p.Format822.lexbuf
     with
-    | None ->
-        acc
+    | None -> acc
     | Some stanza -> (
-      match stanza_parser (filename :: stanza) with
-      | None ->
-          packages_parser_aux fname stanza_parser acc p
-      | Some st ->
-          packages_parser_aux fname stanza_parser (st :: acc) p )
+        match stanza_parser (filename :: stanza) with
+        | None -> packages_parser_aux fname stanza_parser acc p
+        | Some st -> packages_parser_aux fname stanza_parser (st :: acc) p)
   in
   packages_parser_aux fname stanza_parser [] p
 

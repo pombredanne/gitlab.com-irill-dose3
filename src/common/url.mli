@@ -10,17 +10,17 @@
 (*  library, see the COPYING file for more information.                     *)
 (****************************************************************************)
 
-type debtypes = [`Edsp | `Deb | `DebSrc]
+type debtypes = [ `Edsp | `Deb | `DebSrc ]
 
-type rpmtypes = [`Synthesis | `Hdlist]
+type rpmtypes = [ `Synthesis | `Hdlist ]
 
-type othertypes = [`Pef | `Csw | `Opam | `Npm]
+type othertypes = [ `Pef | `Csw | `Opam | `Npm ]
 
-type filetypes = [`Cudf | debtypes | rpmtypes | othertypes]
+type filetypes = [ `Cudf | debtypes | rpmtypes | othertypes ]
 
 val supported_input_types : filetypes list
 
-type url = {scheme : filetypes; path : string  (** db name or filename *)}
+type url = { scheme : filetypes; path : string  (** db name or filename *) }
 
 (* parsing of a string as url. Raises Invalid_url in case of error *)
 val of_string : string -> url

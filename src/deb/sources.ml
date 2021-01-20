@@ -36,9 +36,7 @@ class source ?(name = ("Package", None)) ?(version = ("Version", None))
 
     val version : string * Dose_pef.Packages_types.version =
       let f =
-        Dose_pef.Packages.parse_s
-          ~required:true
-          Dose_pef.Packages.parse_version
+        Dose_pef.Packages.parse_s ~required:true Dose_pef.Packages.parse_version
       in
       Dose_pef.Packages.get_field_value ~parse:f ~par ~field:version
 
@@ -65,13 +63,9 @@ class source ?(name = ("Package", None)) ?(version = ("Version", None))
           ~default:[]
           Dose_pef.Packages.parse_builddepsformula
       in
-      Dose_pef.Packages.get_field_value
-        ~parse:f
-        ~par
-        ~field:build_depends_indep
+      Dose_pef.Packages.get_field_value ~parse:f ~par ~field:build_depends_indep
 
-    val build_depends_arch : string * Dose_pef.Packages_types.builddepsformula
-        =
+    val build_depends_arch : string * Dose_pef.Packages_types.builddepsformula =
       let f =
         Dose_pef.Packages.parse_s
           ~default:[]
@@ -87,8 +81,7 @@ class source ?(name = ("Package", None)) ?(version = ("Version", None))
       in
       Dose_pef.Packages.get_field_value ~parse:f ~par ~field:build_conflicts
 
-    val build_conflicts_indep : string * Dose_pef.Packages_types.builddepslist
-        =
+    val build_conflicts_indep : string * Dose_pef.Packages_types.builddepslist =
       let f =
         Dose_pef.Packages.parse_s
           ~default:[]
@@ -243,8 +236,7 @@ let sep = ":"
  * then we assume that all archs on the lists are bang-ed.
  * cf: http://www.debian.org/doc/debian-policy/ch-relationships.html 7.1 *)
 let matcharch hostarch = function
-  | [] ->
-      true
+  | [] -> true
   | (true, _) :: _ as al ->
       List.exists (fun (_, a) -> Architecture.src_matches_arch a hostarch) al
   | (false, _) :: _ as al ->
@@ -254,10 +246,8 @@ let matcharch hostarch = function
 
 (* the nested build profiles formula is given in disjunctive normal form *)
 let matchprofile profiles = function
-  | [] ->
-      true
-  | ll ->
-      List.exists (List.for_all (fun (c, p) -> c = List.mem p profiles)) ll
+  | [] -> true
+  | ll -> List.exists (List.for_all (fun (c, p) -> c = List.mem p profiles)) ll
 
 (* given archs, profile and a dependency with an architecture and profile list,
  * decide whether to select or drop that dependency *)
@@ -275,29 +265,22 @@ let src2pkg ?(dropalternatives = false) ?(profiles = []) ?(noindep = false)
    * lib/Sbuild/ResolverBase.pm in the sbuild sources *)
   let dropalt l =
     match l with
-    | [] ->
-        []
-    | [p] ->
-        [p]
-    | hd :: _ ->
-        List.filter (fun p -> fst p = fst hd) l
+    | [] -> []
+    | [p] -> [p]
+    | hd :: _ -> List.filter (fun p -> fst p = fst hd) l
   in
   let depends ll =
     List.filter_map
       (fun l ->
         match List.filter_map (select hostarch profiles) l with
-        | [] ->
-            None
-        | l ->
-            Some (if dropalternatives then dropalt l else l))
+        | [] -> None
+        | l -> Some (if dropalternatives then dropalt l else l))
       ll
   in
   let extras_profiles =
     match profiles with
-    | [] ->
-        []
-    | _ ->
-        [("profiles", String.join " " profiles)]
+    | [] -> []
+    | _ -> [("profiles", String.join " " profiles)]
   in
   let depends_indep = if noindep then [] else srcpkg#build_depends_indep in
   let conflicts_indep = if noindep then [] else srcpkg#build_conflicts_indep in
@@ -308,10 +291,8 @@ let src2pkg ?(dropalternatives = false) ?(profiles = []) ?(noindep = false)
    * depend on build-essential *)
   let build_essential =
     if buildarch <> hostarch then
-      [
-        [(("build-essential", Some buildarch), None)];
-        [(("crossbuild-essential-" ^ hostarch, Some buildarch), None)];
-      ]
+      [ [(("build-essential", Some buildarch), None)];
+        [(("crossbuild-essential-" ^ hostarch, Some buildarch), None)] ]
     else [[(("build-essential", Some buildarch), None)]]
   in
   new Packages.package
@@ -322,13 +303,13 @@ let src2pkg ?(dropalternatives = false) ?(profiles = []) ?(noindep = false)
     ~depends:
       ( "",
         Some
-          ( build_essential
-          @ depends (depends_indep @ srcpkg#build_depends @ depends_arch) ) )
+          (build_essential
+          @ depends (depends_indep @ srcpkg#build_depends @ depends_arch)) )
     ~conflicts:
       ( "",
         Some
-          (conflicts (conflicts_indep @ srcpkg#build_conflicts @ conflicts_arch))
-      )
+          (conflicts
+             (conflicts_indep @ srcpkg#build_conflicts @ conflicts_arch)) )
     ~extras:([], Some (extras_profiles @ [("Type", src)]))
     []
 
@@ -399,7 +380,7 @@ let get_src_package universe binpkg =
            repository"
           (String.concat " , " othersrcnumbers)
           name ;
-        raise (MismatchSrc othersl) )
+        raise (MismatchSrc othersl))
 
 (** Returns an hash table that associates source packages (encoded by the
     function sources2packages) to binary packages in the universe. It is
@@ -417,8 +398,7 @@ let srcbin_table universe =
           l := binpkg :: !l
         with Not_found -> CudfAdd.Cudf_hashtbl.add h srcpkg (ref [binpkg])
       with
-      | NotfoundSrc ->
-          () (* this binary is not associated to any src *)
+      | NotfoundSrc -> () (* this binary is not associated to any src *)
       | MismatchSrc sl ->
           (* we add the src to the table, but we do not associate to any
              binary *)

@@ -72,7 +72,7 @@ module Make (G : Sig.I) = struct
             if not (VS.mem v !visited) then (
               visited := VS.add v !visited ;
               succs := G.succ graph v :: !succs ;
-              (old_n + 1, old_sum + distance) )
+              (old_n + 1, old_sum + distance))
             else (old_n, old_sum))
           (0, 0)
           vertices
@@ -153,7 +153,9 @@ module Make (G : Sig.I) = struct
     computeDegree graph ;
     snd (MSin.max_binding !_indatadegree)
 
-  let averageDegree graph = computeDegree graph ; Option.get !_avgdegree
+  let averageDegree graph =
+    computeDegree graph ;
+    Option.get !_avgdegree
 
   let zdp graph =
     G.fold_vertex
@@ -163,9 +165,13 @@ module Make (G : Sig.I) = struct
       graph
       0
 
-  let scatteredPlotIn graph = computeDegree graph ; Option.get !_indata
+  let scatteredPlotIn graph =
+    computeDegree graph ;
+    Option.get !_indata
 
-  let scatteredPlotOut graph = computeDegree graph ; Option.get !_outdata
+  let scatteredPlotOut graph =
+    computeDegree graph ;
+    Option.get !_outdata
 
   let scatteredPlotBoth graph =
     let add h i o =

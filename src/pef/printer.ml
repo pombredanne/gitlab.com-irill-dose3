@@ -21,14 +21,11 @@ let to_string_with_label (k, v) =
   if v <> "" then Printf.sprintf "%s: %s" k v else ""
 
 let string_of_vpkg = function
-  | ((name, None), None) ->
-      name
-  | ((name, Some arch), None) ->
-      Printf.sprintf "%s:%s" name arch
+  | ((name, None), None) -> name
+  | ((name, Some arch), None) -> Printf.sprintf "%s:%s" name arch
   | ((name, Some arch), Some (op, ver)) ->
       Printf.sprintf "%s:%s (%s %s)" name arch op ver
-  | ((name, None), Some (op, ver)) ->
-      Printf.sprintf "%s (%s %s)" name op ver
+  | ((name, None), Some (op, ver)) -> Printf.sprintf "%s (%s %s)" name op ver
 
 let string_of_vpkglist vpkglist =
   Util.string_of_list ~sep:", " string_of_vpkg vpkglist
@@ -48,8 +45,7 @@ let string_of_builddep (vpkg, archfilter, buildfilter) =
       (List.map (fun l -> Printf.sprintf "<%s>" (string_of_filter l)) ll)
   in
   match (archfilter, buildfilter) with
-  | ([], []) ->
-      string_of_vpkg vpkg
+  | ([], []) -> string_of_vpkg vpkg
   | (_, []) ->
       Printf.sprintf
         "%s [%s]"
@@ -76,8 +72,7 @@ let string_of_builddeplist builddeplist =
   Util.string_of_list ~sep:", " string_of_builddep builddeplist
 
 let string_of_vpkgreq = function
-  | (None, vpkg, None) ->
-      string_of_vpkg vpkg
+  | (None, vpkg, None) -> string_of_vpkg vpkg
   | (None, vpkg, Some suite) ->
       Printf.sprintf "%s/%s" (string_of_vpkg vpkg) suite
   | (Some Packages_types.I, vpkg, None) ->
@@ -132,10 +127,8 @@ let pp_yes_wl oc (k, v) =
       (to_string_with_label (k, if v then "yes" else "no"))
 
 let pp_list_wl_aux f oc = function
-  | (_, []) ->
-      ()
-  | (k, v) ->
-      Printf.fprintf oc "%s: %a\n" k f v
+  | (_, []) -> ()
+  | (k, v) -> Printf.fprintf oc "%s: %a\n" k f v
 
 let pp_vpkglist_wl = pp_list_wl_aux pp_vpkglist
 
@@ -150,5 +143,4 @@ let pp_function_wl oc ~tostring (k, v) =
   if s <> "" then Printf.fprintf oc "%s\n" (to_string_with_label (k, s))
 
 let pp_string_list_wl ?(sep = ", ") oc (k, v) =
-  if List.length v > 0 then
-    Printf.fprintf oc "%a\n" (pp_string_list ~sep) (k, v)
+  if List.length v > 0 then Printf.fprintf oc "%a\n" (pp_string_list ~sep) (k, v)

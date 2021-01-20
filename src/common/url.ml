@@ -19,60 +19,40 @@ end)
 (***********************************************************************)
 (* Input schemes *******************************************************)
 
-type debtypes = [`Edsp | `Deb | `DebSrc]
+type debtypes = [ `Edsp | `Deb | `DebSrc ]
 
-type rpmtypes = [`Synthesis | `Hdlist]
+type rpmtypes = [ `Synthesis | `Hdlist ]
 
-type othertypes = [`Csw | `Pef | `Opam | `Npm]
+type othertypes = [ `Csw | `Pef | `Opam | `Npm ]
 
-type filetypes = [`Cudf | debtypes | rpmtypes | othertypes]
+type filetypes = [ `Cudf | debtypes | rpmtypes | othertypes ]
 
 let supported_input_types =
   [`Edsp; `Deb; `DebSrc; `Synthesis; `Hdlist; `Pef; `Opam; `Csw; `Cudf; `Npm]
 
 let scheme_to_string = function
-  | `Edsp ->
-      "edsp"
-  | `Csw ->
-      "csw"
-  | `Deb ->
-      "deb"
-  | `DebSrc ->
-      "debsrc"
-  | `Pef ->
-      "pef"
-  | `Opam ->
-      "opam"
-  | `Npm ->
-      "npm"
-  | `Cudf ->
-      "cudf"
-  | `Synthesis ->
-      "synthesis"
-  | `Hdlist ->
-      "hdlist"
+  | `Edsp -> "edsp"
+  | `Csw -> "csw"
+  | `Deb -> "deb"
+  | `DebSrc -> "debsrc"
+  | `Pef -> "pef"
+  | `Opam -> "opam"
+  | `Npm -> "npm"
+  | `Cudf -> "cudf"
+  | `Synthesis -> "synthesis"
+  | `Hdlist -> "hdlist"
 
 let scheme_of_string = function
-  | "edsp" ->
-      `Edsp
-  | "csw" ->
-      `Csw
-  | "deb" ->
-      `Deb
-  | "opam" ->
-      `Opam
-  | "npm" ->
-      `Npm
-  | "debsrc" ->
-      `DebSrc
-  | "cudf" ->
-      `Cudf
-  | "eclipse" | "pef" ->
-      `Pef
-  | "synthesis" ->
-      `Synthesis
-  | "hdlist" ->
-      `Hdlist
+  | "edsp" -> `Edsp
+  | "csw" -> `Csw
+  | "deb" -> `Deb
+  | "opam" -> `Opam
+  | "npm" -> `Npm
+  | "debsrc" -> `DebSrc
+  | "cudf" -> `Cudf
+  | "eclipse" | "pef" -> `Pef
+  | "synthesis" -> `Synthesis
+  | "hdlist" -> `Hdlist
   | s ->
       let supported =
         String.concat ", " (List.map scheme_to_string supported_input_types)
@@ -82,7 +62,7 @@ let scheme_of_string = function
 (***********************************************************************)
 (* URLs ****************************************************************)
 
-type url = {scheme : filetypes; path : string (* filename *)}
+type url = { scheme : filetypes; path : string (* filename *) }
 
 let to_string u = scheme_to_string u.scheme ^ "://" ^ u.path
 
@@ -96,4 +76,4 @@ let of_string s =
   then fatal "missing '://' separator %s" s ;
   let scheme = scheme_of_string (String.sub s 0 pos_colon)
   and start_rest = pos_colon + 3 in
-  {scheme; path = String.sub s start_rest (l - start_rest)}
+  { scheme; path = String.sub s start_rest (l - start_rest) }

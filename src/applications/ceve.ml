@@ -139,15 +139,12 @@ let loadl to_cudf l =
            CudfAdd.encode n
          in
          match sel with
-         | None ->
-             [(encname, None)]
+         | None -> [(encname, None)]
          | Some (op, v) ->
-             [
-               ( encname,
+             [ ( encname,
                  Some
                    (Dose_pef.Pefcudf.pefcudf_op op, snd (to_cudf (encname, v)))
-               );
-             ])
+               ) ])
        l)
 
 let parse_request to_cudf l =
@@ -164,11 +161,11 @@ let parse_request to_cudf l =
   in
   let parse acc s =
     if String.starts_with s "install: " then
-      {acc with Cudf.install = pkgs_of s}
+      { acc with Cudf.install = pkgs_of s }
     else if String.starts_with s "remove: " then
-      {acc with Cudf.remove = pkgs_of s}
+      { acc with Cudf.remove = pkgs_of s }
     else if String.starts_with s "upgrade: " then
-      {acc with Cudf.upgrade = pkgs_of s}
+      { acc with Cudf.upgrade = pkgs_of s }
     else acc
   in
   List.fold_left parse Cudf.default_request l
@@ -206,10 +203,8 @@ let main () =
   (* return raw package lists if the output type is deb or debsrc *)
   let raw =
     match OptParse.Opt.get Options.out_type with
-    | "deb" | "debsrc" ->
-        true
-    | _ ->
-        false
+    | "deb" | "debsrc" -> true
+    | _ -> false
   in
   let (fg, bg) = Options.parse_cmdline (input_type, implicit) posargs in
   let (preamble, pkgll, request, _from_cudf, to_cudf, rawll, global_constraints)
@@ -288,26 +283,22 @@ let main () =
          let g = OptParse.Opt.get Options.grp_type in
          if not (List.mem g ["pkg"; "strdeps"; "conj"; "dom"; "syn"]) then
            info "Option -G %s is not compatible with format %s. Ingored" g t) ;
-      ( match OptParse.Opt.get Options.out_type with
+      (match OptParse.Opt.get Options.out_type with
       | "cnf" ->
-          Printf.fprintf
-            oc
-            "%s"
-            (Depsolver.output_clauses ~enc:Depsolver.Cnf u)
+          Printf.fprintf oc "%s" (Depsolver.output_clauses ~enc:Depsolver.Cnf u)
       | "dimacs" ->
           Printf.fprintf
             oc
             "%s"
             (Depsolver.output_clauses ~enc:Depsolver.Dimacs u)
-      | "cudf" ->
-          Cudf_printer.pp_cudf oc doc
+      | "cudf" -> Cudf_printer.pp_cudf oc doc
       | ("deb" | "debsrc") as t ->
           (* fill hashtable with mapping from cudf id to Debian.Packages and
            * Debian.Sources if the output type is deb or debsrc *)
           let cudftodeb_table = Hashtbl.create 30000 in
           (* limit the mapping in the hashtable to the packages in plist *)
           let plist_set = CudfAdd.to_set plist in
-          ( match rawll with
+          (match rawll with
           | Some dll ->
               List.iter2
                 (List.iter2 (fun cudfpkg debpkg ->
@@ -317,35 +308,28 @@ let main () =
                 pkgll
                 dll
           | None ->
-              fatal
-                "If -T is deb or debsrc, then the raw list must not be None" ) ;
+              fatal "If -T is deb or debsrc, then the raw list must not be None") ;
           let cudf2deb cudfpkg =
             let id = (cudfpkg.Cudf.package, cudfpkg.Cudf.version) in
             try Hashtbl.find cudftodeb_table id
             with Not_found ->
               fatal
-                "cannot find cudf package the mapping - is the input deb:// \
-                 or debsrc://?"
+                "cannot find cudf package the mapping - is the input deb:// or \
+                 debsrc://?"
           in
           if t = "deb" then
             List.iter
               (function
-                | StdLoaders.Deb p ->
-                    p#pp oc
-                | StdLoaders.DebSrc _ ->
-                    ()
-                | _ ->
-                    assert false)
+                | StdLoaders.Deb p -> p#pp oc
+                | StdLoaders.DebSrc _ -> ()
+                | _ -> assert false)
               (List.map cudf2deb l)
           else if t = "debsrc" then
             List.iter
               (function
-                | StdLoaders.Deb _ ->
-                    ()
-                | StdLoaders.DebSrc p ->
-                    p#pp oc
-                | _ ->
-                    assert false)
+                | StdLoaders.Deb _ -> ()
+                | StdLoaders.DebSrc p -> p#pp oc
+                | _ -> assert false)
               (List.map cudf2deb l)
       | "table" ->
           Printf.fprintf
@@ -371,13 +355,11 @@ let main () =
                   Defaultgraphs.SyntacticDependencyGraph.GraphmlPrinter.print
                     fmt
                     g
-              | _ ->
-                  assert false )
+              | _ -> assert false)
           | ("pkg" | "strdeps" | "conj" | "dom") as gt -> (
               let g =
                 match gt with
-                | "pkg" ->
-                    Defaultgraphs.PackageGraph.dependency_graph u
+                | "pkg" -> Defaultgraphs.PackageGraph.dependency_graph u
                 | "strdeps" ->
                     let g = Strongdeps.strongdeps_univ u in
                     (* if input are Debian packages and --deb-ignore-essential was
@@ -399,34 +381,28 @@ let main () =
                                g
                                v)
                             essential)
-                        g ) ;
+                        g) ;
                     g
-                | "conj" ->
-                    Strongdeps.conjdeps_univ u
+                | "conj" -> Strongdeps.conjdeps_univ u
                 | "dom" ->
                     let g =
                       Strongdeps.strongdeps_univ ~transitive:true universe
                     in
                     Dominators.dominators_tarjan g
-                | _ ->
-                    assert false
+                | _ -> assert false
               in
               match t with
-              | "dot" ->
-                  Defaultgraphs.PackageGraph.DotPrinter.print fmt g
-              | "gml" ->
-                  Defaultgraphs.PackageGraph.GmlPrinter.print fmt g
-              | "grml" ->
-                  Defaultgraphs.PackageGraph.GraphmlPrinter.print fmt g
-              | _ ->
-                  fatal "Option -T %s not supported together with -G %s" t gt )
-          | s ->
-              fatal "Opation %s not supported" s )
-      | t ->
-          fatal "-T %s format unknown." t ) ;
+              | "dot" -> Defaultgraphs.PackageGraph.DotPrinter.print fmt g
+              | "gml" -> Defaultgraphs.PackageGraph.GmlPrinter.print fmt g
+              | "grml" -> Defaultgraphs.PackageGraph.GraphmlPrinter.print fmt g
+              | _ -> fatal "Option -T %s not supported together with -G %s" t gt
+              )
+          | s -> fatal "Opation %s not supported" s)
+      | t -> fatal "-T %s format unknown." t) ;
       close_out oc)
     [plist]
 
 ;;
 StdUtils.if_application ~alternatives:["dose-ceve"; "ceve"] "ceve" (fun () ->
-    main () ; 0)
+    main () ;
+    0)

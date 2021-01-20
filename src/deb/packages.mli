@@ -25,8 +25,9 @@ class package :
   -> ?enhances:string * Packages_types.vpkgformula option
   -> ?breaks:string * Packages_types.vpkglist option
   -> ?replaces:string * Packages_types.vpkglist option
-  -> ?extras:(string * Packages.parse_extras_f option) list
-             * (string * string) list option
+  -> ?extras:
+       (string * Packages.parse_extras_f option) list
+       * (string * string) list option
   -> Format822.stanza
   -> object ('a)
        (** {4 Access methods } *)

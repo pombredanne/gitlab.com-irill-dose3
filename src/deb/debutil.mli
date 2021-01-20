@@ -15,8 +15,8 @@ val get_source :
 val cluster :
   Packages.package list ->
   ( Dose_pef.Packages_types.name * Dose_pef.Packages_types.version,
-    ( Dose_pef.Packages_types.version
+    (Dose_pef.Packages_types.version
     * Dose_pef.Packages_types.version
-    * Packages.package list )
+    * Packages.package list)
     list )
   ExtLib.Hashtbl.t

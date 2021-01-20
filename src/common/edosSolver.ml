@@ -28,10 +28,7 @@ module type T = sig
   val lit_of_var : var -> bool -> lit
 
   val initialize_problem :
-    ?print_var:(Format.formatter -> int -> unit) ->
-    ?buffer:bool ->
-    int ->
-    state
+    ?print_var:(Format.formatter -> int -> unit) -> ?buffer:bool -> int -> state
 
   val copy : state -> state
 
@@ -84,14 +81,10 @@ open ExtLib
 
 let ( @ ) l1 l2 =
   let rec geq = function
-    | ([], []) ->
-        true
-    | (_ :: _, []) ->
-        true
-    | ([], _ :: _) ->
-        false
-    | (_ :: r1, _ :: r2) ->
-        geq (r1, r2)
+    | ([], []) -> true
+    | (_ :: _, []) -> true
+    | ([], _ :: _) -> false
+    | (_ :: r1, _ :: r2) -> geq (r1, r2)
   in
   if geq (l1, l2) then List.append l2 l1 else List.append l1 l2
 
@@ -109,11 +102,8 @@ module M (X : S) = struct
   type lit = int
 
   (* A clause is an array of literals *)
-  type clause = {
-    lits : lit array;
-    all_lits : lit array;
-    reasons : X.reason list;
-  }
+  type clause =
+    { lits : lit array; all_lits : lit array; reasons : X.reason list }
 
   type value = True | False | Unknown
 
@@ -123,35 +113,35 @@ module M (X : S) = struct
     let compare (x : int) y = compare x y
   end)
 
-  type state = {
-    (* Indexed by var *)
-    st_assign : value array;
-    st_assign_true : unit IntHash.t;
-    st_reason : clause option array;
-    st_level : int array;
-    st_seen_var : int array;
-    st_refs : int array;
-    st_pinned : bool array;
-    (* Indexed by lit *)
-    st_simpl_prop : clause LitMap.t array;
-    st_watched : clause list array;
-    st_associated_vars : var list array;
-    (* Queues *)
-    mutable st_trail : lit list;
-    mutable st_trail_lim : lit list list;
-    st_prop_queue : lit Queue.t;
-    (* Misc *)
-    mutable st_cur_level : int;
-    mutable st_min_level : int;
-    mutable st_seen : int;
-    mutable st_var_queue_head : var list;
-    st_var_queue : var Queue.t;
-    mutable st_cost : int;
-    (* Total computational cost so far *)
-    st_print_var : Format.formatter -> int -> unit;
-    mutable st_coherent : bool;
-    mutable st_buffer : (int * bool) list list;
-  }
+  type state =
+    { (* Indexed by var *)
+      st_assign : value array;
+      st_assign_true : unit IntHash.t;
+      st_reason : clause option array;
+      st_level : int array;
+      st_seen_var : int array;
+      st_refs : int array;
+      st_pinned : bool array;
+      (* Indexed by lit *)
+      st_simpl_prop : clause LitMap.t array;
+      st_watched : clause list array;
+      st_associated_vars : var list array;
+      (* Queues *)
+      mutable st_trail : lit list;
+      mutable st_trail_lim : lit list list;
+      st_prop_queue : lit Queue.t;
+      (* Misc *)
+      mutable st_cur_level : int;
+      mutable st_min_level : int;
+      mutable st_seen : int;
+      mutable st_var_queue_head : var list;
+      st_var_queue : var Queue.t;
+      mutable st_cost : int;
+      (* Total computational cost so far *)
+      st_print_var : Format.formatter -> int -> unit;
+      mutable st_coherent : bool;
+      mutable st_buffer : (int * bool) list list
+    }
 
   let copy_clause p =
     let n = Array.length p in
@@ -159,10 +149,8 @@ module M (X : S) = struct
     Array.iteri
       (fun i c ->
         let copy = function
-          | None ->
-              None
-          | Some cl ->
-              Some {cl with lits = Array.copy cl.lits}
+          | None -> None
+          | Some cl -> Some { cl with lits = Array.copy cl.lits }
         in
         a.(i) <- copy c)
       p ;
@@ -173,7 +161,7 @@ module M (X : S) = struct
     let a = Array.make n LitMap.empty in
     Array.iteri
       (fun i l ->
-        let copy cl = {cl with lits = Array.copy cl.lits} in
+        let copy cl = { cl with lits = Array.copy cl.lits } in
         let l' = LitMap.map (fun clause -> copy clause) l in
         a.(i) <- l')
       p ;
@@ -184,15 +172,14 @@ module M (X : S) = struct
     let a = Array.make n [] in
     Array.iteri
       (fun i l ->
-        let copy cl = {cl with lits = Array.copy cl.lits} in
+        let copy cl = { cl with lits = Array.copy cl.lits } in
         let l' = List.map (fun clause -> copy clause) l in
         a.(i) <- l')
       p ;
     a
 
   let copy st =
-    {
-      st_assign = Array.copy st.st_assign;
+    { st_assign = Array.copy st.st_assign;
       st_assign_true = IntHash.copy st.st_assign_true;
       st_reason = copy_clause st.st_reason;
       st_level = Array.copy st.st_level;
@@ -213,7 +200,7 @@ module M (X : S) = struct
       st_cost = st.st_cost;
       st_print_var = st.st_print_var;
       st_coherent = st.st_coherent;
-      st_buffer = st.st_buffer;
+      st_buffer = st.st_buffer
     }
 
   (****)
@@ -246,14 +233,13 @@ module M (X : S) = struct
       | x :: r ->
           st.st_var_queue_head <- r ;
           x
-      | [] -> (
-        try Queue.take st.st_var_queue with Queue.Empty -> -1 )
+      | [] -> ( try Queue.take st.st_var_queue with Queue.Empty -> -1)
     in
     if x = -1 then x
     else (
       unpin_var st x ;
       if st.st_refs.(x) = 0 || st.st_assign.(x) <> Unknown then dequeue_var st
-      else x )
+      else x)
 
   (****)
 
@@ -316,12 +302,10 @@ module M (X : S) = struct
 
   let enqueue st p reason =
     charge st 1 ;
-    ( if !debug then
-      match reason with
-      | Some r ->
-          Format.eprintf "Applying rule %a@." (print_rule st) r
-      | _ ->
-          () ) ;
+    (if !debug then
+     match reason with
+     | Some r -> Format.eprintf "Applying rule %a@." (print_rule st) r
+     | _ -> ()) ;
     match val_of_lit st p with
     | False ->
         if !debug then
@@ -333,8 +317,7 @@ module M (X : S) = struct
               st.st_print_var
               (var_of_lit p) ;
         raise (Conflict reason)
-    | True ->
-        ()
+    | True -> ()
     | Unknown ->
         if !debug then
           if pol_of_lit p then
@@ -369,19 +352,19 @@ module M (X : S) = struct
     let p' = lit_neg p in
     if r.lits.(0) = p' then (
       r.lits.(0) <- r.lits.(1) ;
-      r.lits.(1) <- p' ) ;
+      r.lits.(1) <- p') ;
     if val_of_lit st r.lits.(0) = True then
       st.st_watched.(p) <- r :: st.st_watched.(p)
     else
       let i = find_not_false st r.lits 2 (Array.length r.lits) in
       if i = -1 then (
         st.st_watched.(p) <- r :: st.st_watched.(p) ;
-        enqueue st r.lits.(0) (Some r) )
+        enqueue st r.lits.(0) (Some r))
       else (
         r.lits.(1) <- r.lits.(i) ;
         r.lits.(i) <- p' ;
         let p = lit_neg r.lits.(1) in
-        st.st_watched.(p) <- r :: st.st_watched.(p) )
+        st.st_watched.(p) <- r :: st.st_watched.(p))
 
   let propagate st =
     try
@@ -398,8 +381,7 @@ module M (X : S) = struct
                 l := rem ;
                 propagate_in_clause st r p ;
                 true
-            | [] ->
-                false
+            | [] -> false
           do
             ()
           done
@@ -418,7 +400,9 @@ module M (X : S) = struct
     st.st_trail_lim <- st.st_trail :: st.st_trail_lim ;
     st.st_trail <- []
 
-  let assume st p = raise_level st ; enqueue st p None
+  let assume st p =
+    raise_level st ;
+    enqueue st p None
 
   let protect st =
     propagate st ;
@@ -443,8 +427,7 @@ module M (X : S) = struct
     st.st_cur_level <- st.st_cur_level - 1 ;
     List.iter (fun p -> undo_one st p) st.st_trail ;
     match st.st_trail_lim with
-    | [] ->
-        assert false
+    | [] -> assert false
     | l :: r ->
         st.st_trail <- l ;
         st.st_trail_lim <- r
@@ -455,7 +438,8 @@ module M (X : S) = struct
       cancel st
     done ;
     for i = 0 to Array.length st.st_refs - 1 do
-      st.st_refs.(i) <- 0 ; st.st_pinned.(i) <- false
+      st.st_refs.(i) <- 0 ;
+      st.st_pinned.(i) <- false
     done ;
     st.st_var_queue_head <- [] ;
     st.st_min_level <- 0 ;
@@ -466,14 +450,16 @@ module M (X : S) = struct
 
   let rec find_next_lit st =
     match st.st_trail with
-    | [] ->
-        assert false
+    | [] -> assert false
     | p :: rem ->
         st.st_trail <- rem ;
         if st.st_seen_var.(var_of_lit p) = st.st_seen then (
           let reason = st.st_reason.(var_of_lit p) in
-          undo_one st p ; (p, reason) )
-        else (undo_one st p ; find_next_lit st)
+          undo_one st p ;
+          (p, reason))
+        else (
+          undo_one st p ;
+          find_next_lit st)
 
   let analyze st conflict =
     st.st_seen <- st.st_seen + 1 ;
@@ -494,7 +480,7 @@ module M (X : S) = struct
               (st.st_reason.(var_of_lit p) <> None)
               st.st_level.(var_of_lit p))
           !r.lits ;
-        Format.eprintf "@." ) ;
+        Format.eprintf "@.") ;
       reasons := !r.reasons @ !reasons ;
       for i = 0 to Array.length !r.all_lits - 1 do
         let p = !r.all_lits.(i) in
@@ -507,12 +493,12 @@ module M (X : S) = struct
           else (
             (* if level > 0 then *)
             learnt := p :: !learnt ;
-            bt_level := max level !bt_level ) )
+            bt_level := max level !bt_level))
       done ;
       let (p, reason) = find_next_lit st in
       decr counter ;
-      ( if !counter = 0 then learnt := lit_neg p :: !learnt
-      else match reason with Some r' -> r := r' | None -> assert false ) ;
+      (if !counter = 0 then learnt := lit_neg p :: !learnt
+      else match reason with Some r' -> r := r' | None -> assert false) ;
       !counter > 0
     do
       ()
@@ -527,7 +513,7 @@ module M (X : S) = struct
             (val_of_lit st p)
             st.st_level.(var_of_lit p))
         !learnt ;
-      Format.eprintf "@." ) ;
+      Format.eprintf "@.") ;
     (Array.of_list !learnt, !reasons, !bt_level)
 
   let find_highest_level st lits =
@@ -537,7 +523,7 @@ module M (X : S) = struct
       (fun j p ->
         if st.st_level.(var_of_lit p) > !level then (
           level := st.st_level.(var_of_lit p) ;
-          i := j ))
+          i := j))
       lits ;
     !i
 
@@ -548,7 +534,7 @@ module M (X : S) = struct
       cancel st
     done ;
     assert (val_of_lit st learnt.(0) = Unknown) ;
-    let rule = {lits = learnt; all_lits = learnt; reasons} in
+    let rule = { lits = learnt; all_lits = learnt; reasons } in
     if !debug then Format.eprintf "Learning %a@." (print_rule st) rule ;
     if Array.length learnt > 1 then (
       let i = find_highest_level st learnt in
@@ -559,7 +545,7 @@ module M (X : S) = struct
       let p = lit_neg learnt.(0) in
       let p' = lit_neg p' in
       st.st_watched.(p) <- rule :: st.st_watched.(p) ;
-      st.st_watched.(p') <- rule :: st.st_watched.(p') ) ;
+      st.st_watched.(p') <- rule :: st.st_watched.(p')) ;
     enqueue st learnt.(0) (Some rule) ;
     st.st_cur_level > st.st_min_level && f st
 
@@ -572,7 +558,12 @@ module M (X : S) = struct
 
   (* find all solutions *)
   let rec solve_all_rec callback st =
-    match try propagate st ; None with Conflict r -> Some r with
+    match
+      try
+        propagate st ;
+        None
+      with Conflict r -> Some r
+    with
     | None ->
         let x = dequeue_var st in
         if x < 0 then (
@@ -581,7 +572,7 @@ module M (X : S) = struct
           if st.st_cur_level = 0 then (
             (* we exhausted the search space *)
             if !debug then Format.eprintf "Search Completed.@." ;
-            true )
+            true)
           else (
             if !debug then Format.eprintf "Solution found.@." ;
             (* we remove this solution from the search space and backjump *)
@@ -590,22 +581,19 @@ module M (X : S) = struct
               let acc = ref [] in
               for v = 0 to Array.length st.st_assign - 1 do
                 match st.st_assign.(v) with
-                | True ->
-                    acc := lit_of_var v true :: !acc
-                | False ->
-                    acc := lit_of_var v false :: !acc
-                | Unknown ->
-                    ()
+                | True -> acc := lit_of_var v true :: !acc
+                | False -> acc := lit_of_var v false :: !acc
+                | Unknown -> ()
               done ;
               !acc
             in
             let m = Array.of_list (List.map lit_neg assignment) in
-            let r = {lits = m; all_lits = m; reasons = []} in
-            backjump (solve_all_rec callback) st r ) )
+            let r = { lits = m; all_lits = m; reasons = [] } in
+            backjump (solve_all_rec callback) st r))
         else (
           (* we didn't find any solution yet *)
           assume st (lit_of_var x false) ;
-          solve_all_rec callback st )
+          solve_all_rec callback st)
     | Some r ->
         let r = match r with None -> assert false | Some r -> r in
         (* we found a conflict *)
@@ -613,13 +601,18 @@ module M (X : S) = struct
 
   (* find one solution *)
   let rec solve_rec st =
-    match try propagate st ; None with Conflict r -> Some r with
+    match
+      try
+        propagate st ;
+        None
+      with Conflict r -> Some r
+    with
     | None ->
         let x = dequeue_var st in
         x < 0
         ||
-        ( assume st (lit_of_var x false) ;
-          solve_rec st )
+        (assume st (lit_of_var x false) ;
+         solve_rec st)
     | Some r ->
         let r = match r with None -> assert false | Some r -> r in
         backjump solve_rec st r
@@ -635,7 +628,10 @@ module M (X : S) = struct
       let p = lit_of_var x true in
       assume st p ;
       assert (st.st_cur_level = st.st_min_level + 1) ;
-      if s st then (protect st ; true) else solve_aux st ?callback x
+      if s st then (
+        protect st ;
+        true)
+      else solve_aux st ?callback x
     with Conflict _ ->
       st.st_coherent <- false ;
       false
@@ -646,15 +642,14 @@ module M (X : S) = struct
 
   let rec solve_lst_rec st l0 l =
     match l with
-    | [] ->
-        true
+    | [] -> true
     | x :: r ->
         protect st ;
         List.iter (fun x -> enqueue st (lit_of_var x true) None) l0 ;
         propagate st ;
         if solve st x then (
           if r <> [] then reset st ;
-          solve_lst_rec st (x :: l0) r )
+          solve_lst_rec st (x :: l0) r)
         else false
 
   let solve_lst st l = solve_lst_rec st [] l
@@ -667,15 +662,14 @@ module M (X : S) = struct
       ?(buffer = false) n =
     if buffer then set_buffer true ;
     (* Remove Gc settings for the moment as they are not adapted to small
-         opam repositories
-      Gc.set { (Gc.get()) with
-        Gc.minor_heap_size = 4 * 1024 * 1024; (*4M*)
-        Gc.major_heap_increment = 32 * 1024 * 1024; (*32M*)
-        Gc.max_overhead = 150;
-      } ;
-      *)
-    {
-      st_assign = Array.make n Unknown;
+          opam repositories
+       Gc.set { (Gc.get()) with
+         Gc.minor_heap_size = 4 * 1024 * 1024; (*4M*)
+         Gc.major_heap_increment = 32 * 1024 * 1024; (*32M*)
+         Gc.max_overhead = 150;
+       } ;
+    *)
+    { st_assign = Array.make n Unknown;
       st_assign_true = IntHash.create n;
       st_reason = Array.make n None;
       st_level = Array.make n (-1);
@@ -699,7 +693,7 @@ module M (X : S) = struct
       st_cost = 0;
       st_print_var = print_var;
       st_coherent = true;
-      st_buffer = [];
+      st_buffer = []
     }
 
   let insert_simpl_prop st r p p' =
@@ -708,13 +702,13 @@ module M (X : S) = struct
       st.st_simpl_prop.(p) <- LitMap.add p' r st.st_simpl_prop.(p)
 
   let add_bin_rule st lits p p' reasons =
-    let r = {lits = [|p; p'|]; all_lits = lits; reasons} in
+    let r = { lits = [| p; p' |]; all_lits = lits; reasons } in
     if !buffer then store st r ;
     insert_simpl_prop st r p p' ;
     insert_simpl_prop st r p' p
 
   let add_un_rule st lits p reasons =
-    let r = {lits = [|p|]; all_lits = lits; reasons} in
+    let r = { lits = [| p |]; all_lits = lits; reasons } in
     if !buffer then store st r ;
     enqueue st p (Some r)
 
@@ -724,10 +718,8 @@ module M (X : S) = struct
     let j = ref 0 in
     for i = 0 to Array.length lits - 1 do
       match val_of_lit st lits.(i) with
-      | True ->
-          is_true := true
-      | False ->
-          ()
+      | True -> is_true := true
+      | False -> ()
       | Unknown ->
           lits.(!j) <- lits.(i) ;
           incr j
@@ -735,14 +727,11 @@ module M (X : S) = struct
     let lits = Array.sub lits 0 !j in
     if not !is_true then
       match Array.length lits with
-      | 0 ->
-          assert false
-      | 1 ->
-          add_un_rule st all_lits lits.(0) reasons
-      | 2 ->
-          add_bin_rule st all_lits lits.(0) lits.(1) reasons
+      | 0 -> assert false
+      | 1 -> add_un_rule st all_lits lits.(0) reasons
+      | 2 -> add_bin_rule st all_lits lits.(0) lits.(1) reasons
       | _ ->
-          let rule = {lits; all_lits; reasons} in
+          let rule = { lits; all_lits; reasons } in
           let p = lit_neg rule.lits.(0) in
           let p' = lit_neg rule.lits.(1) in
           if !buffer then store st rule ;
@@ -759,14 +748,13 @@ module M (X : S) = struct
     else (
       st.st_seen_var.(x) <- st.st_seen ;
       match st.st_reason.(x) with
-      | None ->
-          l
+      | None -> l
       | Some r ->
           r.reasons
           @ Array.fold_left
               (fun l p -> collect_rec st (var_of_lit p) l)
               l
-              r.all_lits )
+              r.all_lits)
 
   let collect_reasons st x =
     st.st_seen <- st.st_seen + 1 ;
@@ -785,8 +773,10 @@ module M (X : S) = struct
   let stats st =
     let (t, f, u) =
       Array.fold_left
-        (fun (t, f, u) -> function True -> (t + 1, f, u) | False ->
-              (t, f + 1, u) | Unknown -> (t, f, u + 1))
+        (fun (t, f, u) -> function
+          | True -> (t + 1, f, u)
+          | False -> (t, f + 1, u)
+          | Unknown -> (t, f, u + 1))
         (0, 0, 0)
         st.st_assign
     in

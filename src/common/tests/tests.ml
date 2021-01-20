@@ -28,40 +28,35 @@ let cudf_dir = Filename.concat testdir "cudf"
 let f_legacy = Filename.concat cudf_dir "legacy.cudf"
 
 let test_deb_local =
-  "deb local"
-  >:: fun _ ->
+  "deb local" >:: fun _ ->
   let (protocol, (_userOpt, _passOpt, _hostOpt, _portOpt, path), _queryOpt) =
     Input.parse_uri "deb://Packages.gz"
   in
   assert_equal true (protocol = `Deb && path = "Packages.gz")
 
 let test_deb_path =
-  "deb path"
-  >:: fun _ ->
+  "deb path" >:: fun _ ->
   let (protocol, (_userOpt, _passOpt, _hostOpt, _portOpt, path), _queryOpt) =
     Input.parse_uri "deb:///var/lib/Packages.gz"
   in
   assert_equal true (protocol = `Deb && path = "/var/lib/Packages.gz")
 
 let test_hdlist =
-  "hdlist"
-  >:: fun _ ->
+  "hdlist" >:: fun _ ->
   let (protocol, (_userOpt, _passOpt, _hostOpt, _portOpt, path), _queryOpt) =
     Input.parse_uri "hdlist://path/to/file"
   in
   assert_equal true (protocol = `Hdlist && path = "path/to/file")
 
 let test_synth =
-  "synthesis"
-  >:: fun _ ->
+  "synthesis" >:: fun _ ->
   let (protocol, (_userOpt, _passOpt, _hostOpt, _portOpt, path), _queryOpt) =
     Input.parse_uri "synthesis://path/to/file"
   in
   assert_equal true (protocol = `Synthesis && path = "path/to/file")
 
 let test_cudf =
-  "cudf"
-  >:: fun _ ->
+  "cudf" >:: fun _ ->
   let (protocol, (_userOpt, _passOpt, _hostOpt, _portOpt, path), _queryOpt) =
     Input.parse_uri "cudf://path/to/file"
   in
@@ -90,8 +85,7 @@ let engine_conflicts_set = S.empty
 let electric_engine2 = Cudf.lookup_package universe ("electric-engine", 2)
 
 let test_who_conflicts =
-  "who_conflict"
-  >:: fun _ ->
+  "who_conflict" >:: fun _ ->
   let conflicts = CudfAdd.init_conflicts universe in
   let l = CudfAdd.who_conflicts conflicts universe electric_engine2 in
   let engine_conflicts_set =
@@ -113,18 +107,15 @@ let cone_cases =
   let engine_cone =
     [Cudf.package_by_uid universe 18; Cudf.package_by_uid universe 8]
   in
-  [
-    ( "cone universe",
+  [ ( "cone universe",
       univ_ls,
-      fun c _ctx -> assert_equal (List.length (cone c)) (List.length univ_ls)
-    );
+      fun c _ctx -> assert_equal (List.length (cone c)) (List.length univ_ls) );
     ( "cone pedal",
       pedal_ls,
       fun c _cxt -> assert_equal (cone c) pedal_ls ~printer );
     ( "cone engine",
       engine_ls,
-      fun c _ctx -> assert_equal (cone c) engine_cone ~printer );
-  ]
+      fun c _ctx -> assert_equal (cone c) engine_cone ~printer ) ]
 
 let criteria_parse =
   let function_to_test crt =
@@ -132,8 +123,7 @@ let criteria_parse =
   in
   let printer s = Criteria.to_string s in
   let returns = returns_result ~printer function_to_test in
-  [
-    ( "parse upgrade",
+  [ ( "parse upgrade",
       "-count(new),-count(removed),-notuptodate(solution)",
       returns (List.assoc "upgrade" Criteria.default_criteria) );
     ( "parse trendy",
@@ -143,23 +133,19 @@ let criteria_parse =
       "-count(solution,APT-Release:=/experimental/)",
       returns
         Criteria_types.
-          [
-            Minimize
-              (Count (Solution, Some ("APT-Release", ExactMatch "experimental")));
+          [ Minimize
+              (Count (Solution, Some ("APT-Release", ExactMatch "experimental")))
           ] );
     ( "parse count regexp",
       "-count(solution,APT-Release:~/stable|unstable/)",
       returns
         Criteria_types.
-          [
-            Minimize
-              (Count (Solution, Some ("APT-Release", Regexp "stable|unstable")));
-          ] );
-  ]
+          [ Minimize
+              (Count (Solution, Some ("APT-Release", Regexp "stable|unstable")))
+          ] ) ]
 
 let test_who_provides =
-  "who_provides"
-  >:: fun _ ->
+  "who_provides" >:: fun _ ->
   let l = CudfAdd.who_provides universe ("electric-engine", None) in
   let engine_provides_set =
     toset [("electric-engine", 1); ("electric-engine", 2)]
@@ -168,8 +154,7 @@ let test_who_provides =
   assert_equal true (S.equal engine_provides_set set)
 
 let test_who_provides_versioned =
-  "who_provides versioned"
-  >:: fun _ ->
+  "who_provides versioned" >:: fun _ ->
   let l = CudfAdd.who_provides universe ("electric-engine", Some (`Eq, 1)) in
   let engine_provides_set = toset [("electric-engine", 1)] in
   let set = List.fold_right S.add l S.empty in
@@ -181,20 +166,19 @@ let test_lookup_packages =
 
 let (test_encode, test_decode) =
   (* Some useful very long strings for testing encoding and decoding. *)
-  (*  let a_lot_of =  (* a huge number *)
-    (Pcre.config_match_limit + 111)
-  in
+  (* let a_lot_of =  (* a huge number *)
+       (Pcre.config_match_limit + 111)
+     in
   *)
   let a_lot_of_a =
     String.make 10000 'a'
     (* This test takes too much time...
-  and a_lot_of_pipes       = String.make a_lot_of '|' in
-  let a_lot_of_hexed_pipes = ExtLib.String.replace_chars (fun _ -> "%7c") a_lot_of_pipes *)
+       and a_lot_of_pipes       = String.make a_lot_of '|' in
+       let a_lot_of_hexed_pipes = ExtLib.String.replace_chars (fun _ -> "%7c") a_lot_of_pipes *)
   in
   (* List of triplets: (test_name, decoded_string, encoded_string) *)
   let encode_decode_triplets =
-    [
-      ("empty", "", "");
+    [ ("empty", "", "");
       ("single \"allowed\" character", "a", "a");
       ("single \"not allowed\" character", "|", "%7c");
       ("single percent character", "%", "%25");
@@ -218,9 +202,8 @@ let (test_encode, test_decode) =
         "%1f%7f%d5" );
       ("huge string of \"allowed\" characters", a_lot_of_a, a_lot_of_a);
       (* This test takes too much time...
-    ("huge string of \"not allowed\" characters", a_lot_of_pipes, a_lot_of_hexed_pipes); *)
-        ("path", "/bin/bash__", "/bin/bash%5f%5f");
-    ]
+         ("huge string of \"not allowed\" characters", a_lot_of_pipes, a_lot_of_hexed_pipes); *)
+      ("path", "/bin/bash__", "/bin/bash%5f%5f") ]
   in
   (* From each triplet we generate two test cases, one for
      the function encode and one for the function decode. *)
@@ -228,26 +211,24 @@ let (test_encode, test_decode) =
     List.split
       (List.map
          (fun (test_name, decoded_string, encoded_string) ->
-           ( ( "encoding " ^ test_name
-             >:: fun _ ->
-             assert_equal
-               (CudfAdd.encode decoded_string)
-               encoded_string
-               ~msg:
-                 ( "\ndecoded_string is        = " ^ decoded_string
-                 ^ "\nencoded_string is        = "
-                 ^ CudfAdd.encode decoded_string
-                 ^ "\nencoded_string should be = " ^ encoded_string ) ),
-             "decoding " ^ test_name
-             >:: fun _ ->
+           ( ( "encoding " ^ test_name >:: fun _ ->
+               assert_equal
+                 (CudfAdd.encode decoded_string)
+                 encoded_string
+                 ~msg:
+                   ("\ndecoded_string is        = " ^ decoded_string
+                  ^ "\nencoded_string is        = "
+                   ^ CudfAdd.encode decoded_string
+                   ^ "\nencoded_string should be = " ^ encoded_string) ),
+             "decoding " ^ test_name >:: fun _ ->
              assert_equal
                (CudfAdd.decode encoded_string)
                decoded_string
                ~msg:
-                 ( "\nencoded_string is        = " ^ encoded_string
-                 ^ "\ndecoded_string is        = "
+                 ("\nencoded_string is        = " ^ encoded_string
+                ^ "\ndecoded_string is        = "
                  ^ CudfAdd.decode encoded_string
-                 ^ "\ndecoded_string should be = " ^ decoded_string ) ))
+                 ^ "\ndecoded_string should be = " ^ decoded_string) ))
          encode_decode_triplets)
   in
   (* We have two test suites: one for testing encoding and one for testing decoding. *)
@@ -262,8 +243,7 @@ let (test_encode, test_decode) =
 
 let test_shell_lexer =
   let test_triplets =
-    [
-      ("simple", "foo bar baz", ["foo"; "bar"; "baz"]);
+    [ ("simple", "foo bar baz", ["foo"; "bar"; "baz"]);
       ("simple quoted", "\"foo\" 'bar'", ["foo"; "bar"]);
       ( "simple escaped",
         "foo\\ bar foo\\\\bar foo\\\"bar foo\\'bar",
@@ -285,34 +265,27 @@ let test_shell_lexer =
       ("compose dquote squote", "\"foo\"'bar'\"baz\"", ["foobarbaz"]);
       ("empty", "\"\" ''", [""; ""]);
       ("compose empty", "\"\"''\"\"\"\"''''", [""]);
-      ("multispace", "foo    bar   \t   baz", ["foo"; "bar"; "baz"]);
-    ]
+      ("multispace", "foo    bar   \t   baz", ["foo"; "bar"; "baz"]) ]
   in
   "lexing tests"
   >::: List.map
          (fun (test_name, exec_string, argv) ->
-           "shell_lexer " ^ test_name
-           >:: fun _ ->
+           "shell_lexer " ^ test_name >:: fun _ ->
            let l = Shell_lexer.parse_string exec_string in
            assert_equal
              (List.length l)
              (List.length argv)
              ~msg:
                (Printf.sprintf
-                  "Expected argument vector of length %d but got one of \
-                   length %d"
+                  "Expected argument vector of length %d but got one of length \
+                   %d"
                   (List.length argv)
                   (List.length l)) ;
            List.iter2
              (assert_equal
                 ~msg:
                   (Printf.sprintf
-                     "String to parse:\n\
-                      \t%s\n\
-                      Expected:\n\
-                      \t%s\n\
-                      But got:\n\
-                      \t%s\n"
+                     "String to parse:\n\t%s\nExpected:\n\t%s\nBut got:\n\t%s\n"
                      exec_string
                      (String.concat "\n\t" argv)
                      (String.concat "\n\t" l)))
@@ -326,19 +299,17 @@ let criteria_to_string =
   in
   let printer s = s in
   let returns = returns_result ~printer function_to_test in
-  [
-    ( "to_string upgrade",
+  [ ( "to_string upgrade",
       "upgrade",
       returns "-count(new),-count(removed),-notuptodate(solution)" );
     ( "to_string trendy",
       "trendy",
       returns
         "-count(removed),-notuptodate(solution),-unsat_recommends(solution),-count(new)"
-    );
-  ]
+    ) ]
 
 let dummy name version =
-  {Cudf.default_package with Cudf.package = name; version}
+  { Cudf.default_package with Cudf.package = name; version }
 
 module PkgSetTest = OUnitDiff.SetMake (struct
   type t = Cudf.package
@@ -354,9 +325,7 @@ let returns_result_pkgset function_to_test expected_result args _ctx =
   PkgSetTest.assert_equal (function_to_test args) expected_result
 
 let latest_cases =
-  let (a1, a2, a3, a4) =
-    (dummy "a" 1, dummy "a" 2, dummy "a" 3, dummy "a" 4)
-  in
+  let (a1, a2, a3, a4) = (dummy "a" 1, dummy "a" 2, dummy "a" 3, dummy "a" 4) in
   let (b4, b2) = (dummy "b" 4, dummy "b" 2) in
   let univ = [a1; a2; a3; a4; b4; b2] in
   let returns =
@@ -365,11 +334,9 @@ let latest_cases =
   let returns_nth n =
     returns_result_pkgset (fun u -> PkgSetTest.of_list (CudfAdd.latest ~n u))
   in
-  [
-    ("latest", univ, returns (PkgSetTest.of_list [a4; b4]));
+  [ ("latest", univ, returns (PkgSetTest.of_list [a4; b4]));
     ("latest 3", univ, returns_nth 3 (PkgSetTest.of_list [a4; a2; a3; b4; b2]));
-    ("latest 2", univ, returns_nth 2 (PkgSetTest.of_list [a3; a4; b4; b2]));
-  ]
+    ("latest 2", univ, returns_nth 2 (PkgSetTest.of_list [a3; a4; b4; b2])) ]
 
 let make_test_cases triplets =
   List.map
@@ -379,8 +346,7 @@ let make_test_cases triplets =
 
 let all =
   "all tests"
-  >::: [
-         parse_uri;
+  >::: [ parse_uri;
          test_encode;
          test_decode;
          test_lookup_packages;
@@ -388,8 +354,7 @@ let all =
          "criteria" >::: make_test_cases criteria_to_string;
          "criteria" >::: make_test_cases criteria_parse;
          "cone" >::: make_test_cases cone_cases;
-         "cudfadd" >::: make_test_cases latest_cases;
-       ]
+         "cudfadd" >::: make_test_cases latest_cases ]
 
 let main () = OUnit2.run_test_tt_main all
 
@@ -401,14 +366,14 @@ main ()
 let check s =
   let result = Url.to_string (Url.of_string s)
   and normalized_input =
-    let lastchar =String.get s ((String.length s) -1)
-    in
-    if lastchar = ';' || lastchar ='?'
-    then String.sub s 0 ((String.length s) -1)
+    let lastchar = s.[String.length s - 1] in
+    if lastchar = ';' || lastchar = '?' then String.sub s 0 (String.length s - 1)
     else s
-  in if normalized_input <> result
-    then print_string ("Error parsing: "^s^"\n");
-;;
+  in
+  if normalized_input <> result then print_string ("Error parsing: " ^ s ^ "\n")
 
-check "deb://kjkdf?dd";;
-check "deb:///ab/cd";;
+;;
+check "deb://kjkdf?dd"
+
+;;
+check "deb:///ab/cd"

@@ -2,16 +2,15 @@ open ExtLib
 open Dose_common
 module Version = Dose_versioning.Debian
 
-type tables = {
-  units : (Packages.name, (int * string) list) Hashtbl.t;
-  reverse : (int, string) Hashtbl.t;
-}
+type tables =
+  { units : (Packages.name, (int * string) list) Hashtbl.t;
+    reverse : (int, string) Hashtbl.t
+  }
 
 let create n =
-  {
-    (* all real packages associated with all versions *)
+  { (* all real packages associated with all versions *)
     units = Hashtbl.create (2 * n);
-    reverse = Hashtbl.create (2 * n);
+    reverse = Hashtbl.create (2 * n)
   }
 
 let clear tables =
@@ -31,7 +30,7 @@ let init_tables pkglist =
   let cmp v1 v2 = Version.compare v1 v2 in
   let order l = List.unique (List.sort ~cmp l) in
   Hashtbl.iter
-    (fun name {contents = l1} ->
+    (fun name { contents = l1 } ->
       let vl = order l1 in
       let (_, m) =
         List.fold_left
@@ -61,13 +60,12 @@ let tocudf tables ?(extras = []) pkg =
   let (n, v) = (pkg.Packages.name, pkg.Packages.version) in
   let name = CudfAdd.encode pkg.Packages.name in
   let version = get_cudf_version tables (n, v) in
-  {
-    Cudf.default_package with
+  { Cudf.default_package with
     Cudf.package = name;
     Cudf.version;
     Cudf.depends =
       List.map (fun n -> [(CudfAdd.encode n, None)]) pkg.Packages.depends;
     Cudf.conflicts =
       List.map (fun n -> (CudfAdd.encode n, None)) pkg.Packages.conflicts;
-    Cudf.pkg_extra = add_extra extras tables pkg;
+    Cudf.pkg_extra = add_extra extras tables pkg
   }

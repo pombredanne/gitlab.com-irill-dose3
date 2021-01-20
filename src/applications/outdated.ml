@@ -53,11 +53,7 @@ module Options = struct
   open OptParser
 
   ;;
-  add
-    options
-    ~long_name:"dump"
-    ~help:"Dump the cudf package list and exit"
-    dump
+  add options ~long_name:"dump" ~help:"Dump the cudf package list and exit" dump
 end
 
 include Util.Logging (struct
@@ -66,62 +62,45 @@ end)
 
 let sync (sn, sv, v) p =
   let cn = CudfAdd.encode ("src/" ^ sn ^ "/" ^ sv) in
-  {
-    p with
+  { p with
     Cudf.provides = (cn, Some (`Eq, v)) :: p.Cudf.provides;
-    Cudf.conflicts = (cn, Some (`Neq, v)) :: p.Cudf.conflicts;
+    Cudf.conflicts = (cn, Some (`Neq, v)) :: p.Cudf.conflicts
   }
 
 let dummy (sn, _sv) pkg number equivs version =
-  {
-    Cudf.default_package with
+  { Cudf.default_package with
     Cudf.package = pkg.Cudf.package;
     version;
     conflicts = [(pkg.Cudf.package, None)];
     provides = pkg.Cudf.provides;
     keep = pkg.Cudf.keep;
     pkg_extra =
-      [
-        ("number", `String number);
+      [ ("number", `String number);
         ("architecture", `String "dummy");
         ("equivs", `String (String.concat "," equivs));
         ("source", `String sn);
-        ("sourcenumber", `String number);
-      ];
+        ("sourcenumber", `String number) ]
   }
 
 let evalsel getv target constr =
   let evalsel v = function
-    | (`Eq, w) ->
-        v = getv w
-    | (`Geq, w) ->
-        v >= getv w
-    | (`Leq, w) ->
-        v <= getv w
-    | (`Gt, w) ->
-        v > getv w
-    | (`Lt, w) ->
-        v < getv w
-    | (`Neq, w) ->
-        v <> getv w
+    | (`Eq, w) -> v = getv w
+    | (`Geq, w) -> v >= getv w
+    | (`Leq, w) -> v <= getv w
+    | (`Gt, w) -> v > getv w
+    | (`Lt, w) -> v < getv w
+    | (`Neq, w) -> v <> getv w
   in
   match target with
-  | `Hi v ->
-      evalsel (getv v + 1) constr
-  | `Lo v ->
-      evalsel (getv v - 1) constr
-  | `Eq v ->
-      evalsel (getv v) constr
-  | `In (_, v2) ->
-      evalsel (getv v2 - 1) constr
+  | `Hi v -> evalsel (getv v + 1) constr
+  | `Lo v -> evalsel (getv v - 1) constr
+  | `Eq v -> evalsel (getv v) constr
+  | `In (_, v2) -> evalsel (getv v2 - 1) constr
 
 let version_of_target getv = function
-  | `Eq v ->
-      getv v
-  | `Hi v ->
-      getv v + 1
-  | `Lo v | `In (_, v) ->
-      getv v - 1
+  | `Eq v -> getv v
+  | `Hi v -> getv v + 1
+  | `Lo v | `In (_, v) -> getv v - 1
 
 (* the repository should contain only the most recent version of each
    package *)
@@ -164,14 +143,14 @@ let future ~options repository =
       in
       let cluster = [pkg] in
       version_acc := vl @ !version_acc ;
-      Hashtbl.add worktable (name, "1") (cluster, vl, constr) )
+      Hashtbl.add worktable (name, "1") (cluster, vl, constr))
   in
-  (*  if List.length checklist > 0 then
-    List.iter (fun (sn,_,sv) ->
-      begin try cluster_iter (sn,sv) (Hashtbl.find clusters (sn,sv)) with Not_found -> () end;
-      begin try constraints_iter sn (Hashtbl.find constraints_table sn) with Not_found -> () end;
-    ) checklist
-  else *)
+  (* if List.length checklist > 0 then
+       List.iter (fun (sn,_,sv) ->
+         begin try cluster_iter (sn,sv) (Hashtbl.find clusters (sn,sv)) with Not_found -> () end;
+         begin try constraints_iter sn (Hashtbl.find constraints_table sn) with Not_found -> () end;
+       ) checklist
+     else *)
   Hashtbl.iter cluster_iter clusters ;
   Hashtbl.iter constraints_iter constraints_table ;
   Hashtbl.clear realpackages ;
@@ -241,7 +220,7 @@ let outdated ?(dump = false) ?(failure = false) ?(explain = false)
     Cudf_printer.pp_preamble stdout Dose_debian.Debcudf.preamble ;
     print_newline () ;
     Cudf_printer.pp_universe stdout universe ;
-    exit 0 ) ;
+    exit 0) ;
   let checklist =
     let to_cudf (p, v) =
       (p, Dose_debian.Debcudf.get_cudf_version tables (p, v))
@@ -314,10 +293,8 @@ let main () =
   let args = OptParse.OptParser.parse_argv Options.options in
   let options =
     match Option.get (Options.set_options `Deb) with
-    | StdOptions.Deb o ->
-        o
-    | _ ->
-        fatal "impossible"
+    | StdOptions.Deb o -> o
+    | _ -> fatal "impossible"
   in
   StdDebug.enable_debug (OptParse.Opt.get Options.verbose) ;
   StdDebug.enable_bars
@@ -339,9 +316,7 @@ let main () =
     else []
   in
   let packagelist = Dose_debian.Packages.input_raw ~archs args in
-  let result =
-    outdated ~summary ~failure ~explain ~dump ~options packagelist
-  in
+  let result = outdated ~summary ~failure ~explain ~dump ~options packagelist in
   if result.Diagnostic.missing = 0 && result.Diagnostic.conflict = 0 then 0
     (* no broken packages *)
   else 1

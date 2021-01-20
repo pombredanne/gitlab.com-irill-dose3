@@ -57,12 +57,10 @@ let pkglist_option ?default ?(metavar = " <pkglst>") () =
     let _loc = Format822.dummy_loc in
     List.map
       (function
-        | ((n, a), Some ("=", v)) ->
-            (n, a, v)
+        | ((n, a), Some ("=", v)) -> (n, a, v)
         | ((_, _), None) ->
             raise (Format822.ParseError ([], s, "you must specify a version"))
-        | _ ->
-            raise (Format822.ParseError ([], s, "")))
+        | _ -> raise (Format822.ParseError ([], s, "")))
       (Dose_pef.Packages.parse_vpkglist ("cmdline <pkglst>", (_loc, s)))
   in
   OptParse.Opt.value_option metavar default parse_vpkglist (fun _ s ->
@@ -110,7 +108,20 @@ module MakeOptions (O : Ot) = struct
 
   let timers = StdOpt.store_true ()
 
-  let options = O.options ~status:64 ~version:VersionInfo.version ()
+  let version =
+    let abbreviated_commit_hash =
+      if String.length GitVersionInfo.commit_hash >= 8 then
+        String.sub GitVersionInfo.commit_hash 0 8
+      else GitVersionInfo.commit_hash
+    in
+
+    Format.asprintf
+      "%s %s %s"
+      VersionInfo.version
+      abbreviated_commit_hash
+      GitVersionInfo.committer_date
+
+  let options = O.options ~status:64 ~version ()
 
   open OptParser
 
@@ -149,14 +160,12 @@ module DistcheckOptions = struct
   let summary = StdOpt.store_true ()
 
   let default_options =
-    [
-      "success";
+    [ "success";
       "failure";
       "explain";
       "explain-minimal";
       "explain-condense";
-      "summary";
-    ]
+      "summary" ]
 
   let group = ref None
 
@@ -212,7 +221,7 @@ module DistcheckOptions = struct
           ~group
           ~long_name:"summary"
           ~help:"Show Failures Summary"
-          summary )
+          summary)
 
   let add_option ?short_name ?long_name ?help options =
     let open OptParser in
@@ -262,7 +271,7 @@ module OutputOptions = struct
           ~long_name:"dot"
           ~help:
             "Save the explanation graph (one for each package) in dot format"
-          dot )
+          dot)
 
   let add_option ?short_name ?long_name ?help options =
     let open OptParser in
@@ -326,14 +335,10 @@ module InputOptions = struct
       foreground and background. Positional arguments are assumed to be
       foreground resources. *)
   let parse_cmdline (it, im) posargs =
-    let add_format t =
-      List.map (fun s -> Url.scheme_to_string t ^ "://" ^ s)
-    in
+    let add_format t = List.map (fun s -> Url.scheme_to_string t ^ "://" ^ s) in
     let fg = OptParse.Opt.get foreground in
     let bg = OptParse.Opt.get background in
-    let fg =
-      (if List.length (posargs @ fg) = 0 then ["-"] else posargs) @ fg
-    in
+    let fg = (if List.length (posargs @ fg) = 0 then ["-"] else posargs) @ fg in
     if im then (add_format it fg, add_format it bg) else (fg, bg)
 
   let add_options ?(default = default_options) options =
@@ -374,8 +379,8 @@ module InputOptions = struct
           ~group
           ~long_name:"fg"
           ~help:
-            ( "Additional Packages lists that are checked and used "
-            ^ "for resolving dependencies (can be repeated)" )
+            ("Additional Packages lists that are checked and used "
+           ^ "for resolving dependencies (can be repeated)")
           foreground ;
       if List.mem "bg" default then
         add
@@ -383,17 +388,16 @@ module InputOptions = struct
           ~group
           ~long_name:"bg"
           ~help:
-            ( "Additional Packages lists that are NOT checked but used "
-            ^ "for resolving dependencies (can be repeated)" )
+            ("Additional Packages lists that are NOT checked but used "
+           ^ "for resolving dependencies (can be repeated)")
           background ;
       if List.mem "compare" default then
         add
           options
           ~group
           ~long_name:"compare"
-          ~help:
-            "When used with a pef input type, selects a comparison function"
-          compare )
+          ~help:"When used with a pef input type, selects a comparison function"
+          compare)
 
   let add_option ?short_name ?long_name ?help options =
     let open OptParser in
@@ -436,8 +440,7 @@ module DistribOptions = struct
   let opam_profiles = str_list_option ()
 
   let default_options =
-    [
-      "deb-native-arch";
+    [ "deb-native-arch";
       "deb-host-arch";
       "deb-foreign-archs";
       "deb-ignore-essential";
@@ -447,8 +450,7 @@ module DistribOptions = struct
       "deb-profiles";
       "opam-switch";
       "opam-switches";
-      "opam-profiles";
-    ]
+      "opam-profiles" ]
 
   let set_deb_options () =
     let native = Opt.opt deb_native_arch in
@@ -457,7 +459,7 @@ module DistribOptions = struct
         (* if host arch is set, native arch must be set *)
         if Option.is_none native then
           fatal "you must specify at least the native architecture" ;
-        Opt.opt deb_host_arch )
+        Opt.opt deb_host_arch)
       else native
     in
     let foreign =
@@ -480,8 +482,7 @@ module DistribOptions = struct
         try String.nsplit (Sys.getenv "DEB_BUILD_PROFILES") " "
         with Not_found -> []
     in
-    {
-      Dose_debian.Debcudf.default_options with
+    { Dose_debian.Debcudf.default_options with
       Dose_debian.Debcudf.native;
       foreign;
       host;
@@ -489,7 +490,7 @@ module DistribOptions = struct
       builds_from = Opt.get deb_builds_from;
       drop_bd_indep = Opt.get deb_drop_bd_indep;
       drop_bd_arch = Opt.get deb_drop_bd_arch;
-      profiles;
+      profiles
     }
 
   let set_opam_options () =
@@ -500,53 +501,41 @@ module DistribOptions = struct
     let profiles =
       if Opt.is_set opam_profiles then Opt.get opam_profiles else []
     in
-    {
-      Dose_opam2.Opamcudf.default_options with
+    { Dose_opam2.Opamcudf.default_options with
       Dose_opam2.Opamcudf.switch;
       switches;
-      profiles;
+      profiles
     }
 
   let set_default_options = function
     | `Deb ->
         Some
           (Deb
-             {
-               Dose_debian.Debcudf.default_options with
-               Dose_debian.Debcudf.ignore_essential = true;
+             { Dose_debian.Debcudf.default_options with
+               Dose_debian.Debcudf.ignore_essential = true
              })
     | `Edsp ->
         Some
           (Edsp
-             {
-               Dose_debian.Debcudf.default_options with
-               Dose_debian.Debcudf.ignore_essential = true;
+             { Dose_debian.Debcudf.default_options with
+               Dose_debian.Debcudf.ignore_essential = true
              })
-    | `Pef ->
-        Some (Pef Dose_debian.Debcudf.default_options)
-    | `Opam ->
-        Some (Opam Dose_opam2.Opamcudf.default_options)
-    | _ ->
-        None
+    | `Pef -> Some (Pef Dose_debian.Debcudf.default_options)
+    | `Opam -> Some (Opam Dose_opam2.Opamcudf.default_options)
+    | _ -> None
 
   let set_options = function
-    | `Deb | `DebSrc ->
-        Some (Deb (set_deb_options ()))
-    | `Edsp ->
-        Some (Edsp (set_deb_options ()))
-    | `Pef ->
-        Some (Pef Dose_debian.Debcudf.default_options)
-    | `Opam ->
-        Some (Opam (set_opam_options ()))
-    | _ ->
-        None
+    | `Deb | `DebSrc -> Some (Deb (set_deb_options ()))
+    | `Edsp -> Some (Edsp (set_deb_options ()))
+    | `Pef -> Some (Pef Dose_debian.Debcudf.default_options)
+    | `Opam -> Some (Opam (set_opam_options ()))
+    | _ -> None
 
   let deb_group =
     let g = ref None in
     fun options ->
       match !g with
-      | Some group ->
-          group
+      | Some group -> group
       | None ->
           let group = OptParser.add_group options "Debian Specific Options" in
           g := Some group ;
@@ -556,8 +545,7 @@ module DistribOptions = struct
     let g = ref None in
     fun options ->
       match !g with
-      | Some group ->
-          group
+      | Some group -> group
       | None ->
           let group = OptParser.add_group options "Opam Specific Options" in
           g := Some group ;
@@ -613,8 +601,8 @@ module DistribOptions = struct
           ~group
           ~long_name:"deb-drop-b-d-indep"
           ~help:
-            "Drop the Build-Depends-Indep field from source packages (build \
-             no Architecture:all packages)"
+            "Drop the Build-Depends-Indep field from source packages (build no \
+             Architecture:all packages)"
           deb_drop_bd_indep ;
       if List.mem "deb-drop-b-d-arch" default then
         add
@@ -631,7 +619,7 @@ module DistribOptions = struct
           ~group
           ~long_name:"deb-profiles"
           ~help:"comma separated list of activated build profiles"
-          deb_profiles )
+          deb_profiles)
 
   let add_opam_options ?(default = default_options) options =
     let open OptParser in
@@ -657,13 +645,11 @@ module DistribOptions = struct
           ~group
           ~long_name:"opam-profiles"
           ~help:"Build Profiles"
-          opam_profiles )
+          opam_profiles)
 
   let add_option ?group ?short_name ?long_name ?help options v =
     let open OptParser in
     match group with
-    | None ->
-        add options ?short_name ?long_name ?help v
-    | Some group ->
-        add options ~group ?short_name ?long_name ?help v
+    | None -> add options ?short_name ?long_name ?help v
+    | Some group -> add options ~group ?short_name ?long_name ?help v
 end

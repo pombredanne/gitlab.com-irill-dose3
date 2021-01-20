@@ -1,15 +1,15 @@
 open Dose_common
 
-type request = {
-  install : Dose_pef.Packages_types.vpkg list;
-  remove : Dose_pef.Packages_types.vpkg list;
-  upgrade : Dose_pef.Packages_types.vpkg list;
-  dist_upgrade : bool;
-  switch : string;
-  switches : string list;
-  profiles : string list;
-  preferences : string;
-}
+type request =
+  { install : Dose_pef.Packages_types.vpkg list;
+    remove : Dose_pef.Packages_types.vpkg list;
+    upgrade : Dose_pef.Packages_types.vpkg list;
+    dist_upgrade : bool;
+    switch : string;
+    switches : string list;
+    profiles : string list;
+    preferences : string
+  }
 
 type options =
   Dose_pef.Packages_types.architecture
@@ -41,8 +41,9 @@ class package :
   -> ?installedlist:string * string list option
   -> ?pinnedlist:string * string list option
   -> ?baselist:string * string list option
-  -> ?extras:(string * Dose_pef.Packages.parse_extras_f option) list
-             * (string * string) list option
+  -> ?extras:
+       (string * Dose_pef.Packages.parse_extras_f option) list
+       * (string * string) list option
   -> Format822.stanza
   -> object ('a)
        method name : Dose_pef.Packages_types.name

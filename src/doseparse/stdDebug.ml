@@ -20,12 +20,11 @@ include Util.Logging (struct
 end)
 
 let enable_debug = function
-  | 0 ->
-      () (* only warning messages : default *)
-  | 1 ->
-      Util.Info.all_enabled ()
+  | 0 -> () (* only warning messages : default *)
+  | 1 -> Util.Info.all_enabled ()
   | 2 ->
-      Util.Info.all_enabled () ; Util.Notice.all_enabled ()
+      Util.Info.all_enabled () ;
+      Util.Notice.all_enabled ()
   | _ ->
       Util.Info.all_enabled () ;
       Util.Notice.all_enabled () ;
@@ -37,7 +36,7 @@ let all_quiet t =
     Util.Notice.all_disabled () ;
     Util.Warning.all_disabled () ;
     Util.Debug.all_disabled () ;
-    List.iter Util.Progress.disable (Util.Progress.available ()) )
+    List.iter Util.Progress.disable (Util.Progress.available ()))
 
 let enable_bars verbose l = if verbose then List.iter Util.Progress.enable l
 

@@ -16,9 +16,7 @@ let run () =
   let load = latency "Depsolver.load" Depsolver.load in
   let trim = latency "Depsolver.trim" Depsolver.trim in
   let univcheck = latency "Depsolver.univcheck" Depsolver.univcheck in
-  let strongdeps =
-    latency "Strongdeps.strongdeps" Strongdeps.strongdeps_univ
-  in
+  let strongdeps = latency "Strongdeps.strongdeps" Strongdeps.strongdeps_univ in
   let strongconflicts =
     latency "Strongconflicts.strongconflicts" Strongconflicts.strongconflicts
   in
@@ -30,12 +28,10 @@ let run () =
   List.fold_left
     Benchmark.merge
     []
-    [
-      strongdeps universe;
+    [ strongdeps universe;
       (* strongconflicts universe; *)
-        univcheck universe;
+      univcheck universe;
       load universe;
-      trim universe;
-    ]
+      trim universe ]
 
 let _ = ExtBenchmark.main run

@@ -61,30 +61,21 @@ let makefield ?(sep = "=") fieldname regex =
   Printf.sprintf "x-%s-%s" (sanitize fieldname) regexhash
 
 let is_misc2012 = function
-  | "mccs-cbc" | "mccs-lpsolve" ->
-      false
-  | "aspcud" | "packup" ->
-      true
-  | _ ->
-      true
+  | "mccs-cbc" | "mccs-lpsolve" -> false
+  | "aspcud" | "packup" -> true
+  | _ -> true
 
 (* we assume true by default *)
 
 let to_string ?(solver = "dumb") criteria =
   let pr = Printf.sprintf in
   let string_of_set = function
-    | Solution ->
-        "solution"
-    | Changed ->
-        "changed"
-    | New ->
-        "new"
-    | Removed ->
-        "removed"
-    | Up ->
-        "up"
-    | Down ->
-        "down"
+    | Solution -> "solution"
+    | Changed -> "changed"
+    | New -> "new"
+    | Removed -> "removed"
+    | Up -> "up"
+    | Down -> "down"
   in
   if is_misc2012 solver then
     let l =
@@ -95,21 +86,17 @@ let to_string ?(solver = "dumb") criteria =
           in
           let critstr =
             match crit with
-            | Count (set, None) ->
-                pr "count(%s)" (string_of_set set)
+            | Count (set, None) -> pr "count(%s)" (string_of_set set)
             | Count (set, Some (field, r)) ->
                 let (sep, r) =
                   match r with ExactMatch r -> ("=", r) | Regexp r -> ("~", r)
                 in
                 pr "sum(%s,%s)" (string_of_set set) (makefield ~sep field r)
-            | Sum (set, attr) ->
-                pr "sum(%s,%s)" (string_of_set set) attr
-            | Unsatrec set ->
-                pr "unsat_recommends(%s)" (string_of_set set)
+            | Sum (set, attr) -> pr "sum(%s,%s)" (string_of_set set) attr
+            | Unsatrec set -> pr "unsat_recommends(%s)" (string_of_set set)
             | Aligned (set, attr1, attr2) ->
                 pr "aligned(%s,%s,%s)" (string_of_set set) attr1 attr2
-            | NotUptodate set ->
-                pr "notuptodate(%s)" (string_of_set set)
+            | NotUptodate set -> pr "notuptodate(%s)" (string_of_set set)
           in
           pred ^ critstr)
         criteria
@@ -125,15 +112,12 @@ let iter f =
       | Maximize (Count (_, Some (fieldname, regex))) ->
           let (regexstring, sep, compiled_re) =
             match regex with
-            | Regexp r ->
-                (r, "~", Some (Pcre.regexp r))
-            | ExactMatch r ->
-                (r, "=", None)
+            | Regexp r -> (r, "~", Some (Pcre.regexp r))
+            | ExactMatch r -> (r, "=", None)
           in
           let cudffieldname = makefield ~sep fieldname regexstring in
           f (cudffieldname, fieldname, regexstring, compiled_re)
-      | _ ->
-          ())
+      | _ -> ())
 
 let default_criteria =
   let minnew = Minimize (Count (New, None)) in
@@ -141,11 +125,9 @@ let default_criteria =
   let minupto = Minimize (NotUptodate Solution) in
   let minch = Minimize (Count (Changed, None)) in
   let minunsat = Minimize (Unsatrec Solution) in
-  [
-    ("upgrade", [minnew; minrem; minupto]);
+  [ ("upgrade", [minnew; minrem; minupto]);
     ("dist-upgrade", [minupto; minnew]);
     ("install", [minrem; minch]);
     ("remove", [minrem; minch]);
     ("paranoid", [minrem; minch]);
-    ("trendy", [minrem; minupto; minunsat; minnew]);
-  ]
+    ("trendy", [minrem; minupto; minunsat; minnew]) ]

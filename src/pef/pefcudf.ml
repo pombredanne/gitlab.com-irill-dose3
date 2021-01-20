@@ -19,17 +19,16 @@ include Util.Logging (struct
   let label = "dose_pef.pefcudf"
 end)
 
-type tables = {
-  strings_table : string Util.StringHashtbl.t;
-  versions_table : (string, string list) Hashtbl.t;
-  reverse_table : (string * int, string) Hashtbl.t;
-}
+type tables =
+  { strings_table : string Util.StringHashtbl.t;
+    versions_table : (string, string list) Hashtbl.t;
+    reverse_table : (string * int, string) Hashtbl.t
+  }
 
 let create n =
-  {
-    strings_table = Util.StringHashtbl.create n;
+  { strings_table = Util.StringHashtbl.create n;
     versions_table = Hashtbl.create n;
-    reverse_table = Hashtbl.create n;
+    reverse_table = Hashtbl.create n
   }
 
 (*
@@ -45,44 +44,29 @@ let clear tables =
   Hashtbl.clear tables.reverse_table
 
 let pefcudf_op = function
-  | "<<" | "<" ->
-      `Lt
-  | ">>" | ">" ->
-      `Gt
-  | "<=" ->
-      `Leq
-  | ">=" ->
-      `Geq
-  | "=" ->
-      `Eq
-  | "!=" ->
-      `Neq
-  | c ->
-      fatal "Unknown operator: %s" c
+  | "<<" | "<" -> `Lt
+  | ">>" | ">" -> `Gt
+  | "<=" -> `Leq
+  | ">=" -> `Geq
+  | "=" -> `Eq
+  | "!=" -> `Neq
+  | c -> fatal "Unknown operator: %s" c
 
 let pefcudf_constr = function
-  | None ->
-      None
-  | Some ("ALL", _) ->
-      None
-  | Some (c, v) ->
-      Some (pefcudf_op c, v)
+  | None -> None
+  | Some ("ALL", _) -> None
+  | Some (c, v) -> Some (pefcudf_op c, v)
 
 (** convert a pef constraint into a cudf constraint *)
 let pefvpkg to_cudf vpkgname =
   let constr n = function
-    | None ->
-        None
-    | Some (op, v) ->
-        Some (pefcudf_op op, snd (to_cudf (n, v)))
+    | None -> None
+    | Some (op, v) -> Some (pefcudf_op op, snd (to_cudf (n, v)))
   in
   match vpkgname with
-  | ((n, None), c) ->
-      (CudfAdd.encode n, constr n c)
-  | ((n, Some ("any" | "native")), c) ->
-      (CudfAdd.encode n, constr n c)
-  | ((n, Some a), c) ->
-      (CudfAdd.encode (n ^ ":" ^ a), constr n c)
+  | ((n, None), c) -> (CudfAdd.encode n, constr n c)
+  | ((n, Some ("any" | "native")), c) -> (CudfAdd.encode n, constr n c)
+  | ((n, Some a), c) -> (CudfAdd.encode (n ^ ":" ^ a), constr n c)
 
 let init_versions_table tables table =
   let add name version =
@@ -95,20 +79,16 @@ let init_versions_table tables table =
   let conj_iter =
     List.iter (fun ((name, _), sel) ->
         match pefcudf_constr sel with
-        | None ->
-            ()
-        | Some (_, version) ->
-            add name version)
+        | None -> ()
+        | Some (_, version) -> add name version)
   in
   let cnf_iter =
     List.iter (fun disjunction ->
         List.iter
           (fun ((name, _), sel) ->
             match pefcudf_constr sel with
-            | None ->
-                ()
-            | Some (_, version) ->
-                add name version)
+            | None -> ()
+            | Some (_, version) -> add name version)
           disjunction)
   in
   fun pkg ->
@@ -161,23 +141,15 @@ let get_cudf_version tables (package, version) =
     let version = Util.hashcons tables.strings_table version in
     let l = Hashtbl.find tables.versions_table package in
     let i = fst (List.findi (fun _ a -> a = version) l) in
-    Hashtbl.replace
-      tables.reverse_table
-      (CudfAdd.encode package, i + 1)
-      version ;
+    Hashtbl.replace tables.reverse_table (CudfAdd.encode package, i + 1) version ;
     i + 1
   with Not_found ->
-    warning
-      "Cannot find cudf version for pef package %s (= %s)"
-      package
-      version ;
+    warning "Cannot find cudf version for pef package %s (= %s)" package version ;
     raise Not_found
 
 (* cudf -> pef *)
 let get_real_version tables (p, i) =
-  let n =
-    try fst (ExtString.String.split p "%3a") with Invalid_string -> p
-  in
+  let n = try fst (ExtString.String.split p "%3a") with Invalid_string -> p in
   if i = Util.max32int || i = Util.max32int - 1 then
     (CudfAdd.decode n, None, "nan")
   else
@@ -189,12 +161,10 @@ let get_real_version tables (p, i) =
 let encode_vpkgname ?arch ?(archs = []) vpkgname =
   let aux name = function Some a -> name ^ ":" ^ a | None -> name in
   match vpkgname with
-  | (name, None) ->
-      [CudfAdd.encode (aux name arch)]
+  | (name, None) -> [CudfAdd.encode (aux name arch)]
   | (name, Some ("any" | "native")) ->
       List.map (fun a -> CudfAdd.encode (name ^ ":" ^ a)) archs
-  | (name, Some a) ->
-      [CudfAdd.encode (name ^ ":" ^ a)]
+  | (name, Some a) -> [CudfAdd.encode (name ^ ":" ^ a)]
 
 let loadl tables ?arch ?(archs = []) l =
   List.flatten
@@ -203,8 +173,7 @@ let loadl tables ?arch ?(archs = []) l =
          List.map
            (fun encname ->
              match pefcudf_constr constr with
-             | None ->
-                 (encname, None)
+             | None -> (encname, None)
              | Some (op, v) ->
                  (encname, Some (op, get_cudf_version tables (name, v))))
            (encode_vpkgname ?arch ~archs vpkgname))
@@ -217,12 +186,10 @@ let loadlp tables ?arch ?(archs = []) l =
          List.map
            (fun encname ->
              match pefcudf_constr constr with
-             | None ->
-                 (encname, None)
+             | None -> (encname, None)
              | Some (`Eq, v) ->
                  (encname, Some (`Eq, get_cudf_version tables (name, v)))
-             | _ ->
-                 assert false)
+             | _ -> assert false)
            (encode_vpkgname ?arch ~archs vpkgname))
        l)
 
@@ -269,14 +236,13 @@ let add_extra extras tables pkg =
   @ l
 
 let tocudf tables ?(extras = []) ?(extrasfun = fun _ _ -> []) pkg =
-  {
-    Cudf.default_package with
+  { Cudf.default_package with
     Cudf.package = CudfAdd.encode pkg#name;
     Cudf.version = get_cudf_version tables (pkg#name, pkg#version);
     Cudf.depends = loadll tables pkg#depends;
     Cudf.conflicts = loadlc tables pkg#conflicts;
     Cudf.provides = loadlp tables pkg#provides;
-    Cudf.pkg_extra = add_extra extras tables pkg @ extrasfun tables pkg;
+    Cudf.pkg_extra = add_extra extras tables pkg @ extrasfun tables pkg
   }
 
 let load_list compare l =

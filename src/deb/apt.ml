@@ -31,8 +31,7 @@ let parse_inst ch =
       match Pcre.split ~rex:blank_regexp s with
       | status :: name :: version :: _ when status = "ii" ->
           Hashtbl.add h (name, version) ()
-      | _ ->
-          ()
+      | _ -> ()
     done ;
     h
   with End_of_file -> h
@@ -54,10 +53,8 @@ let parse_inst_from_file file =
 (* parse the a popcon file *)
 let parse_popcon s =
   match Pcre.split ~rex:blank_regexp s with
-  | rank :: name :: inst :: _ ->
-      (int_of_string rank, name, int_of_string inst)
-  | _ ->
-      fatal "Parse error %s\n" s
+  | rank :: name :: inst :: _ -> (int_of_string rank, name, int_of_string inst)
+  | _ -> fatal "Parse error %s\n" s
 
 (*****************************************************)
 
@@ -87,10 +84,8 @@ let parse_req label s =
 let parse_pkg_req suite s =
   let (r, ((n, a), c), s) = parse_req "apt req suite" s in
   match suite with
-  | None ->
-      (r, ((n, a), c), s)
-  | Some suite ->
-      (r, ((n, a), c), Some suite)
+  | None -> (r, ((n, a), c), s)
+  | Some suite -> (r, ((n, a), c), Some suite)
 
 (** parse a string containing an apt-get command line
     @return a data structure containing the request *)
@@ -100,8 +95,7 @@ let parse_request_apt s =
   let suite = ref None in
   (* XXX we parse a lot of options, but we do not handle them ... *)
   let options =
-    [
-      ("-t", Arg.String (fun l -> suite := Some l), "");
+    [ ("-t", Arg.String (fun l -> suite := Some l), "");
       ("-s", Arg.Unit (fun _ -> ()), "");
       ("-y", Arg.Unit (fun _ -> ()), "");
       ("-v", Arg.Unit (fun _ -> ()), "");
@@ -111,30 +105,24 @@ let parse_request_apt s =
       ("--no-install-recommends", Arg.Unit (fun _ -> ()), "");
       ("--install-recommends", Arg.Unit (fun _ -> ()), "");
       ("--no-upgrade", Arg.Unit (fun _ -> ()), "");
-      ("--no-remove", Arg.Unit (fun _ -> ()), "");
-    ]
+      ("--no-remove", Arg.Unit (fun _ -> ()), "") ]
   in
   let reqlist = ref [] in
   let anon s = reqlist := s :: !reqlist in
-  ( try
-      Arg.parse_argv
-        ~current:(ref 0)
-        (Array.of_list (Pcre.split ~rex:blank_regexp s))
-        options
-        anon
-        ""
-    with Arg.Bad s -> fatal "%s" s ) ;
+  (try
+     Arg.parse_argv
+       ~current:(ref 0)
+       (Array.of_list (Pcre.split ~rex:blank_regexp s))
+       options
+       anon
+       ""
+   with Arg.Bad s -> fatal "%s" s) ;
   match List.rev !reqlist with
-  | "install" :: tl ->
-      Install (List.map (parse_pkg_req !suite) tl)
-  | "remove" :: tl ->
-      Remove (List.map (parse_req "apt req remove") tl)
-  | ["upgrade"] ->
-      Upgrade !suite
-  | ["dist-upgrade"] ->
-      DistUpgrade !suite
-  | _ ->
-      fatal "Bad apt request '%s'" s
+  | "install" :: tl -> Install (List.map (parse_pkg_req !suite) tl)
+  | "remove" :: tl -> Remove (List.map (parse_req "apt req remove") tl)
+  | ["upgrade"] -> Upgrade !suite
+  | ["dist-upgrade"] -> DistUpgrade !suite
+  | _ -> fatal "Bad apt request '%s'" s
 
 let parse_request_aptitude s =
   if not (String.exists s "aptitude") then fatal "Not a valid aptitude command" ;
@@ -142,45 +130,38 @@ let parse_request_aptitude s =
   let suite = ref None in
   (* XXX we parse a lot of options, but we do not handle them ... *)
   let options =
-    [
-      ("-t", Arg.String (fun l -> suite := Some l), "");
+    [ ("-t", Arg.String (fun l -> suite := Some l), "");
       (* default suite *)
-        ("-s", Arg.Unit (fun _ -> ()), "");
+      ("-s", Arg.Unit (fun _ -> ()), "");
       ("-y", Arg.Unit (fun _ -> ()), "");
       ("-v", Arg.Unit (fun _ -> ()), "");
       ("--full-resolver", Arg.Unit (fun _ -> ()), "");
       ("--safe-resolver", Arg.Unit (fun _ -> ()), "");
       ("-f", Arg.Unit (fun _ -> ()), "");
       (* fix-broken *)
-        ("-r", Arg.Unit (fun _ -> ()), "");
+      ("-r", Arg.Unit (fun _ -> ()), "");
       (* with-reccomends *)
-        ("--with-recommends", Arg.Unit (fun _ -> ()), "");
+      ("--with-recommends", Arg.Unit (fun _ -> ()), "");
       ("-R", Arg.Unit (fun _ -> ()), "");
       (* without-reccomends *)
-        ("--without-recommends", Arg.Unit (fun _ -> ()), "");
-    ]
+      ("--without-recommends", Arg.Unit (fun _ -> ()), "") ]
   in
   let reqlist = ref [] in
   let anon s = reqlist := s :: !reqlist in
-  ( try
-      Arg.parse_argv
-        ~current:(ref 0)
-        (Array.of_list (Pcre.split ~rex:blank_regexp s))
-        options
-        anon
-        ""
-    with Arg.Bad s -> fatal "%s" s ) ;
+  (try
+     Arg.parse_argv
+       ~current:(ref 0)
+       (Array.of_list (Pcre.split ~rex:blank_regexp s))
+       options
+       anon
+       ""
+   with Arg.Bad s -> fatal "%s" s) ;
   match List.rev !reqlist with
-  | "install" :: tl ->
-      Install (List.map (parse_pkg_req !suite) tl)
-  | "remove" :: tl ->
-      Remove (List.map (parse_req "apt req remove") tl)
-  | ["upgrade"] | ["safe-upgrade"] | ["dist-upgrade"] ->
-      Upgrade !suite
-  | ["full-upgrade"] ->
-      DistUpgrade !suite
-  | _ ->
-      fatal "Bad aptitude request '%s'" s
+  | "install" :: tl -> Install (List.map (parse_pkg_req !suite) tl)
+  | "remove" :: tl -> Remove (List.map (parse_req "apt req remove") tl)
+  | ["upgrade"] | ["safe-upgrade"] | ["dist-upgrade"] -> Upgrade !suite
+  | ["full-upgrade"] -> DistUpgrade !suite
+  | _ -> fatal "Bad aptitude request '%s'" s
 
 (*****************************************************)
 
@@ -196,11 +177,8 @@ module Pref = struct
 
   type pin_priority_t = int
 
-  type apt_preferences = {
-    package : package_t;
-    pin : pin_t;
-    pin_priority : pin_priority_t;
-  }
+  type apt_preferences =
+    { package : package_t; pin : pin_t; pin_priority : pin_priority_t }
 end
 
 let comma_regexp = Pcre.regexp "[ \t]*,[ \t]*"
@@ -215,14 +193,10 @@ let parse_pref_labels s =
   List.map
     (fun s' ->
       match Pcre.split ~rex:eq_regexp s' with
-      | [v] when Pcre.pmatch ~rex:di_regexp v ->
-          ("v", v)
-      | [v] when Pcre.pmatch ~rex:al_regexp v ->
-          ("a", v)
-      | [l; v] ->
-          (l, v)
-      | _ ->
-          fatal "To many '=' in label %s" s)
+      | [v] when Pcre.pmatch ~rex:di_regexp v -> ("v", v)
+      | [v] when Pcre.pmatch ~rex:al_regexp v -> ("a", v)
+      | [l; v] -> (l, v)
+      | _ -> fatal "To many '=' in label %s" s)
     (Pcre.split ~rex:comma_regexp s)
 
 let general_regexp = Pcre.regexp "^[ \t]*[*][ \t]*$"
@@ -241,17 +215,13 @@ let parse_pin (_, (_, s)) =
     match Pcre.get_substring substrings 1 with
     | "release" ->
         Pref.Release (parse_pref_labels (Pcre.get_substring substrings 2))
-    | "version" ->
-        Pref.Version (Pcre.get_substring substrings 2)
-    | "origin" ->
-        Pref.Origin (Pcre.get_substring substrings 2)
-    | s ->
-        fatal "Unknown pin type %s" s
+    | "version" -> Pref.Version (Pcre.get_substring substrings 2)
+    | "origin" -> Pref.Origin (Pcre.get_substring substrings 2)
+    | s -> fatal "Unknown pin type %s" s
   with Not_found -> fatal "Unknown pin format %s" s
 
 let parse_preferences_stanza par =
-  {
-    Pref.package =
+  { Pref.package =
       Dose_pef.Packages.parse_s ~required:true parse_pref_package "Package" par;
     pin = Dose_pef.Packages.parse_s ~required:true parse_pin "Pin" par;
     pin_priority =
@@ -259,15 +229,14 @@ let parse_preferences_stanza par =
         ~required:true
         Dose_pef.Packages.parse_int
         "Pin-Priority"
-        par;
+        par
   }
 
 let rec preferences_parser stanza_parser acc p =
   match
     Format822_parser.stanza_822 Format822_lexer.token_822 p.Format822.lexbuf
   with
-  | None ->
-      acc
+  | None -> acc
   | Some stanza ->
       let st = stanza_parser stanza in
       preferences_parser stanza_parser (st :: acc) p

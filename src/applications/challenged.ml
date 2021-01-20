@@ -101,12 +101,11 @@ let exclude pkgset pl =
   CudfAdd.Cudf_set.elements (CudfAdd.Cudf_set.diff pkgset sl)
 
 let dummy pkg number version =
-  {
-    Cudf.default_package with
+  { Cudf.default_package with
     Cudf.package = pkg.Cudf.package;
     version;
     provides = pkg.Cudf.provides;
-    pkg_extra = [("number", `String number)];
+    pkg_extra = [("number", `String number)]
   }
 
 let upgrade tables pkgset universe broken migrationlist =
@@ -118,12 +117,9 @@ let upgrade tables pkgset universe broken migrationlist =
         let orig = getv pkg#version in
         let newv =
           match target with
-          | `Eq v ->
-              getv v
-          | `Hi v ->
-              getv v + 1
-          | `Lo v | `In (_, v) ->
-              getv v - 1
+          | `Eq v -> getv v
+          | `Hi v -> getv v + 1
+          | `Lo v | `In (_, v) -> getv v - 1
         in
         let p = Cudf.lookup_package universe (name, orig) in
         let number = Dose_debian.Evolution.string_of_range target in
@@ -154,38 +150,25 @@ let add h k v =
 
 let evalsel getv target constr =
   let evalsel v = function
-    | (`Eq, w) ->
-        v = getv w
-    | (`Geq, w) ->
-        v >= getv w
-    | (`Leq, w) ->
-        v <= getv w
-    | (`Gt, w) ->
-        v > getv w
-    | (`Lt, w) ->
-        v < getv w
-    | (`Neq, w) ->
-        v <> getv w
+    | (`Eq, w) -> v = getv w
+    | (`Geq, w) -> v >= getv w
+    | (`Leq, w) -> v <= getv w
+    | (`Gt, w) -> v > getv w
+    | (`Lt, w) -> v < getv w
+    | (`Neq, w) -> v <> getv w
   in
   match target with
-  | `Hi v ->
-      evalsel (getv v + 1) constr
-  | `Lo v ->
-      evalsel (getv v - 1) constr
-  | `Eq v ->
-      evalsel (getv v) constr
-  | `In (_, v2) ->
-      evalsel (getv v2 - 1) constr
+  | `Hi v -> evalsel (getv v + 1) constr
+  | `Lo v -> evalsel (getv v - 1) constr
+  | `Eq v -> evalsel (getv v) constr
+  | `In (_, v2) -> evalsel (getv v2 - 1) constr
 
 let strip v = Version.compose (Version.strip_epoch v)
 
 let version_of_target ?(strip = fun x -> x) getv = function
-  | `Eq v ->
-      getv (strip v)
-  | `Hi v ->
-      getv (strip v) + 1
-  | `Lo v | `In (_, v) ->
-      getv (strip v) - 1
+  | `Eq v -> getv (strip v)
+  | `Hi v -> getv (strip v) + 1
+  | `Lo v | `In (_, v) -> getv (strip v) - 1
 
 let lesser_or_equal getv target equivs v =
   let v_le_target =
@@ -290,10 +273,8 @@ let challenged ?(failure = true) ?(explain = false) ?(minimal = true)
     let map f l =
       let ncores = OptParse.Opt.get Options.ncores in
       match OptParse.Opt.opt Options.chunksize with
-      | None ->
-          Parmap.parmap ~ncores f (Parmap.L l)
-      | Some chunksize ->
-          Parmap.parmap ~ncores ~chunksize f (Parmap.L l)
+      | None -> Parmap.parmap ~ncores f (Parmap.L l)
+      | Some chunksize -> Parmap.parmap ~ncores ~chunksize f (Parmap.L l)
     in
     map
       (fun ((sn, sv, version), (cluster, vl, constr)) ->
@@ -310,9 +291,9 @@ let challenged ?(failure = true) ?(explain = false) ?(minimal = true)
              " ; "
              (List.map (fun (_, v) -> Printf.sprintf "%s" v) constr)) ;
         (* compute discriminants of vl
-         We use ~bottom:true to include in the discriminants a representative
-         of the versions below the smalles element of vl
-       *)
+           We use ~bottom:true to include in the discriminants a representative
+           of the versions below the smalles element of vl
+        *)
         let discr =
           Dose_debian.Evolution.discriminant
             ~bottom:true
@@ -321,29 +302,27 @@ let challenged ?(failure = true) ?(explain = false) ?(minimal = true)
             constr
         in
         debug "Discriminants: %d" (List.length discr) ;
-        ( if print_cluster then
-          let pp_item fmt pkg =
-            let pp_io_property fmt (n, s) =
-              Format.fprintf fmt "%s: %s@," n s
-            in
-            Cudf_printer.pp_package_gen ~pp_property:pp_io_property fmt pkg
-          in
-          let pp_list = Diagnostic.pp_list pp_item in
-          let cudf_cluster =
-            List.map
-              (fun pkg ->
-                let name = CudfAdd.encode pkg#name in
-                let (pn, pv) = (name, getv pkg#version) in
-                Cudf.lookup_package universe (pn, pv))
-              cluster
-          in
-          Format.printf "@[<v 1>clusters:@,%a@]@," pp_list cudf_cluster ) ;
+        (if print_cluster then
+         let pp_item fmt pkg =
+           let pp_io_property fmt (n, s) = Format.fprintf fmt "%s: %s@," n s in
+           Cudf_printer.pp_package_gen ~pp_property:pp_io_property fmt pkg
+         in
+         let pp_list = Diagnostic.pp_list pp_item in
+         let cudf_cluster =
+           List.map
+             (fun pkg ->
+               let name = CudfAdd.encode pkg#name in
+               let (pn, pv) = (name, getv pkg#version) in
+               Cudf.lookup_package universe (pn, pv))
+             cluster
+         in
+         Format.printf "@[<v 1>clusters:@,%a@]@," pp_list cudf_cluster) ;
         List.iter
           (function
             (* remove this one to show results that are equivalent to do nothing *)
             | (target, equiv)
-              when (not downgrades)
-                   && lesser_or_equal getv target equiv version ->
+              when (not downgrades) && lesser_or_equal getv target equiv version
+              ->
                 debug
                   "Target: %s"
                   (Dose_debian.Evolution.string_of_range target) ;
@@ -432,11 +411,6 @@ let main () =
 ;;
 StdUtils.if_application
   ~alternatives:
-    [
-      "dose-challenged";
-      "dose3-challenged";
-      "edos-challenged";
-      "deb-challenged";
-    ]
+    ["dose-challenged"; "dose3-challenged"; "edos-challenged"; "deb-challenged"]
   "challenged"
   main

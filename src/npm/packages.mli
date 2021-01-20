@@ -1,11 +1,11 @@
 open Dose_common
 
-type request = {
-  install : Dose_pef.Packages_types.vpkg list;
-  remove : Dose_pef.Packages_types.vpkg list;
-  upgrade : Dose_pef.Packages_types.vpkg list;
-  preferences : string;
-}
+type request =
+  { install : Dose_pef.Packages_types.vpkg list;
+    remove : Dose_pef.Packages_types.vpkg list;
+    upgrade : Dose_pef.Packages_types.vpkg list;
+    preferences : string
+  }
 
 val default_request : request
 
@@ -23,8 +23,9 @@ class package :
   -> ?depends:string * Dose_pef.Packages_types.vpkgformula option
   -> ?conflicts:string * Dose_pef.Packages_types.vpkglist option
   -> ?provides:string * Dose_pef.Packages_types.vpkglist option
-  -> ?extras:(string * Dose_pef.Packages.parse_extras_f option) list
-             * (string * string) list option
+  -> ?extras:
+       (string * Dose_pef.Packages.parse_extras_f option) list
+       * (string * string) list option
   -> Format822.stanza
   -> object ('a)
        method name : Dose_pef.Packages_types.name

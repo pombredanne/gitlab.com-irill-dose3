@@ -111,10 +111,9 @@ let strongconflicts univ =
     if not (IG.mem_edge cache p q) then (
       IG.add_edge cache p q ;
       match Depsolver_int.solve solver ~explain:true [p; q] with
-      | Diagnostic.SuccessInt _ ->
-          ()
+      | Diagnostic.SuccessInt _ -> ()
       | Diagnostic.FailureInt f ->
-          CG.add_edge_e stronglist (p, (x, y, Other (f ())), q) )
+          CG.add_edge_e stronglist (p, (x, y, Other (f ())), q))
   in
   let strongraph = CG.create () in
   Util.Progress.set_total localbar conflict_size ;
@@ -152,7 +151,7 @@ let strongconflicts univ =
               (fun q ->
                 if p <> q && not (IG.mem_edge cache p q) then (
                   IG.add_edge cache p q ;
-                  CG.add_edge_e strongraph (p, (x, y, Conjunctive), q) ))
+                  CG.add_edge_e strongraph (p, (x, y, Conjunctive), q)))
               (y :: SG.pred cg y))
           (x :: SG.pred cg x) ;
         (* unless :
@@ -175,7 +174,7 @@ let strongconflicts univ =
           try_add_edge strongraph p x x y ;
           incr donei ;
           try_add_edge strongraph p y x y ;
-          incr donei )
+          incr donei)
         else if triangle reverse xpred ypred common then
           debug
             "debconf triangle %s - %s"
@@ -192,7 +191,7 @@ let strongconflicts univ =
                 (S.diff b (to_set (IG.succ cache p))))
             a ;
         debug "\n | tuple examined %d" !donei ;
-        total := !total + !donei ))
+        total := !total + !donei))
     ex ;
   Util.Progress.reset localbar ;
   debug " total tuple examined %d" !total ;

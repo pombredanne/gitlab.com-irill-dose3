@@ -52,8 +52,7 @@ let deb_load_list options ?(status = []) ?(raw = false) dll =
   let pkgll =
     List.map
       (List.map (function
-          | Deb p ->
-              p
+          | Deb p -> p
           | DebSrc p ->
               if Option.is_none options.Dose_debian.Debcudf.native then
                 fatal
@@ -68,8 +67,7 @@ let deb_load_list options ?(status = []) ?(raw = false) dll =
                 buildarch
                 hostarch
                 p
-          | _ ->
-              fatal "cannot handle input"))
+          | _ -> fatal "cannot handle input"))
       dll
   in
   let pkgl = List.flatten pkgll in
@@ -118,11 +116,11 @@ let deb_load_list options ?(status = []) ?(raw = false) dll =
                  let srcdep =
                    (srcpkg.Cudf.package, Some (`Eq, srcpkg.Cudf.version))
                  in
-                 {cudfpkg with Cudf.depends = [srcdep] :: cudfpkg.Cudf.depends}
-             | DebSrc _ ->
-                 cudfpkg
-             | _ ->
-                 failwith "impossible"))
+                 { cudfpkg with
+                   Cudf.depends = [srcdep] :: cudfpkg.Cudf.depends
+                 }
+             | DebSrc _ -> cudfpkg
+             | _ -> failwith "impossible"))
         cll
         dll
     else cll
@@ -161,14 +159,12 @@ let opam_load_list ?options file =
   let options =
     match options with
     | None ->
-        {
-          Dose_opam2.Opamcudf.default_options with
+        { Dose_opam2.Opamcudf.default_options with
           Dose_opam2.Opamcudf.switch = request.Dose_opam2.Packages.switch;
           switches = request.Dose_opam2.Packages.switches;
-          profiles = request.Dose_opam2.Packages.profiles;
+          profiles = request.Dose_opam2.Packages.profiles
         }
-    | Some opt ->
-        opt
+    | Some opt -> opt
   in
   let cl =
     List.flatten (List.map (Dose_opam2.Opamcudf.tocudf ~options tables) pkglist)
@@ -218,17 +214,14 @@ let edsp_load_list options file =
       request.Dose_debian.Edsp.architecture
       request.Dose_debian.Edsp.architectures
       options.Dose_debian.Debcudf.native
-      ( match options.Dose_debian.Debcudf.foreign with
-      | [] ->
-          None
-      | l ->
-          Some l )
+      (match options.Dose_debian.Debcudf.foreign with
+      | [] -> None
+      | l -> Some l)
   in
   let options =
-    {
-      options with
+    { options with
       Dose_debian.Debcudf.native = native_arch;
-      Dose_debian.Debcudf.foreign = foreign_archs;
+      Dose_debian.Debcudf.foreign = foreign_archs
     }
   in
   let tables = Dose_debian.Debcudf.init_tables ~options pkglist in
@@ -243,7 +236,7 @@ let edsp_load_list options file =
         let p = Dose_debian.Edsp.tocudf tables ~options pkg in
         if not (Hashtbl.mem univ (p.Cudf.package, p.Cudf.version)) then (
           Hashtbl.add univ (p.Cudf.package, p.Cudf.version) pkg ;
-          Some p )
+          Some p)
         else (
           warning
             "Duplicated package (same version, name and architecture) : \
@@ -251,7 +244,7 @@ let edsp_load_list options file =
             pkg#name
             pkg#version
             pkg#architecture ;
-          None ))
+          None))
       pkglist
   in
   let request =
@@ -289,8 +282,7 @@ let parse_cudf doc =
     let p = Cudf_parser.from_IO_in_channel (Input.open_file doc) in
     Cudf_parser.parse p
   with
-  | Input.File_empty ->
-      (None, [], None)
+  | Input.File_empty -> (None, [], None)
   | Cudf_parser.Parse_error (msg, loc) ->
       fatal
         "Error while parsing CUDF from %s (%s): %s"
@@ -309,8 +301,7 @@ let load_cudf doc =
       let p = Cudf_parser.from_IO_in_channel ch in
       Cudf_parser.load p
     with
-    | Input.File_empty ->
-        (None, Cudf.load_universe [], None)
+    | Input.File_empty -> (None, Cudf.load_universe [], None)
     | Cudf_parser.Parse_error (msg, loc) ->
         fatal
           "Error while parsing CUDF from %s (%s): %s"
@@ -323,19 +314,17 @@ let load_cudf doc =
           doc
           (Printexc.to_string exn)
   in
-  Input.close_ch ch ; l
+  Input.close_ch ch ;
+  l
 
 let cudf_load_list file =
   let (preamble, pkglist, request) =
     match parse_cudf file with
     | (None, pkglist, None) ->
         (Cudf.default_preamble, pkglist, Cudf.default_request)
-    | (None, pkglist, Some req) ->
-        (Cudf.default_preamble, pkglist, req)
-    | (Some p, pkglist, None) ->
-        (p, pkglist, Cudf.default_request)
-    | (Some p, pkglist, Some req) ->
-        (p, pkglist, req)
+    | (None, pkglist, Some req) -> (Cudf.default_preamble, pkglist, req)
+    | (Some p, pkglist, None) -> (p, pkglist, Cudf.default_request)
+    | (Some p, pkglist, Some req) -> (p, pkglist, req)
   in
   let from_cudf (p, i) = (p, None, string_of_int i) in
   let to_cudf (p, v) = (p, int_of_string v) in
@@ -354,10 +343,8 @@ let unpack_l expected l =
     l
 
 let unpack expected = function
-  | (t, (_, _, _, _, f), _) when t = expected ->
-      f
-  | _ ->
-      "cannot handle input"
+  | (t, (_, _, _, _, f), _) when t = expected -> f
+  | _ -> "cannot handle input"
 
 let deb_parse_input options ?(status = []) ?(raw = false) urilist =
   let archs =
@@ -382,8 +369,7 @@ let deb_parse_input options ?(status = []) ?(raw = false) urilist =
                   (fun acc p -> DebSrc p :: acc)
                   acc
                   (Dose_debian.Sources.input_raw ~archs [f])
-            | _ ->
-                fatal "cannot handle input")
+            | _ -> fatal "cannot handle input")
           []
           l)
       urilist
@@ -403,10 +389,8 @@ let pef_parse_input ?compare urilist =
 
 let npm_parse_input urilist =
   match urilist with
-  | [[p]] when unpack `Npm p = "-" ->
-      fatal "no stdin for npm yet"
-  | [[p]] ->
-      npm_load_list (unpack `Npm p)
+  | [[p]] when unpack `Npm p = "-" -> fatal "no stdin for npm yet"
+  | [[p]] -> npm_load_list (unpack `Npm p)
   | l ->
       if List.length (List.flatten l) > 1 then
         warning "more than one npm request file specified on the command line" ;
@@ -415,10 +399,8 @@ let npm_parse_input urilist =
 
 let opam_parse_input ?options urilist =
   match urilist with
-  | [[p]] when unpack `Opam p = "-" ->
-      fatal "no stdin for opam yet"
-  | [[p]] ->
-      opam_load_list ?options (unpack `Opam p)
+  | [[p]] when unpack `Opam p = "-" -> fatal "no stdin for opam yet"
+  | [[p]] -> opam_load_list ?options (unpack `Opam p)
   | l ->
       if List.length (List.flatten l) > 1 then
         warning "more than one opam request file specified on the command line" ;
@@ -437,10 +419,8 @@ let csw_parse_input urilist =
 
 let cudf_parse_input urilist =
   match urilist with
-  | [[p]] when unpack `Cudf p = "-" ->
-      fatal "no stdin for cudf yet"
-  | [[p]] ->
-      cudf_load_list (unpack `Cudf p)
+  | [[p]] when unpack `Cudf p = "-" -> fatal "no stdin for cudf yet"
+  | [[p]] -> cudf_load_list (unpack `Cudf p)
   | l ->
       if List.length (List.flatten l) > 1 then
         warning "more than one cudf specified on the command line" ;
@@ -449,10 +429,8 @@ let cudf_parse_input urilist =
 
 let edsp_parse_input options urilist =
   match urilist with
-  | [[p]] when unpack `Edsp p = "-" ->
-      fatal "no stdin for edsp yet"
-  | [[p]] ->
-      edsp_load_list options (unpack `Edsp p)
+  | [[p]] when unpack `Edsp p = "-" -> fatal "no stdin for edsp yet"
+  | [[p]] -> edsp_load_list options (unpack `Edsp p)
   | l ->
       if List.length (List.flatten l) > 1 then
         warning "more than one cudf specified on the command line" ;
@@ -467,32 +445,22 @@ let edsp_parse_input options urilist =
 let parse_input ?(options = None) ?(raw = false) ?compare urilist =
   let filelist = List.map (List.map Input.parse_uri) urilist in
   match (Input.guess_format urilist, options) with
-  | (`Cudf, None) ->
-      cudf_parse_input filelist
+  | (`Cudf, None) -> cudf_parse_input filelist
   | (`Deb, None) | (`DebSrc, None) ->
       deb_parse_input Dose_debian.Debcudf.default_options ~raw filelist
-  | (`Pef, None) ->
-      pef_parse_input ?compare filelist
+  | (`Pef, None) -> pef_parse_input ?compare filelist
   | (`Deb, Some (StdOptions.Deb opt)) | (`DebSrc, Some (StdOptions.Deb opt)) ->
       deb_parse_input opt ~raw filelist
   (*  |`Edsp, Some (StdOptions.Edsp opt) -> edsp_parse_input opt filelist *)
-  | (`Edsp, _) ->
-      edsp_parse_input Dose_debian.Debcudf.default_options filelist
-  | (`Opam, _) ->
-      opam_parse_input filelist
-  | (`Npm, _) ->
-      npm_parse_input filelist
+  | (`Edsp, _) -> edsp_parse_input Dose_debian.Debcudf.default_options filelist
+  | (`Opam, _) -> opam_parse_input filelist
+  | (`Npm, _) -> npm_parse_input filelist
   (* |`Opam, Some (StdOptions.Opam options) -> opam_parse_input ~options filelist *)
-  | (`Pef, Some (StdOptions.Pef _)) ->
-      pef_parse_input ?compare filelist
-  | (`Csw, None) ->
-      csw_parse_input filelist
-  | (`Hdlist, None) ->
-      fatal "hdlist Not supported."
-  | (`Synthesis, None) ->
-      fatal "synthesis input format not supported."
-  | (s, _) ->
-      fatal "%s Not supported" (Url.scheme_to_string s)
+  | (`Pef, Some (StdOptions.Pef _)) -> pef_parse_input ?compare filelist
+  | (`Csw, None) -> csw_parse_input filelist
+  | (`Hdlist, None) -> fatal "hdlist Not supported."
+  | (`Synthesis, None) -> fatal "synthesis input format not supported."
+  | (s, _) -> fatal "%s Not supported" (Url.scheme_to_string s)
 
 let supported_formats () =
   ["cudf://"; "deb://"; "deb://-"; "eclipse://"; "pef://"]

@@ -30,13 +30,12 @@ let gzip_open_file file =
     ~close:(fun () -> Gzip.close_in ch)
 
 let xz_open_file file =
-  let ch = Unix.open_process_in ("xzcat "^ file) in
+  let ch = Unix.open_process_in ("xzcat " ^ file) in
   let read ch = try input ch with End_of_file -> raise IO.No_more_input in
   IO.create_in
-  ~read:(fun () -> input_char ch)
-  ~input:(read ch)
-  ~close:(fun () -> close_in ch)
-;;
+    ~read:(fun () -> input_char ch)
+    ~input:(read ch)
+    ~close:(fun () -> close_in ch)
 
 let bzip_open_file file =
   (* workaround to avoid segfault :
@@ -70,7 +69,7 @@ let open_file file =
   if not (Sys.file_exists file) then fatal "Input file %s does not exist." file
   else if (Unix.stat file).Unix.st_size = 0 then (
     warning "Input file %s is empty" file ;
-    raise File_empty )
+    raise File_empty)
   else
     let openfun =
       try
@@ -79,45 +78,35 @@ let open_file file =
           match input_byte ch with
           (* gzip magic is 0x1f 0x8b *)
           | 0x1f -> (
-            match input_byte ch with
-            | 0x8b ->
-                gzip_open_file
-            | _ ->
-                std_open_file )
+              match input_byte ch with
+              | 0x8b -> gzip_open_file
+              | _ -> std_open_file)
           (* bz2 magic is "BZh" *)
           | 0x42 -> (
-            match input_byte ch with
-            | 0x5a -> (
               match input_byte ch with
-              | 0x68 ->
-                  bzip_open_file
-              | _ ->
-                  std_open_file )
-            | _ ->
-                std_open_file )
+              | 0x5a -> (
+                  match input_byte ch with
+                  | 0x68 -> bzip_open_file
+                  | _ -> std_open_file)
+              | _ -> std_open_file)
           (* xz magic is 0xfd "7zXZ" *)
           | 0xfd -> (
-            match input_byte ch with
-            | 0x37 -> (
               match input_byte ch with
-              | 0x7a -> (
-                match input_byte ch with
-                | 0x58 -> (
+              | 0x37 -> (
                   match input_byte ch with
-                  | 0x5a ->
-                      xz_open_file
-                  | _ ->
-                      std_open_file )
-                | _ ->
-                    std_open_file )
-              | _ ->
-                  std_open_file )
-            | _ ->
-                std_open_file )
-          | _ ->
-              std_open_file
+                  | 0x7a -> (
+                      match input_byte ch with
+                      | 0x58 -> (
+                          match input_byte ch with
+                          | 0x5a -> xz_open_file
+                          | _ -> std_open_file)
+                      | _ -> std_open_file)
+                  | _ -> std_open_file)
+              | _ -> std_open_file)
+          | _ -> std_open_file
         in
-        close_in ch ; openfun
+        close_in ch ;
+        openfun
       with End_of_file -> std_open_file
     in
     openfun file
@@ -132,5 +121,4 @@ let guess_format urilist =
   | uri :: _ ->
       let (p, _, _) = parse_uri uri in
       p
-  | _ ->
-      fatal "Impossible to guess input format"
+  | _ -> fatal "Impossible to guess input format"

@@ -26,14 +26,10 @@ end)
 
 let parse_multiarch (label, (_, s)) =
   match s with
-  | "None" | "none" | "No" | "no" ->
-      `No
-  | "Allowed" | "allowed" ->
-      `Allowed
-  | "Foreign" | "foreign" ->
-      `Foreign
-  | "Same" | "same" ->
-      `Same
+  | "None" | "none" | "No" | "no" -> `No
+  | "Allowed" | "allowed" -> `Allowed
+  | "Foreign" | "foreign" -> `Foreign
+  | "Same" | "same" -> `Same
   | _ ->
       raise
         (Format822.ParseError ([], label, Printf.sprintf "Wrong value : %s" s))
@@ -57,7 +53,14 @@ class package ?(name = ("Package", None)) ?(version = ("Version", None))
   object
     inherit
       Dose_pef.Packages.package
-        ~name ~version ~depends ~conflicts ~provides ~recommends ~extras par
+        ~name
+        ~version
+        ~depends
+        ~conflicts
+        ~provides
+        ~recommends
+        ~extras
+        par
 
     val architecture : string * Dose_pef.Packages_types.architecture =
       let parse =
@@ -71,8 +74,8 @@ class package ?(name = ("Package", None)) ?(version = ("Version", None))
 
     val source
         : string
-          * ( Dose_pef.Packages_types.name
-            * Dose_pef.Packages_types.version option ) =
+          * (Dose_pef.Packages_types.name
+            * Dose_pef.Packages_types.version option) =
       let parse = Dose_pef.Packages.parse_s ~default:("", None) parse_source in
       Dose_pef.Packages.get_field_value ~parse ~par ~field:source
 
@@ -159,22 +162,15 @@ class package ?(name = ("Package", None)) ?(version = ("Version", None))
     (* this method override the method in the super class *)
     method! pp oc =
       let pp_multiarch = function
-        | `No ->
-            "no"
-        | `Same ->
-            "same"
-        | `Foreign ->
-            "foreign"
-        | `Allowed ->
-            "allowed"
+        | `No -> "no"
+        | `Same -> "same"
+        | `Foreign -> "foreign"
+        | `Allowed -> "allowed"
       in
       let pp_source = function
-        | (source, None) when source <> "" ->
-            source
-        | (source, Some version) ->
-            Printf.sprintf "%s (%s)" source version
-        | _ ->
-            ""
+        | (source, None) when source <> "" -> source
+        | (source, Some version) -> Printf.sprintf "%s (%s)" source version
+        | _ -> ""
       in
       Dose_pef.Printer.pp_string_wl oc name ;
       Dose_pef.Printer.pp_string_wl oc version ;
@@ -334,7 +330,7 @@ let merge status packages =
         Set.empty
         (status @ packages)
     in
-    Set.elements ps )
+    Set.elements ps)
   else packages
 
 let installed_re = Re.Pcre.regexp "[a-z]+[ \t]+[a-z]+[ \t]+installed"
@@ -346,20 +342,16 @@ let is_installed pkg =
 let is_on_hold pkg =
   try
     match String.split (pkg#get_extra "Status") " " with
-    | ("hold", _) ->
-        true
-    | _ ->
-        false
+    | ("hold", _) -> true
+    | _ -> false
   with Not_found -> false
 
 let default_extras =
-  [
-    ("Status", None);
+  [ ("Status", None);
     ("Size", None);
     ("Installed-Size", None);
     ("Multi-Arch", None);
-    ("Filename", None);
-  ]
+    ("Filename", None) ]
 
 (** input_raw [file] : parse a debian Packages file from [file]
     [~archs] determines which which architectures should be considered while

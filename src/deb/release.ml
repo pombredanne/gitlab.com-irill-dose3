@@ -23,27 +23,26 @@ include Util.Logging (struct
   let label = "dose_deb.release"
 end)
 
-type release = {
-  fname : string;
-  origin : string;
-  label : string;
-  suite : string;
-  version : string;
-  codename : string;
-  date : string;
-  architecture : string;
-  component : string;
-  notauto : bool;
-  autoup : bool;
-  description : string;
-  md5sums : (string * string * string) list;
-  sha1 : (string * string * string) list;
-  sha256 : (string * string * string) list;
-}
+type release =
+  { fname : string;
+    origin : string;
+    label : string;
+    suite : string;
+    version : string;
+    codename : string;
+    date : string;
+    architecture : string;
+    component : string;
+    notauto : bool;
+    autoup : bool;
+    description : string;
+    md5sums : (string * string * string) list;
+    sha1 : (string * string * string) list;
+    sha256 : (string * string * string) list
+  }
 
 let parse_release_stanza fname par =
-  {
-    fname = Filename.basename fname;
+  { fname = Filename.basename fname;
     origin =
       Dose_pef.Packages.parse_s
         ~default:""
@@ -112,17 +111,15 @@ let parse_release_stanza fname par =
         par;
     md5sums = [];
     sha1 = [];
-    sha256 = [];
+    sha256 = []
   }
 
 let release_parser stanza_parser fname p =
   match
     Format822_parser.doc_822_sign Format822_lexer.token_822 p.Format822.lexbuf
   with
-  | Some st ->
-      Some (stanza_parser fname st)
-  | None ->
-      None
+  | Some st -> Some (stanza_parser fname st)
+  | None -> None
 
 let parse_release_in fname ic =
   Format822.parse_from_ch (release_parser parse_release_stanza fname) ic

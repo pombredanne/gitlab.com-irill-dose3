@@ -26,16 +26,16 @@ type version = string
 
 type vpkg = string
 
-type package = {
-  name : name;
-  version : version;
-  depends : vpkg list;
-  conflicts : vpkg list;
-  extras : (string * string) list;
-}
+type package =
+  { name : name;
+    version : version;
+    depends : vpkg list;
+    conflicts : vpkg list;
+    extras : (string * string) list
+  }
 
 let default_package =
-  {name = ""; version = ""; depends = []; conflicts = []; extras = []}
+  { name = ""; version = ""; depends = []; conflicts = []; extras = [] }
 
 module Set = Set.Make (struct
   type t = package
@@ -64,10 +64,8 @@ exception Eof
 let parse_paragraph pkg ch =
   let line =
     try IO.read_line ch with
-    | IO.No_more_input ->
-        raise Eof
-    | End_of_file ->
-        assert false
+    | IO.No_more_input -> raise Eof
+    | End_of_file -> assert false
   in
   if ExtString.String.strip line = "" then None
   else if ExtString.String.starts_with line "#" then None
@@ -77,8 +75,8 @@ let parse_paragraph pkg ch =
     ExtString.String.starts_with line "-----BEGIN PGP SIGNED MESSAGE-----"
   then None
   else if ExtString.String.starts_with line "Hash: SHA1" then None
-  else if ExtString.String.starts_with line "-----BEGIN PGP SIGNATURE-----"
-  then raise Eof
+  else if ExtString.String.starts_with line "-----BEGIN PGP SIGNATURE-----" then
+    raise Eof
   else
     let split s = ExtString.String.nsplit s "|" in
     let catcherr a i =
@@ -91,21 +89,18 @@ let parse_paragraph pkg ch =
     Array.iteri (fun i s -> debug "%d : %s" i s) a ;
     *)
     Some
-      {
-        pkg with
+      { pkg with
         name = a.(2);
         version = List.hd (Pcre.split ~rex:(Pcre.regexp ",") a.(1));
         depends = catcherr a 6;
-        conflicts = catcherr a 8;
+        conflicts = catcherr a 8
       }
 
 let rec parse_packages_rec acc ch =
   try
     match parse_paragraph default_package ch with
-    | None ->
-        parse_packages_rec acc ch
-    | Some par ->
-        parse_packages_rec (par :: acc) ch
+    | None -> parse_packages_rec acc ch
+    | Some par -> parse_packages_rec (par :: acc) ch
   with Eof -> acc
 
 let parse_packages_in _f ch = parse_packages_rec [] ch
@@ -114,7 +109,8 @@ let parse_packages _f filename =
   try
     let ch = Input.open_file filename in
     let l = parse_packages_rec [] ch in
-    Input.close_ch ch ; l
+    Input.close_ch ch ;
+    l
   with Input.File_empty -> []
 
 let input_raw files = input_raw_priv parse_packages files

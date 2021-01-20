@@ -84,12 +84,10 @@ module Options = struct
     List.fold_left
       (fun acc e -> List.remove acc e)
       StdOptions.DistribOptions.default_options
-      [
-        "deb-host-arch";
+      [ "deb-host-arch";
         "deb-drop-b-d-indep";
         "deb-drop-b-d-arch";
-        "deb-profiles";
-      ]
+        "deb-profiles" ]
   in
   StdOptions.DistribOptions.add_debian_options ~default options ;
   StdOptions.DistribOptions.add_option
@@ -120,29 +118,28 @@ let main () =
   StdDebug.all_quiet (OptParse.Opt.get Options.quiet) ;
   let options = Options.set_deb_options () in
   let (fg, bg) = Options.parse_cmdline (`Deb, false) posargs in
-  ( if
-    ( OptParse.Opt.is_set Options.tupletable
-    || OptParse.Opt.is_set Options.cputable )
-    && OptParse.Opt.is_set Options.sources
+  (if
+   (OptParse.Opt.is_set Options.tupletable
+   || OptParse.Opt.is_set Options.cputable)
+   && OptParse.Opt.is_set Options.sources
   then
-    let ttfile =
-      if OptParse.Opt.is_set Options.tupletable then
-        Some (OptParse.Opt.get Options.tupletable)
-      else None
-    in
-    let ctfile =
-      if OptParse.Opt.is_set Options.cputable then
-        Some (OptParse.Opt.get Options.cputable)
-      else None
-    in
-    Architecture.read_tupletable ~ttfile ~ctfile () ) ;
+   let ttfile =
+     if OptParse.Opt.is_set Options.tupletable then
+       Some (OptParse.Opt.get Options.tupletable)
+     else None
+   in
+   let ctfile =
+     if OptParse.Opt.is_set Options.cputable then
+       Some (OptParse.Opt.get Options.cputable)
+     else None
+   in
+   Architecture.read_tupletable ~ttfile ~ctfile ()) ;
   let cudftodeb_table = Hashtbl.create 30000 in
   let cudftosrc_table = Hashtbl.create 30000 in
   let deb_load_list options ?(status = []) sources urilist =
     let native = Option.get options.Dose_debian.Debcudf.native in
     let archs =
-      if native <> "" then native :: options.Dose_debian.Debcudf.foreign
-      else []
+      if native <> "" then native :: options.Dose_debian.Debcudf.foreign else []
     in
     let dll =
       List.map
@@ -151,8 +148,7 @@ let main () =
     in
     let pkglist = List.flatten dll in
     let pkglist =
-      if status = [] then pkglist
-      else Dose_debian.Packages.merge status pkglist
+      if status = [] then pkglist else Dose_debian.Packages.merge status pkglist
     in
     let origsourcelist =
       if not (Option.is_none sources) then
@@ -170,12 +166,8 @@ let main () =
           origsourcelist
       else []
     in
-    let tables =
-      Dose_debian.Debcudf.init_tables ~options (srclist @ pkglist)
-    in
-    let from_cudf (p, i) =
-      Dose_debian.Debcudf.get_real_version tables (p, i)
-    in
+    let tables = Dose_debian.Debcudf.init_tables ~options (srclist @ pkglist) in
+    let from_cudf (p, i) = Dose_debian.Debcudf.get_real_version tables (p, i) in
     let to_cudf (p, v) =
       (p, Dose_debian.Debcudf.get_cudf_version tables (p, v))
     in
@@ -194,9 +186,7 @@ let main () =
         (fun l ->
           List.map
             (fun debpkg ->
-              let cudfpkg =
-                Dose_debian.Debcudf.tocudf tables ~options debpkg
-              in
+              let cudfpkg = Dose_debian.Debcudf.tocudf tables ~options debpkg in
               let id = (cudfpkg.Cudf.package, cudfpkg.Cudf.version) in
               Hashtbl.add cudftodeb_table id debpkg ;
               cudfpkg)
@@ -231,11 +221,10 @@ let main () =
     info "Dumping Cudf file" ;
     Cudf_printer.pp_preamble oc Debcudf.preamble ;
     Printf.fprintf oc "\n" ;
-    Cudf_printer.pp_universe oc universe ) ;
+    Cudf_printer.pp_universe oc universe) ;
   let checklist =
     if OptParse.Opt.is_set Options.checkonly then (
-      info
-        "--checkonly specified, consider all packages as background packages" ;
+      info "--checkonly specified, consider all packages as background packages" ;
       List.flatten
         (List.map
            (fun ((n, a), c) ->
@@ -243,7 +232,7 @@ let main () =
                Dose_pef.Pefcudf.pefvpkg to_cudf ((n, a), c)
              in
              Cudf.lookup_packages ~filter universe name)
-           (OptParse.Opt.get Options.checkonly)) )
+           (OptParse.Opt.get Options.checkonly)))
     else fg_pkglist
   in
   let pp = CudfAdd.pp from_cudf in
@@ -269,15 +258,15 @@ let main () =
   let exitcode =
     if Diagnostic.is_solution result then (
       let is = Diagnostic.get_installationset result in
-      ( if Option.is_none sources then
-        List.iter
-          (fun cudfpkg ->
-            try
-              let id = (cudfpkg.Cudf.package, cudfpkg.Cudf.version) in
-              let debpkg = Hashtbl.find cudftodeb_table id in
-              debpkg#pp oc
-            with Not_found -> assert false)
-          is
+      (if Option.is_none sources then
+       List.iter
+         (fun cudfpkg ->
+           try
+             let id = (cudfpkg.Cudf.package, cudfpkg.Cudf.version) in
+             let debpkg = Hashtbl.find cudftodeb_table id in
+             debpkg#pp oc
+           with Not_found -> assert false)
+         is
       else
         let l =
           List.unique
@@ -288,8 +277,12 @@ let main () =
                  Hashtbl.find cudftosrc_table id)
                is)
         in
-        List.iter (fun pkg -> pkg#pp oc ; Printf.fprintf oc "\n") l ) ;
-      0 (* exit code 0 . All packages are installable *) )
+        List.iter
+          (fun pkg ->
+            pkg#pp oc ;
+            Printf.fprintf oc "\n")
+          l) ;
+      0 (* exit code 0 . All packages are installable *))
     else (
       if failure then (
         Diagnostic.pp_out_version fmt ;
@@ -304,8 +297,8 @@ let main () =
         in
         Format.fprintf fmt "background-packages: %d@." nb ;
         Format.fprintf fmt "foreground-packages: %d@." nf ;
-        Format.fprintf fmt "total-packages: %d@." universe_size ) ;
-      1 (* at least one package is not installable *) )
+        Format.fprintf fmt "total-packages: %d@." universe_size) ;
+      1 (* at least one package is not installable *))
   in
   exitcode
 

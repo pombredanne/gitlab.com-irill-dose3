@@ -49,10 +49,7 @@ module type T = sig
       variables to consider
   *)
   val initialize_problem :
-    ?print_var:(Format.formatter -> int -> unit) ->
-    ?buffer:bool ->
-    int ->
-    state
+    ?print_var:(Format.formatter -> int -> unit) -> ?buffer:bool -> int -> state
 
   (** provide a deep copy of the current state of the solver *)
   val copy : state -> state

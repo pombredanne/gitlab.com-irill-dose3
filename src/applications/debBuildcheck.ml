@@ -156,21 +156,21 @@ let main () =
                Dose_pef.Packages.assoc "extra-source-only" par ))
       with Not_found -> true
   in
-  ( if
-    OptParse.Opt.is_set Options.tupletable
-    || OptParse.Opt.is_set Options.cputable
+  (if
+   OptParse.Opt.is_set Options.tupletable
+   || OptParse.Opt.is_set Options.cputable
   then
-    let ttfile =
-      if OptParse.Opt.is_set Options.tupletable then
-        Some (OptParse.Opt.get Options.tupletable)
-      else None
-    in
-    let ctfile =
-      if OptParse.Opt.is_set Options.cputable then
-        Some (OptParse.Opt.get Options.cputable)
-      else None
-    in
-    Architecture.read_tupletable ~ttfile ~ctfile () ) ;
+   let ttfile =
+     if OptParse.Opt.is_set Options.tupletable then
+       Some (OptParse.Opt.get Options.tupletable)
+     else None
+   in
+   let ctfile =
+     if OptParse.Opt.is_set Options.cputable then
+       Some (OptParse.Opt.get Options.cputable)
+     else None
+   in
+   Architecture.read_tupletable ~ttfile ~ctfile ()) ;
   let (pkglist, srclist) =
     match posargs with
     | [] | [_] ->
@@ -178,23 +178,22 @@ let main () =
           "You must provide a list of Debian Packages files and a Debian \
            Sources file"
     | l -> (
-      match List.rev l with
-      | h :: t ->
-          let srclist =
-            StdLoaders.deb_load_source
-              ~dropalternatives
-              ~profiles
-              ~filter:filter_external_sources
-              ~noindep
-              ~noarch
-              buildarch
-              hostarch
-              h
-          in
-          let pkglist = Deb.input_raw t in
-          (pkglist, srclist)
-      | _ ->
-          fatal "An impossible situation occurred ?!#" )
+        match List.rev l with
+        | h :: t ->
+            let srclist =
+              StdLoaders.deb_load_source
+                ~dropalternatives
+                ~profiles
+                ~filter:filter_external_sources
+                ~noindep
+                ~noarch
+                buildarch
+                hostarch
+                h
+            in
+            let pkglist = Deb.input_raw t in
+            (pkglist, srclist)
+        | _ -> fatal "An impossible situation occurred ?!#")
   in
   let tables = Debcudf.init_tables (srclist @ pkglist) in
   let global_constraints = Dose_debian.Debcudf.get_essential ~options tables in
@@ -215,8 +214,8 @@ let main () =
     List.fold_left
       (fun acc pkg ->
         let pkg =
-          if OptParse.Opt.get Options.maforeign && pkg#architecture = "all"
-          then pkg#set_multiarch `Foreign
+          if OptParse.Opt.get Options.maforeign && pkg#architecture = "all" then
+            pkg#set_multiarch `Foreign
           else pkg
         in
         Debcudf.tocudf ~options tables pkg :: acc)
@@ -290,19 +289,17 @@ let main () =
     info "Dumping Cudf file" ;
     Cudf_printer.pp_preamble oc Debcudf.preamble ;
     Printf.fprintf oc "\n" ;
-    Cudf_printer.pp_universe oc universe ) ;
+    Cudf_printer.pp_universe oc universe) ;
   nbp
 
 ;;
 StdUtils.if_application
   ~alternatives:
-    [
-      "deb-buildcheck";
+    [ "deb-buildcheck";
       "debbuildcheck";
       "dose-builddebcheck";
       "deb-crossbuildcheck";
       "debcrossbuildcheck";
-      "dose-debcrossbuildcheck";
-    ]
+      "dose-debcrossbuildcheck" ]
   "debBuildcheck"
   main

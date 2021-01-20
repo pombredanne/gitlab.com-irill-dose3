@@ -46,20 +46,17 @@ let get_architectures native_edsp foreign_edsp native_opt foreign_opt =
         aux () ;
         (!arch, List.filter (( <> ) (Option.get !arch)) !archs)
         (* EDSP 0.4 + no options *)
-    | ((_, l), (Some a, None)) ->
-        (Some a, l) (* EDSP 0.5 + overrride options *)
+    | ((_, l), (Some a, None)) -> (Some a, l) (* EDSP 0.5 + overrride options *)
     | ((Some a, _), (None, Some l)) ->
         (Some a, l) (* EDSP 0.5 + overrride options *)
     | ((_, _), (Some a, Some l)) ->
         (Some a, l) (* EDSP 0.5 / 0.4 + overrride options *)
-    | ((Some a, l), (None, None)) ->
-        (Some a, l) (* EDSP 0.5 + no options *)
+    | ((Some a, l), (None, None)) -> (Some a, l) (* EDSP 0.5 + no options *)
     | ((None, []), (None, _)) ->
         fatal "Native arch is missing while Foregin archs are specified"
-    | (_, _) ->
-        fatal "Unable to compute native and foreign arch information"
+    | (_, _) -> fatal "Unable to compute native and foreign arch information"
   in
-  ( match (na, fa) with
+  (match (na, fa) with
   | (Some a, l)
     when (native_edsp, foreign_edsp) = (None, [])
          || (native_edsp, foreign_edsp) = (Some a, l) ->
@@ -73,8 +70,7 @@ let get_architectures native_edsp foreign_edsp native_opt foreign_opt =
          Architectures to %s"
         a
         (String.concat "," l)
-  | _ ->
-      fatal "Error Setting Native Architecture" ) ;
+  | _ -> fatal "Error Setting Native Architecture") ;
   (na, fa)
 
 let pp_versions_table fmt (from_cudf, pkglist) =
@@ -117,7 +113,7 @@ let if_application ?(alternatives = []) filename main =
         Printexc.print_backtrace stderr ;
         Printf.eprintf "The applications raised this exception : " ;
         Printf.eprintf "%s\n" (Printexc.to_string exn) ;
-        Stdlib.exit 64 )
+        Stdlib.exit 64)
   else (
     Printf.eprintf
       "you are using %s as a module and not as an executable\n"
@@ -125,4 +121,4 @@ let if_application ?(alternatives = []) filename main =
     Printf.eprintf
       "%s can be run as an exactable if named : %s\n"
       Sys.argv.(0)
-      (ExtString.String.join " , " names) )
+      (ExtString.String.join " , " names))

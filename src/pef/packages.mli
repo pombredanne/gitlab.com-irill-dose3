@@ -126,8 +126,8 @@ class package :
   -> ?conflicts:string * Packages_types.vpkglist option
   -> ?provides:string * Packages_types.vpkglist option
   -> ?recommends:string * Packages_types.vpkgformula option
-  -> ?extras:(string * parse_extras_f option) list
-             * (string * string) list option
+  -> ?extras:
+       (string * parse_extras_f option) list * (string * string) list option
   -> Format822.stanza
   -> object ('a)
        (** {4 Access methods } *)

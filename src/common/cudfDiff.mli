@@ -14,13 +14,13 @@ val make_difference :
   universe:Cudf.universe -> solution:Cudf.universe -> difference
 
 (** The list of packages to install, remove, etc *)
-type summary = {
-  install : Cudf.package list;
-  remove : Cudf.package list;
-  upgrade : (Cudf.package * Cudf.package) list;
-  downgrade : (Cudf.package * Cudf.package) list;
-  notchange : Cudf.package list;
-}
+type summary =
+  { install : Cudf.package list;
+    remove : Cudf.package list;
+    upgrade : (Cudf.package * Cudf.package) list;
+    downgrade : (Cudf.package * Cudf.package) list;
+    notchange : Cudf.package list
+  }
 
 (* Given a cudf universe and difference set returns a global summary of the packages
    to be installed and/or removed *)

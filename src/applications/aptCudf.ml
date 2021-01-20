@@ -59,18 +59,9 @@ module Options = struct
     ~long_name:"conf"
     ~help:"configuration file (default:/etc/apt-cudf.conf)"
     conffile ;
-  add
-    options
-    ~long_name:"dump"
-    ~help:"dump the cudf universe and solution"
-    dump ;
+  add options ~long_name:"dump" ~help:"dump the cudf universe and solution" dump ;
   add options ~long_name:"noop" ~help:"Do nothing" noop ;
-  add
-    options
-    ~short_name:'s'
-    ~long_name:"solver"
-    ~help:"external solver"
-    solver ;
+  add options ~short_name:'s' ~long_name:"solver" ~help:"external solver" solver ;
   add
     options
     ~short_name:'c'
@@ -101,7 +92,7 @@ let doseexit () =
     Format.printf "Error: %s" (OptParse.Opt.get Options.solver) ;
     if OptParse.Opt.is_set Options.criteria_plain then
       Format.printf " \"%s\"" (OptParse.Opt.get Options.criteria_plain) ;
-    Format.printf "@." )
+    Format.printf "@.")
 
 let fatal fmt =
   Printf.kprintf
@@ -113,8 +104,7 @@ let fatal fmt =
 
 let print_progress ?i msg =
   Format.printf "Progress: %s@." (Util.timestamp ()) ;
-  if not (Option.is_none i) then
-    Format.printf "Percentage: %d@." (Option.get i) ;
+  if not (Option.is_none i) then Format.printf "Percentage: %d@." (Option.get i) ;
   if msg <> "" then Format.printf "Message: %s@." msg
 
 let rec input_all_lines acc chan =
@@ -201,8 +191,7 @@ let parse_conf_file fname =
                    let mapl =
                      List.filter_map
                        (function
-                         | ("solver", _) ->
-                             None
+                         | ("solver", _) -> None
                          | (k, v) when x = "*" ->
                              let _loc = Format822.dummy_loc in
                              let field =
@@ -216,15 +205,15 @@ let parse_conf_file fname =
                              in
                              let c = Criteria.parse_criteria field in
                              Some (x, ExtCrit c)
-                         | (k, v) ->
-                             Some (k, PlainCrit v))
+                         | (k, v) -> Some (k, PlainCrit v))
                        l
                    in
                    Some (x, mapl))
                (ExtString.String.nsplit sl ","))
            stanzas)
     in
-    close_in ic ; r
+    close_in ic ;
+    r
   with Cudf_types.Parse_error_822 (msg, _) ->
     fatal "%s" (Format822.error lexbuf msg)
 
@@ -253,7 +242,7 @@ let choose_criteria ~conffile solver request =
         List.iter (fun f -> ignore (List.assoc f c)) critnames ;
         c
       with Not_found ->
-        List.map (fun (k, v) -> (k, ExtCrit v)) Criteria.default_criteria )
+        List.map (fun (k, v) -> (k, ExtCrit v)) Criteria.default_criteria)
   in
   if OptParse.Opt.is_set Options.criteria_plain then
     PlainCrit (OptParse.Opt.get Options.criteria_plain)
@@ -286,34 +275,32 @@ let choose_criteria ~conffile solver request =
 
 let parse_solver_spec filename =
   let (exec, version) = (ref "", ref "") in
-  ( try
-      if Sys.file_exists filename then (
-        let ic = open_in filename in
-        while true do
-          let l = input_line ic in
-          if String.starts_with l "exec: " then
-            exec := String.strip (snd (String.split l " "))
-          else if String.starts_with l "cudf-version: " then
-            Scanf.sscanf l "cudf-version: %s " (fun s -> version := s)
-        done ;
-        close_in ic )
-      else fatal "Solver %s not found" filename
-    with
-  | Sys_error _ ->
-      fatal "cannot parse CUDF solver specification %s" filename
-  | End_of_file ->
-      ()
+  (try
+     if Sys.file_exists filename then (
+       let ic = open_in filename in
+       while true do
+         let l = input_line ic in
+         if String.starts_with l "exec: " then
+           exec := String.strip (snd (String.split l " "))
+         else if String.starts_with l "cudf-version: " then
+           Scanf.sscanf l "cudf-version: %s " (fun s -> version := s)
+       done ;
+       close_in ic)
+     else fatal "Solver %s not found" filename
+   with
+  | Sys_error _ -> fatal "cannot parse CUDF solver specification %s" filename
+  | End_of_file -> ()
   | Scanf.Scan_failure err ->
       fatal
         "parse error while reading CUDF solver specification %s: %s"
         filename
-        err ) ;
+        err) ;
   if !exec = "" || !version = "" then
     fatal "incomplete CUDF solver specification %s" filename ;
   if
     not
-      ( String.exists !exec "$in" && String.exists !exec "$out"
-      && String.exists !exec "$pref" )
+      (String.exists !exec "$in" && String.exists !exec "$out"
+      && String.exists !exec "$pref")
   then
     fatal
       "Incomplete solver specification %s: one or more of $in, $out, $pref is \
@@ -341,10 +328,8 @@ let main () =
   then fatal "--criteria cannot be specified together with --criteria-plain" ;
   let ch =
     match args with
-    | [] ->
-        IO.input_channel stdin
-    | file :: _ ->
-        Input.open_file file
+    | [] -> IO.input_channel stdin
+    | file :: _ -> Input.open_file file
   in
   Util.Timer.start timer1 ;
   let (request, pkglist) = Edsp.input_raw_ch ch in
@@ -357,13 +342,12 @@ let main () =
   in
   let request =
     match apt_get_cmdline with
-    | "" ->
-        request
+    | "" -> request
     | _ ->
         let apt_req = Apt.parse_request_apt apt_get_cmdline in
         Edsp.from_apt_request
           native_arch
-          {request with Edsp.install = []; remove = []}
+          { request with Edsp.install = []; remove = [] }
           apt_req
   in
   Util.Timer.stop timer1 () ;
@@ -373,17 +357,17 @@ let main () =
     else Filename.basename Sys.argv.(0)
   in
   (* Hashtable storing any new cudf fields necessary for the extended count()
-  criteria syntax.
-  mapping from cudf field name to 3-type containing the EDSP fieldname, the
-  regex plain text and the optional compiled regex
+     criteria syntax.
+     mapping from cudf field name to 3-type containing the EDSP fieldname, the
+     regex plain text and the optional compiled regex
 
-  since we have an extended MISC criteria we need to see if it uses the
-  extension to the count criteria and if yes, fill the regexfield hash
-  with the correct values *)
+     since we have an extended MISC criteria we need to see if it uses the
+     extension to the count criteria and if yes, fill the regexfield hash
+     with the correct values *)
   let regexfields = Hashtbl.create 10 in
   let criteria =
     (*let criteria = OptParse.Opt.opt Options.criteria in
-    let criteria_plain = OptParse.Opt.opt Options.criteria_plain in*)
+      let criteria_plain = OptParse.Opt.opt Options.criteria_plain in*)
     let conffile = OptParse.Opt.get Options.conffile in
     match choose_criteria ~conffile solver request with
     | ExtCrit c ->
@@ -393,8 +377,7 @@ let main () =
             try
               (* mapping already exists in hashtable *)
               match Hashtbl.find regexfields cudffieldname with
-              | v when v = hashtblval ->
-                  ()
+              | v when v = hashtblval -> ()
               | (_, plain, r) ->
                   let sep = match r with Some _ -> "~" | None -> "=" in
                   fatal
@@ -405,12 +388,10 @@ let main () =
                     fieldname
                     sep
                     regexstring
-            with Not_found ->
-              Hashtbl.add regexfields cudffieldname hashtblval)
+            with Not_found -> Hashtbl.add regexfields cudffieldname hashtblval)
           c ;
         Criteria.to_string ~solver c
-    | PlainCrit c ->
-        c
+    | PlainCrit c -> c
   in
   (* small hack to avoid another global variable.
    * We set criteria_plain to relect to actual criteria used
@@ -427,10 +408,9 @@ let main () =
     CudfAdd.add_properties Debcudf.preamble l
   in
   let options =
-    {
-      Debcudf.default_options with
+    { Debcudf.default_options with
       Debcudf.native = native_arch;
-      Debcudf.foreign = foreign_archs;
+      Debcudf.foreign = foreign_archs
     }
   in
   let univ = Hashtbl.create ((2 * List.length pkglist) - 1) in
@@ -446,8 +426,7 @@ let main () =
               match
                 try Some (pkg#get_extra edspfield) with Not_found -> None
               with
-              | None ->
-                  acc (* field not found in this edsp package *)
+              | None -> acc (* field not found in this edsp package *)
               | Some fieldvalue -> (
                   let matches =
                     match compiledre with
@@ -456,25 +435,22 @@ let main () =
                     | Some compiledre
                       when Pcre.pmatch ~rex:compiledre fieldvalue ->
                         true (* regex match *)
-                    | _ ->
-                        false
+                    | _ -> false
                   in
                   match matches with
                   | true ->
-                      {
-                        acc with
+                      { acc with
                         Cudf.pkg_extra =
-                          (cudffield, `Int 1) :: acc.Cudf.pkg_extra;
+                          (cudffield, `Int 1) :: acc.Cudf.pkg_extra
                       }
-                  | false ->
-                      acc
-                  (* no match *) ))
+                  | false -> acc
+                  (* no match *)))
             regexfields
             p
         in
         if not (Hashtbl.mem univ (p.Cudf.package, p.Cudf.version)) then (
           Hashtbl.add univ (p.Cudf.package, p.Cudf.version) pkg ;
-          Some p )
+          Some p)
         else (
           warning
             "Duplicated package (same version, name and architecture) : \
@@ -482,13 +458,12 @@ let main () =
             pkg#name
             pkg#version
             pkg#architecture ;
-          None ))
+          None))
       pkglist
   in
   let universe =
     try Cudf.load_universe cudfpkglist
-    with Cudf.Constraint_violation s ->
-      fatal "(CUDF) Malformed universe %s" s
+    with Cudf.Constraint_violation s -> fatal "(CUDF) Malformed universe %s" s
   in
   (*
   let universe =
@@ -514,7 +489,7 @@ let main () =
     Cudf_printer.pp_preamble oc default_preamble ;
     Printf.fprintf oc "\n" ;
     Cudf_printer.pp_universe oc universe ;
-    close_out oc ) ;
+    close_out oc) ;
   let cudf_request = Edsp.requesttocudf tables universe request in
   let cudf = (default_preamble, universe, cudf_request) in
   Util.Timer.stop timer2 () ;
@@ -531,19 +506,18 @@ let main () =
     Hashtbl.iter
       (fun k (f, plain, re) ->
         match re with
-        | Some _ ->
-            Printf.fprintf oc "# %s -- %s:~/%s/\n" k f plain
-        | None ->
-            Printf.fprintf oc "# %s -- %s:=/%s/\n" k f plain)
+        | Some _ -> Printf.fprintf oc "# %s -- %s:~/%s/\n" k f plain
+        | None -> Printf.fprintf oc "# %s -- %s:=/%s/\n" k f plain)
       regexfields ;
     Cudf_printer.pp_request oc cudf_request ;
-    close_out oc ) ;
+    close_out oc) ;
   (* do nothing. *)
-  if OptParse.Opt.get Options.noop then (info "Noop & Exit." ; exit 0) ;
+  if OptParse.Opt.get Options.noop then (
+    info "Noop & Exit." ;
+    exit 0) ;
   let check_request cudf =
     let dummy =
-      {
-        Dose_algo.Depsolver.dummy_request with
+      { Dose_algo.Depsolver.dummy_request with
         Cudf.depends =
           List.map
             (fun (_, pkglist) ->
@@ -552,14 +526,12 @@ let main () =
                 pkglist)
             (Debcudf.get_essential tables);
         Cudf.pkg_extra =
-          [
-            ("apt-id", `Int 1);
+          [ ("apt-id", `Int 1);
             ("apt-pin", `Int 500);
             ("architecture", `String "");
             ("type", `String "bin");
             ("number", `String "1");
-            ("name", `String "dummy");
-          ];
+            ("name", `String "dummy") ]
       }
     in
     let explain = false in
@@ -596,8 +568,7 @@ let main () =
   in
   let (_solpre, soluniv) =
     match check_request cudf with
-    | Dose_algo.Depsolver.Error s ->
-        fatal "%s" s
+    | Dose_algo.Depsolver.Error s -> fatal "%s" s
     | Dose_algo.Depsolver.Unsat None ->
         doseexit () ;
         Format.printf
@@ -608,8 +579,7 @@ let main () =
         Format.printf
           "Message: (UNSAT) No Solutions according to the given preferences@." ;
         exit 0
-    | Dose_algo.Depsolver.Sat s ->
-        s
+    | Dose_algo.Depsolver.Sat s -> s
   in
   if OptParse.Opt.get Options.dump then (
     let cudfsol = Filename.temp_file "apt-cudf-solution" ".cudf" in
@@ -618,7 +588,7 @@ let main () =
     Cudf_printer.pp_preamble oc default_preamble ;
     Printf.fprintf oc "\n" ;
     Cudf_printer.pp_universe oc soluniv ;
-    close_out oc ) ;
+    close_out oc) ;
   Util.Timer.start timer3 ;
   let empty = ref true in
   let cache = CudfAdd.Cudf_hashtbl.create 1023 in
@@ -647,7 +617,7 @@ let main () =
           if CudfAdd.Cudf_hashtbl.mem cache pkg then ()
           else (
             CudfAdd.Cudf_hashtbl.add cache pkg () ;
-            Format.printf "Install: %a@." pp_pkg (pkg, univ) ))
+            Format.printf "Install: %a@." pp_pkg (pkg, univ)))
         (CudfAdd.who_provides soluniv (n, c)))
     cudf_request.Cudf.install ;
   CudfAdd.Cudf_set.iter
@@ -679,12 +649,9 @@ let main () =
     if summary.upgrade <> [] then
       Format.printf "Upgraded: %a@." pp_pkg_list_tran (summary.upgrade, univ) ;
     if summary.downgrade <> [] then
-      Format.printf
-        "Downgraded: %a@."
-        pp_pkg_list_tran
-        (summary.downgrade, univ) ;
+      Format.printf "Downgraded: %a@." pp_pkg_list_tran (summary.downgrade, univ) ;
     if summary.notchange <> [] && OptParse.Opt.get Options.verbose >= 1 then
-      Format.printf "UnChanged: %a@." pp_pkg_list (summary.notchange, univ) ) ;
+      Format.printf "UnChanged: %a@." pp_pkg_list (summary.notchange, univ)) ;
   if !empty then print_progress ~i:100 "No packages removed or installed"
 
 ;;

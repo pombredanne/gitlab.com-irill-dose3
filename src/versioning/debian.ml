@@ -57,22 +57,16 @@ let extract_revision x =
    then letters, then anything else *)
 let compare_chars c1 c2 =
   match c1 with
-  | '~' -> (
-    match c2 with '~' -> 0 | _ -> -1 )
+  | '~' -> ( match c2 with '~' -> 0 | _ -> -1)
   | 'a' .. 'z' | 'A' .. 'Z' -> (
-    match c2 with
-    | '~' ->
-        1
-    | 'a' .. 'z' | 'A' .. 'Z' ->
-        Char.compare c1 c2
-    | _ ->
-        -1 )
+      match c2 with
+      | '~' -> 1
+      | 'a' .. 'z' | 'A' .. 'Z' -> Char.compare c1 c2
+      | _ -> -1)
   | _ -> (
-    match c2 with
-    | '~' | 'a' .. 'z' | 'A' .. 'Z' ->
-        1
-    | _ ->
-        Char.compare c1 c2 )
+      match c2 with
+      | '~' | 'a' .. 'z' | 'A' .. 'Z' -> 1
+      | _ -> Char.compare c1 c2)
 
 (* return the first index of x, starting from xi, of a nun-null
  * character in x.  or (length x) in case x contains only 0's starting
@@ -89,16 +83,15 @@ let compare_chunks x y =
     assert (xi <= xl && yi <= yl) ;
     match (xi = xl, yi = yl) with
     (* which of x and y is exhausted? *)
-    | (true, true) ->
-        0
+    | (true, true) -> 0
     | (true, false) ->
         (* if y continues numerically than we have to continue by
-	 * comparing numerically. In this case the x part is
-	 * interpreted as 0 (since empty). If the y part consists
-	 * only of 0's then both parts are equal, otherwise the y
-	 * part is larger. If y continues non-numerically then y is
-	 * larger anyway, so we only have to skip 0's in the y part
-	 * and check whether this exhausts the y part.  *)
+           * comparing numerically. In this case the x part is
+           * interpreted as 0 (since empty). If the y part consists
+           * only of 0's then both parts are equal, otherwise the y
+           * part is larger. If y continues non-numerically then y is
+           * larger anyway, so we only have to skip 0's in the y part
+           * and check whether this exhausts the y part. *)
         let ys = skip_zeros y yi yl in
         if ys = yl then 0 else if y.[ys] = '~' then 1 else -1
     | (false, true) ->
@@ -106,23 +99,23 @@ let compare_chunks x y =
         let xs = skip_zeros x xi xl in
         if xs = xl then 0 else if x.[xs] = '~' then -1 else 1
     | (false, false) -> (
-      (* which of x and y continues numerically? *)
-      match (is_digit x.[xi], is_digit y.[yi]) with
-      | (true, true) ->
-          (* both continue numerically. Skip leading zeros in the
-	     * remaining parts, and then continue by
-	     * comparing numerically. *)
-          compare_numerical (skip_zeros x xi xl) (skip_zeros y yi yl)
-      | (true, false) ->
-          (* '~' is smaller than any numeric part *)
-          if y.[yi] = '~' then 1 else -1
-      | (false, true) ->
-          (* '~' is smaller than any numeric part *)
-          if x.[xi] = '~' then -1 else 1
-      | (false, false) ->
-          (* continue comparing lexically *)
-          let comp = compare_chars x.[xi] y.[yi] in
-          if comp = 0 then loop_lexical (xi + 1) (yi + 1) else comp )
+        (* which of x and y continues numerically? *)
+        match (is_digit x.[xi], is_digit y.[yi]) with
+        | (true, true) ->
+            (* both continue numerically. Skip leading zeros in the
+               * remaining parts, and then continue by
+               * comparing numerically. *)
+            compare_numerical (skip_zeros x xi xl) (skip_zeros y yi yl)
+        | (true, false) ->
+            (* '~' is smaller than any numeric part *)
+            if y.[yi] = '~' then 1 else -1
+        | (false, true) ->
+            (* '~' is smaller than any numeric part *)
+            if x.[xi] = '~' then -1 else 1
+        | (false, false) ->
+            (* continue comparing lexically *)
+            let comp = compare_chars x.[xi] y.[yi] in
+            if comp = 0 then loop_lexical (xi + 1) (yi + 1) else comp)
   and compare_numerical xi yi =
     assert (xi = xl || (xi < xl && x.[xi] <> '0')) ;
     (* leading zeros have been stripped *)
@@ -136,8 +129,8 @@ let compare_chunks x y =
       loop_numerical xi yi yn
     else
       (* if one numerical part is longer than the other we have found the
-	 * answer since leading 0 have been striped when switching
-	 * to numerical comparison.  *)
+         * answer since leading 0 have been striped when switching
+         * to numerical comparison. *)
       comp
   and loop_numerical xi yi yn =
     assert (xi <= xl && yi <= yn && yn <= yl) ;
@@ -145,11 +138,11 @@ let compare_chunks x y =
        of the same length *)
     if yi = yn then
       (* both numerical parts are exhausted, we switch to lexical
-	 comparison *)
+         comparison *)
       loop_lexical xi yi
     else
       (* both numerical parts are not exhausted, we continue comparing
-	 digit by digit *)
+         digit by digit *)
       let comp = Char.compare x.[xi] y.[yi] in
       if comp = 0 then loop_numerical (xi + 1) (yi + 1) yn else comp
   in
@@ -199,16 +192,11 @@ let decompose v =
     NonNative (epoch, upstream_complete, revision, binnmu)
 
 let compose = function
-  | Native ("", upstream, "") ->
-      upstream
-  | Native (epoch, upstream, "") ->
-      epoch ^ ":" ^ upstream
-  | Native ("", upstream, binnmu) ->
-      upstream ^ "+" ^ binnmu
-  | Native (epoch, upstream, binnmu) ->
-      epoch ^ ":" ^ upstream ^ "+" ^ binnmu
-  | NonNative ("", upstream, revision, "") ->
-      upstream ^ "-" ^ revision
+  | Native ("", upstream, "") -> upstream
+  | Native (epoch, upstream, "") -> epoch ^ ":" ^ upstream
+  | Native ("", upstream, binnmu) -> upstream ^ "+" ^ binnmu
+  | Native (epoch, upstream, binnmu) -> epoch ^ ":" ^ upstream ^ "+" ^ binnmu
+  | NonNative ("", upstream, revision, "") -> upstream ^ "-" ^ revision
   | NonNative (epoch, upstream, revision, "") ->
       epoch ^ ":" ^ upstream ^ "-" ^ revision
   | NonNative ("", upstream, revision, binnmu) ->
@@ -218,15 +206,13 @@ let compose = function
 
 let strip_epoch_binnmu v =
   match decompose v with
-  | Native (_, upstream, _) ->
-      Native ("", upstream, "")
+  | Native (_, upstream, _) -> Native ("", upstream, "")
   | NonNative (_, upstream, revision, _) ->
       NonNative ("", upstream, revision, "")
 
 let strip_epoch v =
   match decompose v with
-  | Native (_, upstream, binnmu) ->
-      Native ("", upstream, binnmu)
+  | Native (_, upstream, binnmu) -> Native ("", upstream, binnmu)
   | NonNative (_, upstream, revision, binnmu) ->
       NonNative ("", upstream, revision, binnmu)
 

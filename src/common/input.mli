@@ -46,7 +46,7 @@ val parse_uri :
   string ->
   Url.filetypes
   * (* format *)
-  ( string option
+  (string option
   (* username *)
   * string option
   (* password *)
@@ -54,7 +54,7 @@ val parse_uri :
   (* hostname *)
   * string option
   (* port *)
-  * string )
+  * string)
   * (* db name - or filename *)
   string option
 

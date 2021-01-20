@@ -29,10 +29,8 @@ let lexbuf_wrapper type_parser v =
     match v with
     | (_, (_, package)) ->
         let splited = Pcre.split ~rex:(Pcre.regexp " : ") package in
-        let base64 =
-          Bytes.to_string (Base64.str_encode (List.nth splited 1))
-        in
-        [[(("", None), Some ("=", base64))]] )
+        let base64 = Bytes.to_string (Base64.str_encode (List.nth splited 1)) in
+        [[(("", None), Some ("=", base64))]])
 
 let parse_dependlist v = lexbuf_wrapper Npm_parser.dependlist_top v
 
@@ -40,23 +38,22 @@ let parse_depends v = lexbuf_wrapper Npm_parser.depends_top v
 
 let parse_depend v = lexbuf_wrapper Npm_parser.depend_top v
 
-type request = {
-  install : Dose_pef.Packages_types.vpkg list;
-  remove : Dose_pef.Packages_types.vpkg list;
-  upgrade : Dose_pef.Packages_types.vpkg list;
-  preferences : string;
-}
+type request =
+  { install : Dose_pef.Packages_types.vpkg list;
+    remove : Dose_pef.Packages_types.vpkg list;
+    upgrade : Dose_pef.Packages_types.vpkg list;
+    preferences : string
+  }
 
 let default_request =
-  {install = []; remove = []; upgrade = []; preferences = ""}
+  { install = []; remove = []; upgrade = []; preferences = "" }
 
 let parse_req =
   Dose_pef.Packages.lexbuf_wrapper Dose_pef.Packages_parser.vpkglist_top
 
 let parse_request_stanza par =
   try
-    {
-      install = Dose_pef.Packages.parse_s ~default:[] parse_req "install" par;
+    { install = Dose_pef.Packages.parse_s ~default:[] parse_req "install" par;
       remove = Dose_pef.Packages.parse_s ~default:[] parse_req "remove" par;
       upgrade = Dose_pef.Packages.parse_s ~default:[] parse_req "upgrade" par;
       preferences =
@@ -64,7 +61,7 @@ let parse_request_stanza par =
           ~default:""
           Dose_pef.Packages.parse_string
           "preferences"
-          par;
+          par
     }
   with Format822.ParseError (cl, f, err) ->
     let c = "Parser Error in Preamble" in
@@ -76,7 +73,13 @@ class package ?(name = ("package", None)) ?(version = ("version", None))
   object
     inherit
       Dose_pef.Packages.package
-        ~name ~version ~depends ~conflicts ~provides ~extras par
+        ~name
+        ~version
+        ~depends
+        ~conflicts
+        ~provides
+        ~extras
+        par
 
     method! pp oc =
       Dose_pef.Printer.pp_string_wl oc name ;
@@ -137,17 +140,14 @@ let rec packages_parser ?(request = false) (req, acc) p =
   match
     Format822_parser.stanza_822 Format822_lexer.token_822 p.Format822.lexbuf
   with
-  | None ->
-      (req, acc) (* end of file *)
+  | None -> (req, acc) (* end of file *)
   | Some stanza when request = true ->
       let req = parse_request_stanza stanza in
       packages_parser (req, acc) p
   | Some stanza -> (
-    match parse_package_stanza stanza with
-    | None ->
-        packages_parser (req, acc) p
-    | Some st ->
-        packages_parser (req, st :: acc) p )
+      match parse_package_stanza stanza with
+      | None -> packages_parser (req, acc) p
+      | Some st -> packages_parser (req, st :: acc) p)
 
 let input_raw_in ic =
   Format822.parse_from_ch
@@ -158,17 +158,14 @@ let input_raw file =
   try
     let ch =
       match file with
-      | "-" ->
-          IO.input_channel stdin
-      | _ ->
-          Input.open_file file
+      | "-" -> IO.input_channel stdin
+      | _ -> Input.open_file file
     in
     let l = input_raw_in ch in
     let _ = Input.close_ch ch in
     l
   with
-  | Input.File_empty ->
-      (default_request, [])
+  | Input.File_empty -> (default_request, [])
   | Format822.ParseError (cl, field, errmsg) ->
       fatal
         "Filename %s\n %s\n %s : %s"
