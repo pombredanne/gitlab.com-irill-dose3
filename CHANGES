@@ -1,8 +1,22 @@
+dose3 (6.0.1) UNRELEASED; urgency=low
+  * fix CHANGES entry for 6.0
+  * ocamlgraph >=2.0
 
-dose3 (5.0) UNRELEASED; urgency=low
+ -- Johannes Schauer Marin Rodrigues <josch@mister-muffin.de>  Sat, 23 Jan 2021 11:34:32 +0100
+
+dose3 (6.0) UNRELEASED; urgency=low
  * new build system
  * add gitlab-ci
- * ocamlgraph >=2.0
+ * camlbz2 >=0.7.0
+ * rename opam submodule to opam2
+ * ship testcases
+ * replace dpkg triplettable support by new dpkg tupletable
+ * add --deb-drop-b-d-arch to buildcheck, distcheck and coinstall
+ * support for versioned provides
+ * support mccs in apt-cudf
+ * accept input from xz-compressed files
+ * port Python script from py2 to py3
+ * support M-A:same conflicts with virtual packages
 
  -- Pietro Abate <pietro.abate@nomadic-labs.com>  Tue 19 Jan 2021 10:12:01 PM CET
 
