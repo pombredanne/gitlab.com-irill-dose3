@@ -12,20 +12,34 @@
 
 (rule
  (target Packages_20201226T144309Z_amd64)
- (deps (:p (file Packages_20201226T144309Z_amd64.xz)))
- (action (with-stdout-to %{target} (run unxz --to-stdout %{p}))))
+ (deps
+  (:p
+   (file Packages_20201226T144309Z_amd64.xz)))
+ (action
+  (with-stdout-to
+   %{target}
+   (run unxz --to-stdout %{p}))))
 
 (rule
  (target Packages_20201226T144309Z_amd64_noaspell)
- (deps (:p Packages_20201226T144309Z_amd64))
- (action (with-stdout-to %{target} (run grep-dctrl --not --exact -F Package aspell %{p}))))
+ (deps
+  (:p Packages_20201226T144309Z_amd64))
+ (action
+  (with-stdout-to
+   %{target}
+   (run grep-dctrl --not --exact -F Package aspell %{p}))))
 
 (rule
  (target Packages_20201226T144309Z_amd64_nogrep)
- (deps (:p Packages_20201226T144309Z_amd64))
- (action (with-stdout-to %{target} (run grep-dctrl --not --exact -F Package grep %{p}))))
+ (deps
+  (:p Packages_20201226T144309Z_amd64))
+ (action
+  (with-stdout-to
+   %{target}
+   (run grep-dctrl --not --exact -F Package grep %{p}))))
 
 (rule
  (target debian_20201226T144309Z.cudf)
  (deps debian_20201226T144309Z.cudf.xz)
- (action (run unxz --keep %{deps})))
+ (action
+  (run unxz --keep %{deps})))

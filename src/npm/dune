@@ -5,8 +5,10 @@
  (flags (:standard)))
 
 (ocamllex npm_lexer)
+
 (ocamlyacc npm_parser)
 
 (rule
  (alias runtest)
- (action (run ./tests/tests.exe)))
+ (action
+  (run ./tests/tests.exe)))

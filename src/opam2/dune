@@ -6,4 +6,7 @@
 
 (rule
  (alias runtest)
- (action (chdir ../../ (run ./src/opam2/tests/tests.exe))))
+ (action
+  (chdir
+   ../../
+   (run ./src/opam2/tests/tests.exe))))
