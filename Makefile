@@ -2,8 +2,8 @@
 all: apps man
 
 NAME=dose3
-VERSION=6.0
-
+# make sure that generated tarballs are labeled according to the state of git
+VERSION=$(shell git describe --tags --always --dirty)
 DIST_DIR = $(NAME)-$(VERSION)
 DIST_TARBALL = $(DIST_DIR).tar.gz
 
