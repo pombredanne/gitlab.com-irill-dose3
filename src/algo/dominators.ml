@@ -59,8 +59,7 @@ let dominators_direct ?(relative = None) graph =
             let isq = impactset (graph, q) in
             let dfs = S.diff isq sconsp in
             match relative with
-            | None ->
-                if S.subset dfs isp then G.add_edge domgraph p q
+            | None -> if S.subset dfs isp then G.add_edge domgraph p q
             | Some threshold ->
                 let t =
                   float (S.cardinal (S.diff dfs isp))
@@ -99,7 +98,7 @@ let dominators_tarjan graph =
     "input graph SD : vertex %d - edges %d"
     (G.nb_vertex graph)
     (G.nb_edges graph) ;
-  let start_pkg = {Cudf.default_package with Cudf.package = "START"} in
+  let start_pkg = { Cudf.default_package with Cudf.package = "START" } in
   let graph = G.copy graph in
   (* all cycles are cliques in the strong dependency graph *)
   Util.Timer.start crtimer ;
