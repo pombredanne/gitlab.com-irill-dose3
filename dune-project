@@ -43,7 +43,7 @@
   (camlbz2 (>= 0.7.0))
   (camlzip (>= 1.08))
   (cudf (>= 0.7))
-  (ocamlgraph (>= 1.8.6))
+  (ocamlgraph (>= 2.0.0))
   (re (>= 1.2.2))
   parmap
   (ounit :with-test)
