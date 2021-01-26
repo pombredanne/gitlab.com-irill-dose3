@@ -1,9 +1,6 @@
 (library
  (name dose_npm)
  (public_name dose3.npm)
- (libraries extlib cudf dose3.common dose3.versioning dose3.pef)
- (preprocess (action (run
-  %{bin:cppo} -V OCAML:%{ocaml_version} -D "OCAMLGRAPHVERSION 186" %{input-file})))
  (flags (:standard)))
 
 (ocamllex npm_lexer)
