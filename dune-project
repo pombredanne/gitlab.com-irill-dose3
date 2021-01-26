@@ -36,9 +36,10 @@
   - dose-deb-coinstall, a Debian-specific tool for checking whether a set of
     packages can be installed all together.")
  (depends
-  (dune (and :build (>= 2.7.1)))
+  (dune (>= 2.7.1))
   (cppo (and :build (>= 1.6.6)))
-  (extlib (and (>= 1.7.6) (<= 1.7.7)))
+  (extlib (>= 1.7.8))
+  (base64 (>= 3.1.0))
   (camlbz2 (>= 0.7.0))
   (camlzip (>= 1.08))
   (cudf (>= 0.7))
