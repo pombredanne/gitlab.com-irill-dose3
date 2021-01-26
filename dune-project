@@ -37,7 +37,6 @@
     packages can be installed all together.")
  (depends
   (dune (>= 2.7.1))
-  (cppo (and :build (>= 1.6.6)))
   (extlib (>= 1.7.8))
   (base64 (>= 3.1.0))
   (camlbz2 (>= 0.7.0))
