@@ -34,6 +34,8 @@ build:
         pandoc
         perl
         pkg-config
+        python3
+        python3-yaml
         zlib1g-dev
     - opam init
     - opam remote add opam http://opam.ocaml.org
