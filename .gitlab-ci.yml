@@ -51,7 +51,7 @@ build:
     - make test
     - curl -sSL https://raw.githubusercontent.com/python-poetry/poetry/master/get-poetry.py | python3 -
     - source $HOME/.poetry/env
-    - cd doc/rtd && poetry install
+    - env --chdir=doc/rtd poetry install
     - make doc
     - opam clean
 
