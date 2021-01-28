@@ -2,12 +2,12 @@
 ; we choose 2.3 because it's the latest version that doesn't trigger
 ; https://github.com/ocaml/dune/issues/4126
 (name dose3)
-(version 6.0)
+(version 6.0.1)
 (generate_opam_files true)
-(license "LGPL-3+ with OCaml linking exception")
+(license "LGPL-3.0-or-later with OCaml-LGPL-linking-exception")
 (authors "Pietro Abate" "Ralf Treinen" "Jaap Boender" "Johannes Schauer Marin Rodrigues" "Roberto Di Cosmo" "Felipe Garay" "Stefano Zacchiroli" "Jakub Zwolakowski" "Olivier Rosello")
 (maintainers "Pietro Abate" "Johannes Schauer Marin Rodrigues" "Ralf Treinen")
-(source (uri https://gitlab.com/irill/dose3))
+(source (uri git+https://gitlab.com/irill/dose3.git))
 (bug_reports https://gitlab.com/irill/dose3/issues/)
 (homepage http://www.mancoosi.org/software/)
 (documentation "https://irill.gitlab.io/dose3")
