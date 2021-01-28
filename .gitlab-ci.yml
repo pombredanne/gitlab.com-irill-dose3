@@ -48,6 +48,37 @@ build:
     - make test
     - opam clean
 
+# make testing a separate job to make sure that all tests have their
+# dependencies set up correctly. To test for this, we do run a full build
+# before running "make test"
+test:
+  image: ocaml/opam2
+  stage: build
+  script:
+    - sudo apt-get update
+    - sudo apt-get install -y
+        autoconf
+        automake
+        grep-dctrl
+        libbz2-dev
+        libev-dev
+        libgmp-dev
+        libhidapi-dev
+        m4
+        pandoc
+        perl
+        pkg-config
+        python3
+        python3-yaml
+        zlib1g-dev
+    - opam init
+    - opam remote add opam http://opam.ocaml.org
+    - opam remote
+    - opam depext
+    - opam install --with-test --with-doc --deps-only .
+    - make test
+    - opam clean
+
 # make the linting a separate job because:
 #   - installing ocamlformat and dependencies from opam takes 5 minutes
 #   - avoiding to taint the build environment with additional packages

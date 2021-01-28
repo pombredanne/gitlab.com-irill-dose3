@@ -6,6 +6,9 @@
 
 (rule
  (alias runtest)
+ (deps ../../tests/cudf/legacy.cudf
+   ../../tests/DebianPackages/debian_20201226T144309Z.cudf
+   ../../tests/algo/cone.cudf ../../tests/algo/engine-conflicts.cudf)
  (action
   (chdir
    ../../

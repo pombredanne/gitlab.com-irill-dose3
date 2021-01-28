@@ -34,6 +34,7 @@
 
 (rule
  (alias runtest)
+ (deps ../../tests/cudf/legacy.cudf)
  (action
   (chdir
    ../../
