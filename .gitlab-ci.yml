@@ -72,6 +72,8 @@ lint:
 pages:
   image: ocaml/opam2
   stage: build
+  only:
+    - master
   cache:
     key: "$CI_COMMIT_REF_SLUG"
     paths:
@@ -81,8 +83,6 @@ pages:
   artifacts:
     paths:
       - public/
-        #  rules:
-        #    - if: '$CI_COMMIT_BRANCH == "master"'
   script:
     - sudo apt-get update
     - sudo apt-get install -y
