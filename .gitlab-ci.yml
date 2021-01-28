@@ -49,8 +49,10 @@ build:
     - opam clean
 
 # make testing a separate job to make sure that all tests have their
-# dependencies set up correctly. To test for this, we do run a full build
-# before running "make test"
+# dependencies set up correctly. To test for this, we do not run a full build
+# before running "make test". We also test whether the dependencies for each
+# subdirectory are setup correctly, by running dune clean between each
+# invocation.
 test:
   image: ocaml/opam2
   stage: build
@@ -76,6 +78,8 @@ test:
     - opam remote
     - opam depext
     - opam install --with-test --with-doc --deps-only .
+    - for d in src/*; do dune runtest $d; dune clean; done
+    - dune clean
     - make test
     - opam clean
 

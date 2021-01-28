@@ -160,7 +160,7 @@ OPTIONS
 
 - --native-arch
  
- Speficy the native architecture to be used in the edsp -> cudf translation. By default apt-cudf
+ Specify the native architecture to be used in the edsp -> cudf translation. By default apt-cudf
  uses apt-config to deduce the native architecture. This option is useful if the edsp was generated
  on a machine with a different architecture.
  

@@ -275,7 +275,7 @@ OUTPUT OPTIONS
 
 - .
  
- \ **pkg**\  for the package graph where all dependencies are threated uniformely and
+ \ **pkg**\  for the package graph where all dependencies are threated uniformly and
  conflicts are not added to the graph.
  
 
