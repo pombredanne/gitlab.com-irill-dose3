@@ -1,7 +1,7 @@
 (library
  (name dose_common)
  (public_name dose3.common)
- (libraries extlib cudf zip bz2 re.pcre)
+ (libraries extlib cudf zip bz2 re.pcre stdlib-shims)
  (flags (:standard)))
 
 (ocamllex shell_lexer)

@@ -36,6 +36,7 @@
   - dose-deb-coinstall, a Debian-specific tool for checking whether a set of
     packages can be installed all together.")
  (depends
+  (ocaml (>= 4.03))
   (dune (>= 2.7.1))
   (extlib (>= 1.7.8))
   (base64 (>= 3.1.0))
@@ -45,6 +46,7 @@
   (ocamlgraph (>= 2.0.0))
   (re (>= 1.2.2))
   parmap
+  stdlib-shims
   (ounit :with-test)
   (odoc :with-doc)
  )
