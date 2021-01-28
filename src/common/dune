@@ -25,7 +25,7 @@
  (targets gitVersionInfo.ml)
  ; Ensures the hash update whenever a source file is modified ;
  (deps
-  (source_tree %{workspace_root})
+  (source_tree %{workspace_root}/.git)
   (:script get-git-info.mlt))
  (action
   (with-stdout-to
