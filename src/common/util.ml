@@ -52,8 +52,10 @@ let timestamp () =
     tm.Unix.tm_min
     tm.Unix.tm_sec
 
-let max32int =
-  if Int32.to_int Int32.max_int < 0 then max_int else Int32.to_int Int32.max_int
+(* this is not a magic number but Int32.to_int Int32.max_int on 32bit architectures *)
+(* this replace this formula that yeilds different results on 32 and 64 bits:
+  if Int32.to_int Int32.max_int < 0 then max_int else Int32.to_int Int32.max_int *)
+let max32int = 1073741822
 
 type label = string
 
