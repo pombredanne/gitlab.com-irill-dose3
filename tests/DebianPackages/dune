@@ -10,6 +10,13 @@
 ; (deps Packages_20201226T144309Z_amd64.xz)
 ; (action (with-outputs-to %{target} (pipe-outputs (run unxz --to-stdout %{deps}) (run grep-dctrl --not --exact -F Package grep)))))
 
+(executable
+ (name debGrep)
+ (libraries extlib dose3.common dose3.doseparse dose3.debian)
+ (modules debGrep grep_argv_parser grep_argv_types))
+
+(ocamlyacc grep_argv_parser)
+
 (rule
  (target Packages_20201226T144309Z_amd64)
  (deps
@@ -27,7 +34,9 @@
  (action
   (with-stdout-to
    %{target}
-   (run grep-dctrl --not --exact -F Package aspell %{p}))))
+   (with-stdin-from
+    %{p}
+    (run ./debGrep.exe --not --exact-match -F Package aspell)))))
 
 (rule
  (target Packages_20201226T144309Z_amd64_nogrep)
@@ -36,10 +45,36 @@
  (action
   (with-stdout-to
    %{target}
-   (run grep-dctrl --not --exact -F Package grep %{p}))))
+   (with-stdin-from
+    %{p}
+    (run ./debGrep.exe --not --exact-match -F Package grep)))))
 
 (rule
  (target debian_20201226T144309Z.cudf)
  (deps debian_20201226T144309Z.cudf.xz)
  (action
   (run unxz --keep %{deps})))
+
+; to test the debGrep tool we use a complex filter that should never match
+; that simple filters work is already tested by other unit tests that require
+; aspell and grep being removed, respectively (see above)
+
+(rule
+ (target Packages_20201226T144309Z_amd64_debgrep)
+ (deps
+  (:p Packages_20201226T144309Z_amd64))
+ (action
+  (with-stdout-to
+   %{target}
+   (with-stdin-from
+    %{p}
+    (run ./debGrep.exe --not --exact-match "(" -F foo bar --and -F blub bla
+      ")")))))
+
+(rule
+ (alias runtest)
+ (deps
+  (:p1 Packages_20201226T144309Z_amd64)
+  (:p2 Packages_20201226T144309Z_amd64_debgrep))
+ (action
+  (run cmp %{p1} %{p2})))
