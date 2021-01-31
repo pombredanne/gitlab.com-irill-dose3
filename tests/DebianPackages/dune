@@ -88,4 +88,11 @@
   (:p1 Packages_20201226T144309Z_amd64)
   (:p2 Packages_20201226T144309Z_amd64_debgrep))
  (action
-  (run cmp %{p1} %{p2})))
+  (progn
+   ; check if debGrep does not modify its input Packages file
+   (run cmp %{p1} %{p2})
+   ; check if debGrep can handle multiline fields
+   (system
+     "printf \"Test: foo\n bar\n\" | ./debGrep.exe --not --field Test foobar >/dev/null")
+   (system
+     "printf \"Test: foo\n bar\n\" | ./debGrep.exe --field Test \"foo\n bar\" >/dev/null"))))
