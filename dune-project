@@ -35,7 +35,6 @@
     packages can be installed all together.")
  (depends
   (ocaml (>= 4.03))
-  (dune (>= 2.7.1))
   (extlib (>= 1.7.8))
   (base64 (>= 3.1.0))
   (camlbz2 (>= 0.7.0))
@@ -46,6 +45,9 @@
   parmap
   stdlib-shims
   (ounit :with-test)
+  (conf-python-3 :with-test)
+  (conf-python3-yaml :with-test)
+  (conf-dpkg :with-test)
   (odoc :with-doc)
  )
 )
