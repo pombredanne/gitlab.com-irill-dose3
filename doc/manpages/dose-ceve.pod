@@ -198,7 +198,7 @@ explicitly added to the graph.
 
 =item .
 
-B<pkg> for the package graph where all dependencies are threated uniformely and
+B<pkg> for the package graph where all dependencies are threated uniformly and
 conflicts are not added to the graph.
 
 =item .
