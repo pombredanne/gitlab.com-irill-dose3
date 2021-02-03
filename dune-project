@@ -1,6 +1,4 @@
-(lang dune 2.3)
-; we choose 2.3 because it's the latest version that doesn't trigger
-; https://github.com/ocaml/dune/issues/4126
+(lang dune 2.7)
 (name dose3)
 (version 6.0.1)
 (generate_opam_files true)
