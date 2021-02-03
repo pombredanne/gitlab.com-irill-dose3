@@ -153,3 +153,19 @@ pages:
     - mkdir public
     - cp -a doc/rtd/_build/* public
     - cp -a _build/default/_doc/_html public/api
+
+opam-debian:
+  image: ocaml/opam:debian
+  stage: build
+  script:
+    - opam remote set-url default git://github.com/ocaml/opam-repository.git
+    - opam pin add -yn .
+    - opam depext -uiy --with-test dose3
+
+opam-archlinux:
+  image: ocaml/opam:archlinux
+  stage: build
+  script:
+    - opam remote set-url default git://github.com/ocaml/opam-repository.git
+    - opam pin add -yn .
+    - opam depext -uiy --with-test dose3
