@@ -1,14 +1,22 @@
-; needs dune 2.7 because of pipe-outputs which we do not use because of
-; https://github.com/ocaml/dune/issues/4126
-;(rule
-; (target Packages_20201226T144309Z_amd64_noaspell)
-; (deps Packages_20201226T144309Z_amd64.xz)
-; (action (with-outputs-to %{target} (pipe-outputs (run unxz --to-stdout %{deps}) (run grep-dctrl --not --exact -F Package aspell)))))
-; (action (with-outputs-to %{target} ())i)
-;(rule
-; (target Packages_20201226T144309Z_amd64_nogrep)
-; (deps Packages_20201226T144309Z_amd64.xz)
-; (action (with-outputs-to %{target} (pipe-outputs (run unxz --to-stdout %{deps}) (run grep-dctrl --not --exact -F Package grep)))))
+(rule
+ (target Packages_20201226T144309Z_amd64_noaspell)
+ (deps Packages_20201226T144309Z_amd64.xz)
+ (action
+  (with-outputs-to
+   %{target}
+   (pipe-outputs
+    (run unxz --to-stdout %{deps})
+    (run ./debGrep.exe --not --exact-match -F Package aspell)))))
+
+(rule
+ (target Packages_20201226T144309Z_amd64_nogrep)
+ (deps Packages_20201226T144309Z_amd64.xz)
+ (action
+  (with-outputs-to
+   %{target}
+   (pipe-outputs
+    (run unxz --to-stdout %{deps})
+    (run ./debGrep.exe --not --exact-match -F Package grep)))))
 
 (executable
  (name debGrep)
@@ -16,38 +24,6 @@
  (modules debGrep grep_argv_parser grep_argv_types))
 
 (ocamlyacc grep_argv_parser)
-
-(rule
- (target Packages_20201226T144309Z_amd64)
- (deps
-  (:p
-   (file Packages_20201226T144309Z_amd64.xz)))
- (action
-  (with-stdout-to
-   %{target}
-   (run unxz --to-stdout %{p}))))
-
-(rule
- (target Packages_20201226T144309Z_amd64_noaspell)
- (deps
-  (:p Packages_20201226T144309Z_amd64))
- (action
-  (with-stdout-to
-   %{target}
-   (with-stdin-from
-    %{p}
-    (run ./debGrep.exe --not --exact-match -F Package aspell)))))
-
-(rule
- (target Packages_20201226T144309Z_amd64_nogrep)
- (deps
-  (:p Packages_20201226T144309Z_amd64))
- (action
-  (with-stdout-to
-   %{target}
-   (with-stdin-from
-    %{p}
-    (run ./debGrep.exe --not --exact-match -F Package grep)))))
 
 ; In the past, dose-ceve used the integer 2147483646 to denote a "nan" version
 ; on 64bit and 1073741822 on 32bit systems. The former integer is too large for
@@ -72,27 +48,30 @@
 
 (rule
  (target Packages_20201226T144309Z_amd64_debgrep)
- (deps
-  (:p Packages_20201226T144309Z_amd64))
+ (deps Packages_20201226T144309Z_amd64.xz)
  (action
-  (with-stdout-to
+  (with-outputs-to
    %{target}
-   (with-stdin-from
-    %{p}
+   (pipe-outputs
+    (run unxz --to-stdout %{deps})
     (run ./debGrep.exe --not --exact-match "(" -F foo bar --and -F blub bla
       ")")))))
 
 (rule
  (alias runtest)
  (deps
-  (:p1 Packages_20201226T144309Z_amd64)
+  (:p1 Packages_20201226T144309Z_amd64.xz)
   (:p2 Packages_20201226T144309Z_amd64_debgrep))
  (action
   (progn
    ; check if debGrep does not modify its input Packages file
-   (run cmp %{p1} %{p2})
+   (pipe-outputs
+    (run unxz --to-stdout %{p1})
+    (run cmp - %{p2}))
    ; check if debGrep can handle multiline fields
-   (system
-     "printf \"Test: foo\n bar\n\" | ./debGrep.exe --not --field Test foobar >/dev/null")
-   (system
-     "printf \"Test: foo\n bar\n\" | ./debGrep.exe --field Test \"foo\n bar\" >/dev/null"))))
+   (pipe-outputs
+    (echo "Test: foo\n bar\n")
+    (run ./debGrep.exe --quiet --not --field Test foobar))
+   (pipe-outputs
+    (echo "Test: foo\n bar\n")
+    (run ./debGrep.exe --quiet --field Test "foo\n bar")))))
