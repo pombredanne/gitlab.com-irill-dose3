@@ -1,4 +1,4 @@
-type opt = ShowField of string | NoFieldNames
+type opt = Quiet | ShowField of string | NoFieldNames
 
 type expr =
   | Field of (string * string)

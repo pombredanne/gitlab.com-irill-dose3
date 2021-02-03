@@ -3,7 +3,7 @@ open Grep_argv_types
 %}
 
 %token <string> NAME
-%token SHOW_FIELD NO_FIELD_NAMES
+%token QUIET SHOW_FIELD NO_FIELD_NAMES
 %token FIELD EXACT
 %token OR AND NOT
 %token LPAREN RPAREN
@@ -29,6 +29,7 @@ expr:
 opt:
     SHOW_FIELD NAME { ShowField($2) }
   | NO_FIELD_NAMES  { NoFieldNames }
+  | QUIET           { Quiet }
 
 options:
     opt { [$1] }

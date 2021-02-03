@@ -34,6 +34,7 @@ let main () =
         { Lexing.dummy_pos with pos_cnum = Stream.count stream + 1 } ;
       try
         match Stream.next stream with
+        | "-q" | "--quiet" | "--silent" -> Grep_argv_parser.QUIET
         | "--show-field" | "-s" -> Grep_argv_parser.SHOW_FIELD
         | "--no-field-names" | "-n" -> Grep_argv_parser.NO_FIELD_NAMES
         | "--field" | "-F" -> Grep_argv_parser.FIELD
@@ -62,10 +63,11 @@ let main () =
                   pos
                   Sys.argv.(pos)))
     in
-    let (showfield, nofieldnames, expr) =
+    let (quiet, showfield, nofieldnames, expr) =
       match argv with
       | Grep_argv_types.Argv (o, e) ->
-          ( List.fold_left
+          ( List.mem Grep_argv_types.Quiet o,
+            List.fold_left
               (fun acc el ->
                 match el with
                 | Grep_argv_types.ShowField s ->
@@ -107,7 +109,8 @@ let main () =
                   in
                   if matches expr then (
                     let print k v =
-                      if nofieldnames then Printf.printf "%s\n" v
+                      if quiet then ()
+                      else if nofieldnames then Printf.printf "%s\n" v
                       else Printf.printf "%s: %s\n" k v
                     in
                     (match showfield with
