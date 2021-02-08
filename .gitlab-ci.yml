@@ -162,8 +162,8 @@ opam-debian:
     - opam pin add -yn .
     - opam depext -uiy --with-test dose3
 
-opam-archlinux:
-  image: ocaml/opam:archlinux
+opam-alpine:
+  image: ocaml/opam:alpine
   stage: build
   script:
     - opam remote set-url default git://github.com/ocaml/opam-repository.git
