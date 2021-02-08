@@ -17,8 +17,44 @@ include Util.Logging (struct
   let label = "dose_common.input"
 end)
 
+(*
+exception Executable_not_found of string
+
+(* once we can use ocaml 4.08 we can replace Unix.open_process_in with
+ * Unix.open_process_args_in like this:
+ * let ch = Unix.open_process_args_in (which "zcat") [| "zcat"; file |] in
+ * this avoids spawning /bin/sh and avoids having to quote the arguments
+ * *)
+let which name =
+  if String.exists name Filename.dir_sep then
+    try
+      Unix.access name [Unix.X_OK] ;
+      name
+    with Unix.Unix_error _ -> raise (Executable_not_found name)
+  else
+    let paths =
+      try String.nsplit (Sys.getenv "PATH") ":" with Not_found -> []
+    in
+    let paths =
+      match paths with
+      | [] -> ["/usr/sbin"; "/usr/bin"; "/sbin"; "/bin"]
+      | x -> x
+    in
+    let paths =
+      List.filter_map
+        (fun p ->
+          let path = Filename.concat p name in
+          try
+            Unix.access path [Unix.X_OK] ;
+            Some path
+          with Unix.Unix_error _ -> None)
+        paths
+    in
+    match paths with [] -> raise (Executable_not_found name) | x :: _ -> x
+ *)
+
 let gzip_open_file file =
-  let ch = Unix.open_process_in ("zcat " ^ file) in
+  let ch = Unix.open_process_in (Filename.quote_command "zcat" [file]) in
   let read ch = try input ch with End_of_file -> raise IO.No_more_input in
   IO.create_in
     ~read:(fun () -> input_char ch)
@@ -26,7 +62,7 @@ let gzip_open_file file =
     ~close:(fun () -> close_in ch)
 
 let xz_open_file file =
-  let ch = Unix.open_process_in ("xzcat " ^ file) in
+  let ch = Unix.open_process_in (Filename.quote_command "xzcat" [file]) in
   let read ch = try input ch with End_of_file -> raise IO.No_more_input in
   IO.create_in
     ~read:(fun () -> input_char ch)
@@ -34,7 +70,7 @@ let xz_open_file file =
     ~close:(fun () -> close_in ch)
 
 let bzip_open_file file =
-  let ch = Unix.open_process_in ("bzcat " ^ file) in
+  let ch = Unix.open_process_in (Filename.quote_command "bzcat" [file]) in
   let read ch = try input ch with End_of_file -> raise IO.No_more_input in
   IO.create_in
     ~read:(fun () -> input_char ch)
