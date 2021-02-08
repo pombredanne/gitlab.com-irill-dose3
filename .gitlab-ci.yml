@@ -161,6 +161,7 @@ opam-debian:
     - opam remote set-url default git://github.com/ocaml/opam-repository.git
     - opam pin add -yn .
     - opam depext -uiy --with-test dose3
+    - opam depext -uiy --with-test dose3-extra
 
 opam-alpine:
   image: ocaml/opam:alpine
@@ -169,3 +170,4 @@ opam-alpine:
     - opam remote set-url default git://github.com/ocaml/opam-repository.git
     - opam pin add -yn .
     - opam depext -uiy --with-test dose3
+    - opam depext -uiy --with-test dose3-extra

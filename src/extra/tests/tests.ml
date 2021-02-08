@@ -13,6 +13,7 @@
 module Pcre = Re_pcre
 open OUnit2
 open Dose_common
+open Dose_extra
 
 let returns_result ?(printer = fun _ -> "(PRINTER NOT SPECIFIED)")
     function_to_test expected_result args _ctx =

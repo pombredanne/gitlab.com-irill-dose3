@@ -11,6 +11,7 @@
 
 open ExtLib
 open Dose_common
+open Dose_extra
 open Dose_doseparse
 
 include Util.Logging (struct

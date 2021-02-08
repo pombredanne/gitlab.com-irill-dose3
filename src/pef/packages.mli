@@ -10,7 +10,7 @@
 (*  library, see the COPYING file for more information.                               *)
 (**************************************************************************************)
 
-open Dose_common
+open Dose_extra
 
 (** {2 Exceptions} *)
 

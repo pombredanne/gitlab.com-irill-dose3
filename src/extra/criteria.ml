@@ -12,6 +12,7 @@
 
 open ExtLib
 open Criteria_types
+open Dose_common
 module Pcre = Re_pcre
 
 include Util.Logging (struct

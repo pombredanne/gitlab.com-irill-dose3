@@ -14,6 +14,7 @@
 
 open ExtLib
 open Dose_common
+open Dose_extra
 open Dose_debian
 open Dose_doseparse
 module Pcre = Re_pcre

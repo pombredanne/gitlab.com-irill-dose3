@@ -19,6 +19,7 @@
 
 open OUnit
 open Dose_common
+open Dose_extra
 open Dose_debian
 module Version = Dose_versioning.Debian
 
