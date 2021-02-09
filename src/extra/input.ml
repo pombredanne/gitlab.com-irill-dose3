@@ -54,7 +54,7 @@ let which name =
  *)
 
 let gzip_open_file file =
-  let ch = Unix.open_process_in (Filename.quote_command "zcat" [file]) in
+  let ch = Unix.open_process_in ("zcat " ^ Filename.quote file) in
   let read ch = try input ch with End_of_file -> raise IO.No_more_input in
   IO.create_in
     ~read:(fun () -> input_char ch)
@@ -62,7 +62,7 @@ let gzip_open_file file =
     ~close:(fun () -> close_in ch)
 
 let xz_open_file file =
-  let ch = Unix.open_process_in (Filename.quote_command "xzcat" [file]) in
+  let ch = Unix.open_process_in ("xzcat " ^ Filename.quote file) in
   let read ch = try input ch with End_of_file -> raise IO.No_more_input in
   IO.create_in
     ~read:(fun () -> input_char ch)
@@ -70,7 +70,7 @@ let xz_open_file file =
     ~close:(fun () -> close_in ch)
 
 let bzip_open_file file =
-  let ch = Unix.open_process_in (Filename.quote_command "bzcat" [file]) in
+  let ch = Unix.open_process_in ("bzcat " ^ Filename.quote file) in
   let read ch = try input ch with End_of_file -> raise IO.No_more_input in
   IO.create_in
     ~read:(fun () -> input_char ch)
