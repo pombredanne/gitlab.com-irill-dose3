@@ -54,6 +54,7 @@ depends: [
   "conf-python3-yaml" {with-test}
   "conf-dpkg" {with-test}
   "odoc" {with-doc}
+  "ocamlformat" {dev & >= "0.18.0"}
 ]
 build: [
   ["dune" "subst"] {dev}

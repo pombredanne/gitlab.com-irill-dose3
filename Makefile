@@ -10,6 +10,11 @@ DIST_TARBALL = $(DIST_DIR).tar.gz
 apps:
 	@dune build
 
+deps:
+	eval $$(opam env)
+	@opam install depext --yes
+	opam install . --dry-run --deps-only --locked --with-test --with-doc --yes | awk '/-> installed/{print $$3}' | xargs opam depext -iy
+
 files=$(shell find src/ \( -name "*.ml" -o -name "*.mli"  -o -name "*.mlt" \) -not -path "src/experimental/*" -type f -print)
 
 fmt:

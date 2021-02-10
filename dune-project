@@ -1,8 +1,8 @@
 (lang dune 2.7)
-(formatting (enabled_for ocaml dune))
 (name dose3)
 (version 6.1)
 (generate_opam_files true)
+(formatting (enabled_for ocaml dune))
 (license "LGPL-3.0-or-later with OCaml-LGPL-linking-exception")
 (authors "Pietro Abate" "Ralf Treinen" "Jaap Boender" "Johannes Schauer Marin Rodrigues" "Roberto Di Cosmo" "Felipe Garay" "Stefano Zacchiroli" "Jakub Zwolakowski" "Olivier Rosello")
 (maintainers "Pietro Abate" "Johannes Schauer Marin Rodrigues" "Ralf Treinen")
@@ -47,6 +47,7 @@
   (conf-python3-yaml :with-test)
   (conf-dpkg :with-test)
   (odoc :with-doc)
+  (ocamlformat (and :dev (>= 0.18.0)))
  )
 )
 
