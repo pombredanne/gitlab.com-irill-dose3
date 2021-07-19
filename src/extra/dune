@@ -5,9 +5,11 @@
  (flags (:standard)))
 
 (ocamllex format822_lexer)
+
 (ocamlyacc format822_parser)
 
 (ocamllex criteria_lexer)
+
 (ocamlyacc criteria_parser)
 
 (rule

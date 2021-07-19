@@ -143,6 +143,6 @@ let main () =
           errmsg
     in
     if matches > 0 then 0 else 1
-
 ;;
+
 StdUtils.if_application ~alternatives:["dose-debgrep"] "debGrep" main

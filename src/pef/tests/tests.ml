@@ -137,7 +137,6 @@ let test_pefcudf =
 
 let all = "all tests" >::: [test_parsing; test_pefcudf]
 
-let main () = OUnit.run_test_tt_main all
+let main () = OUnit.run_test_tt_main all;;
 
-;;
 main ()

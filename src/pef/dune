@@ -5,6 +5,7 @@
  (flags (:standard)))
 
 (ocamllex packages_lexer)
+
 (ocamlyacc packages_parser)
 
 (rule
