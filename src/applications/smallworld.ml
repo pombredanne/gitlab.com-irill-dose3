@@ -52,8 +52,9 @@ module Options = struct
 
   let prefix = StdOpt.str_option ~default:"" ()
 
-  open OptParser;;
+  open OptParser
 
+  ;;
   add
     options
     ~long_name:"prefix"
@@ -241,6 +242,6 @@ let main () =
   if not (OptParse.Opt.get Options.generic) then t := generic :: !t ;
   run outch ("Dependency Graph Statistical Analysis" >::: !t) ;
   close_out outch
-;;
 
+;;
 main ()

@@ -127,8 +127,9 @@ let init_hashtables enc_ht dec_ht =
    one for encoding and one for decoding. *)
 let enc_ht = EncodingHashtable.create 256
 
-let dec_ht = DecodingHashtable.create 256;;
+let dec_ht = DecodingHashtable.create 256
 
+;;
 init_hashtables enc_ht dec_ht
 
 (* encode *)

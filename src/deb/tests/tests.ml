@@ -1621,6 +1621,7 @@ let all =
          test_sources;
          test_essential_constraints ]
 
-let main () = OUnit.run_test_tt_main all;;
+let main () = OUnit.run_test_tt_main all
 
+;;
 main ()

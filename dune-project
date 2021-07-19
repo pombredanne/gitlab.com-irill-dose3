@@ -1,4 +1,5 @@
 (lang dune 2.7)
+(formatting (enabled_for ocaml dune))
 (name dose3)
 (version 6.1)
 (generate_opam_files true)

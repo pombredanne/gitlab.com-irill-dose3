@@ -52,8 +52,9 @@ module Options = struct
 
   let foreign_archs = StdOptions.str_list_option ()
 
-  open OptParser;;
+  open OptParser
 
+  ;;
   add
     options
     ~long_name:"conf"
@@ -356,6 +357,7 @@ let main () =
     if OptParse.Opt.is_set Options.solver then OptParse.Opt.get Options.solver
     else Filename.basename Sys.argv.(0)
   in
+
   (* Hashtable storing any new cudf fields necessary for the extended count()
      criteria syntax.
      mapping from cudf field name to 3-type containing the EDSP fieldname, the
@@ -653,6 +655,6 @@ let main () =
     if summary.notchange <> [] && OptParse.Opt.get Options.verbose >= 1 then
       Format.printf "UnChanged: %a@." pp_pkg_list (summary.notchange, univ)) ;
   if !empty then print_progress ~i:100 "No packages removed or installed"
-;;
 
+;;
 main ()

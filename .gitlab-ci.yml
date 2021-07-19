@@ -106,7 +106,7 @@ lint:
     - dune build dose3.opam
     - git diff --exit-code
       # check whether source code complies with ocamlformat
-    - opam install ocamlformat
+    - opam install ocamlformat.0.18.0
     - dune build @fmt
     - opam clean
 
