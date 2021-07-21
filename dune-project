@@ -1,6 +1,6 @@
 (lang dune 2.7)
 (name dose3)
-(version 6.1)
+(version 7.0.0)
 (generate_opam_files true)
 (license "LGPL-3.0-or-later with OCaml-LGPL-linking-exception")
 (authors "Pietro Abate" "Ralf Treinen" "Jaap Boender" "Johannes Schauer Marin Rodrigues" "Roberto Di Cosmo" "Felipe Garay" "Stefano Zacchiroli" "Jakub Zwolakowski" "Olivier Rosello")
