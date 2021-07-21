@@ -125,11 +125,9 @@ opam-alpine:
   stage: build
   script:
     - git -C ~/opam-repository pull origin master
-    - sudo ln -f /usr/bin/opam-2.1 /usr/bin/opam
-    - opam init --reinit -ni
-    - opam update --depexts
+    - opam update
     - opam pin add -yn .
-    - opam install dose3
-    - opam reinstall --with-test dose3
-    - opam install dose3-extra
-    - opam reinstall --with-test dose3-extra
+    - opam depext -iu dose3
+    - opam remove dose3 && opam depext -iu --with-test dose3
+    - opam depext -iu dose3-extra
+    - opam remove dose3-extra && opam depext -iu --with-test dose3-extra
