@@ -111,8 +111,14 @@ val decode : string -> string
 (** {2 Additional functions on the CUDF data types. } *)
 
 (** Returns a list of packages containing for each package [n]
-    most recent version (default the latest version) *)
+    most recent versions (default the latest version) *)
 val latest : ?n:int -> Cudf.package list -> Cudf.package list
+
+(** Splits a list of packages into two lists, the first containing for
+    each package the [n] most recent versions (default for n is 1), and
+    the second list containing the rest *)
+val split_latest : ?n:int -> Cudf.package list
+                   -> Cudf.package list * Cudf.package list
 
 (** Set of strings *)
 module StringSet : Set.S with type elt = ExtLib.String.t

@@ -121,10 +121,10 @@ let main () =
   let (fg_pkglist, bg_pkglist) =
     match pkgll with [fg; bg] -> (fg, bg) | _ -> assert false
   in
-  let fg_pkglist =
+  let (fg_pkglist, bg_pkglist) =
     if OptParse.Opt.is_set Options.latest then
-      CudfAdd.latest ~n:(OptParse.Opt.get Options.latest) fg_pkglist
-    else fg_pkglist
+      CudfAdd.split_latest ~n:(OptParse.Opt.get Options.latest) fg_pkglist
+    else (fg_pkglist, bg_pkglist)
   in
   let fn = List.length fg_pkglist in
   let bn = List.length bg_pkglist in
