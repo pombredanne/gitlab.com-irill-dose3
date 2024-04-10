@@ -14,7 +14,7 @@ this pipeline is build around the folowing components :
 
 common contains input routines to read deb, cudf, db, etc
 
-libcduf is the central - in memory - data structure
+libcudf is the central - in memory - data structure
 
 db contains the databases modules all sharing a single interface Sql
 
