@@ -1,5 +1,5 @@
 
-the library builds a pipeline as follows :
+The library builds a pipeline as follows:
 
         inputs      libcudf                outputs
 
@@ -10,7 +10,7 @@ db   |                                       |
      |
 cudf |
 
-this pipeline is build around the folowing components :
+this pipeline is build around the following components:
 
 common contains input routines to read deb, cudf, db, etc
 
@@ -22,10 +22,10 @@ deb contains all the routines to parse debian related files.
 
 algo contains a collection of algorithm to manipulated dependencies 
 
-A non exaustive list includes:
+A non exhaustive list includes:
 - Depsolver : edos routines
 - Defaultgraph : graph manipulation utilities
 - Strondeps : strong dependencies algorithm
-- Statistic : small world graph statisitics
+- Statistic : small world graph statistics
 
 applications contains a collection of applications build upon the library.
