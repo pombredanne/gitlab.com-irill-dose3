@@ -1,10 +1,28 @@
 type: map
 mapping:
-  "total-packages": { type: int, required: true }
-  "broken-packages": { type: int, required: true }
+  "output-version": { type: text, required: true }
+  "total-packages": { type: int, required: false }
+  "broken-packages": { type: int, required: false }
+  "background-packages": { type: int, required: false }
+  "foreground-packages": { type: int, required: false }
+  "binary-packages": { type: int, required: false }
+  "source-packages": { type: int, required: false }
+  "missing-packages": { type: int, required: false }
+  "conflict-packages": { type: int, required: false }
+  "unique-missing-packages": { type: int, required: false }
+  "unique-conflict-packages": { type: int, required: false }
+  "unique-self-conflicting-packages": { type: int, required: false }
+  "conflict-missing-ratio":
+    type: map
+    mapping:
+      =:  # default rule
+        type: int
+  "summary": { type: str, required: false }
   "distribution": { type: text }
   "release": { type: text }
-  "architecture": { type: text }
+  "native-architecture": { type: text }
+  "foreign-architecture": { type: text }
+  "host-architecture": { type: text }
   "report":
     type: seq
     sequence:
@@ -13,7 +31,10 @@ mapping:
           "package": { type: str, required: true }
           "version": { type: text, required: true }
           "architecture": { type: text, required: false }
+          "essential": { type: bool }
+          "type": { type: text, required: false }
           "source": { type: text, required: false }
+          "success": { type: str, required: false }
           "status":  { type: str, enum: [ broken, ok ], required: true }
           "installationset":
              type: seq
@@ -23,6 +44,8 @@ mapping:
                    "package": { type: str, required: true }
                    "version": { type: text, required: true }
                    "architecture": { type: text, required: false }
+                   "essential": { type: bool }
+                   "type": { type: text, required: false }
           "reasons":
              type: seq
              sequence:
@@ -38,6 +61,9 @@ mapping:
                             "package": { type: str, required: true }
                             "version": { type: text, required: true }
                             "architecture": { type: text, required: false }
+                            "source": { type: str, required: false }
+                            "equivs": { type: str, required: false }
+                            "unsat-conflict": { type: str, required: true }
                         "pkg2": 
                           type: map
                           required: true
@@ -45,6 +71,8 @@ mapping:
                             "package": { type: str, required: true }
                             "version": { type: text, required: true }
                             "architecture": { type: text, required: false }
+                            "source": { type: str, required: false }
+                            "equivs": { type: str, required: false }
                         "depchain1":
                           type: seq
                           sequence:
@@ -83,7 +111,8 @@ mapping:
                             "package": { type: str, required: true }
                             "version": { type: text, required: true }
                             "architecture": { type: text, required: false }
-                            "missingdep": { type: str, required: false}
+                            "type": { type: text, required: false }
+                            "unsat-dependency": { type: str, required: false}
                         "depchains":
                           type: seq
                           sequence:
