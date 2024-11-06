@@ -26,9 +26,9 @@ module Options = struct
     let options = options
   end)
 
-  include StdOptions.DistribOptions;;
+  include StdOptions.DistribOptions ;;
 
-  StdOptions.DistribOptions.add_debian_options options;;
+  StdOptions.DistribOptions.add_debian_options options ;;
 
   StdOptions.DistribOptions.add_opam_options options
 
@@ -40,7 +40,7 @@ module Options = struct
 
   let conj_only = StdOpt.store_true ()
 
-  open OptParser;;
+  open OptParser ;;
 
   add
     options

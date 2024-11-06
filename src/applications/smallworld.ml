@@ -52,7 +52,7 @@ module Options = struct
 
   let prefix = StdOpt.str_option ~default:"" ()
 
-  open OptParser;;
+  open OptParser ;;
 
   add
     options

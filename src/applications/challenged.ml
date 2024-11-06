@@ -47,7 +47,7 @@ module Options = struct
 
   let chunksize = StdOpt.int_option ()
 
-  open OptParser;;
+  open OptParser ;;
 
   add
     options
@@ -302,20 +302,22 @@ let challenged ?(failure = true) ?(explain = false) ?(minimal = true)
         in
         debug "Discriminants: %d" (List.length discr) ;
         (if print_cluster then
-         let pp_item fmt pkg =
-           let pp_io_property fmt (n, s) = Format.fprintf fmt "%s: %s@," n s in
-           Cudf_printer.pp_package_gen ~pp_property:pp_io_property fmt pkg
-         in
-         let pp_list = Diagnostic.pp_list pp_item in
-         let cudf_cluster =
-           List.map
-             (fun pkg ->
-               let name = CudfAdd.encode pkg#name in
-               let (pn, pv) = (name, getv pkg#version) in
-               Cudf.lookup_package universe (pn, pv))
-             cluster
-         in
-         Format.printf "@[<v 1>clusters:@,%a@]@," pp_list cudf_cluster) ;
+           let pp_item fmt pkg =
+             let pp_io_property fmt (n, s) =
+               Format.fprintf fmt "%s: %s@," n s
+             in
+             Cudf_printer.pp_package_gen ~pp_property:pp_io_property fmt pkg
+           in
+           let pp_list = Diagnostic.pp_list pp_item in
+           let cudf_cluster =
+             List.map
+               (fun pkg ->
+                 let name = CudfAdd.encode pkg#name in
+                 let (pn, pv) = (name, getv pkg#version) in
+                 Cudf.lookup_package universe (pn, pv))
+               cluster
+           in
+           Format.printf "@[<v 1>clusters:@,%a@]@," pp_list cudf_cluster) ;
         List.iter
           (function
             (* remove this one to show results that are equivalent to do nothing *)

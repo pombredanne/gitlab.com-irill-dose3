@@ -127,7 +127,7 @@ let init_hashtables enc_ht dec_ht =
    one for encoding and one for decoding. *)
 let enc_ht = EncodingHashtable.create 256
 
-let dec_ht = DecodingHashtable.create 256;;
+let dec_ht = DecodingHashtable.create 256 ;;
 
 init_hashtables enc_ht dec_ht
 
@@ -391,12 +391,13 @@ let split_latest ?(n = 1) pkglist =
   let h = Hashtbl.create (List.length pkglist) in
   List.iter (fun p -> add_to_package_list h p.Cudf.package p) pkglist ;
   Hashtbl.fold
-    (fun _ { contents = l } (acc_latest,acc_old) ->
+    (fun _ { contents = l } (acc_latest, acc_old) ->
       if List.length l <= n then (l @ acc_latest, acc_old)
-      else let (latest, old) = List.split_nth n (sort ~asc:true l)
-           in (latest @ acc_latest, old @ acc_old))
+      else
+        let (latest, old) = List.split_nth n (sort ~asc:true l) in
+        (latest @ acc_latest, old @ acc_old))
     h
-    ([],[])
+    ([], [])
 
 let cone universe pkgs =
   let l = ref [] in

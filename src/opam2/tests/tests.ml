@@ -216,6 +216,6 @@ let all =
          "test installed" >::: make_test_cases opamcudf_installed;
          "test pinned" >::: make_test_cases opamcudf_pinned ]
 
-let main () = OUnit.run_test_tt_main all;;
+let main () = OUnit.run_test_tt_main all ;;
 
 main ()

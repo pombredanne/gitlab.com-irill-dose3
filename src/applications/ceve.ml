@@ -64,7 +64,7 @@ module Options = struct
 
   let request = StdOptions.incr_str_list ()
 
-  include StdOptions.InputOptions;;
+  include StdOptions.InputOptions ;;
 
   StdOptions.InputOptions.add_options
     ~default:["latest"; "trim"; "inputtype"; "compare"]
@@ -100,9 +100,9 @@ module Options = struct
     ~help:"Installation Request (can be repeated)"
     request
 
-  include StdOptions.OutputOptions;;
+  include StdOptions.OutputOptions ;;
 
-  StdOptions.OutputOptions.add_options options;;
+  StdOptions.OutputOptions.add_options options ;;
 
   StdOptions.OutputOptions.add_option
     options
@@ -117,9 +117,9 @@ module Options = struct
     ~help:"Output type format. Default cnf"
     out_type
 
-  include StdOptions.DistribOptions;;
+  include StdOptions.DistribOptions ;;
 
-  StdOptions.DistribOptions.add_debian_options options;;
+  StdOptions.DistribOptions.add_debian_options options ;;
 
   StdOptions.DistribOptions.add_opam_options options
 end

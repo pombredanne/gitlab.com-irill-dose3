@@ -236,7 +236,7 @@ module Options = struct
 
   let description = ""
 
-  let options = OptParser.make ~description ();;
+  let options = OptParser.make ~description () ;;
 
   let open OptParser in
   add
@@ -252,10 +252,10 @@ end
 let main run =
   ignore (OptParse.OptParser.parse_argv Options.options) ;
   (if OptParse.Opt.get Options.run then
-   let b = make_benchmark (run ()) in
-   if OptParse.Opt.get Options.save then save_benchmark b
-   else if not (OptParse.Opt.get Options.show) then
-     Format.printf "%a@." pp_benchmarks [b]) ;
+     let b = make_benchmark (run ()) in
+     if OptParse.Opt.get Options.save then save_benchmark b
+     else if not (OptParse.Opt.get Options.show) then
+       Format.printf "%a@." pp_benchmarks [b]) ;
   (* this will also read the new benchmark *)
   if OptParse.Opt.get Options.show then
     let l = parse_benchmarks () in

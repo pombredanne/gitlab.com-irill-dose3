@@ -582,11 +582,9 @@ let test_explain =
         when p1
              = { Depsolver.dummy_request with Cudf.depends = [[("a", None)]] }
              && l1 = [("a", None)]
-             && pl1 = [a]
-             && p2 = a
+             && pl1 = [a] && p2 = a
              && l2 = [("b", None)]
-             && pl2 = [b]
-             && p4 = b && p5 = c
+             && pl2 = [b] && p4 = b && p5 = c
              && v1 = ("c", None)
              && p3 = a
              && l3 = [("c", None)]
@@ -961,9 +959,8 @@ let all =
          test_strongdep;
          test_strongcfl;
          test_defaultgraphs;
-         test_dominators
-         (* test_clause_dump ; *) ]
+         test_dominators (* test_clause_dump ; *) ]
 
-let main () = OUnit.run_test_tt_main all;;
+let main () = OUnit.run_test_tt_main all ;;
 
 main ()

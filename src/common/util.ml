@@ -108,9 +108,9 @@ struct
   let eprintf ?(raw = false) t fmt =
     Printf.ksprintf
       (if t.enabled then fun s ->
-       if raw then Printf.eprintf "(%s)%s: %s" X.label t.label s
-       else Printf.eprintf "(%s)%s: %s\n%!" X.label t.label s
-      else ignore)
+         if raw then Printf.eprintf "(%s)%s: %s" X.label t.label s
+         else Printf.eprintf "(%s)%s: %s\n%!" X.label t.label s
+       else ignore)
       fmt
 
   let onoff s b =
@@ -392,16 +392,15 @@ let string_of_list ?(delim = ("", "")) ?(sep = ",") string_of_item l =
   Buffer.add_string buf (snd delim) ;
   Buffer.contents buf
 
-class type projection =
-  object
-    method add : int -> unit
+class type projection = object
+  method add : int -> unit
 
-    method inttovar : int -> int
+  method inttovar : int -> int
 
-    method vartoint : int -> int
+  method vartoint : int -> int
 
-    method size : int
-  end
+  method size : int
+end
 
 (** associate a sat solver variable to a package id *)
 class intprojection size =

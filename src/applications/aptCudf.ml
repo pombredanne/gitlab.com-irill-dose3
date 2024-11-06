@@ -52,7 +52,7 @@ module Options = struct
 
   let foreign_archs = StdOptions.str_list_option ()
 
-  open OptParser;;
+  open OptParser ;;
 
   add
     options

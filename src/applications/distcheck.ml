@@ -38,9 +38,9 @@ module Options = struct
 
   let fields = StdOptions.str_list_option ()
 
-  include StdOptions.DistcheckOptions;;
+  include StdOptions.DistcheckOptions ;;
 
-  StdOptions.DistcheckOptions.add_options options;;
+  StdOptions.DistcheckOptions.add_options options ;;
 
   StdOptions.DistcheckOptions.add_option
     options
@@ -62,16 +62,16 @@ module Options = struct
     ~help:"Serialise multiple distcheck runs to save memory"
     lowmem
 
-  include StdOptions.InputOptions;;
+  include StdOptions.InputOptions ;;
 
   let default = "dot" :: StdOptions.InputOptions.default_options in
   StdOptions.InputOptions.add_options ~default options
 
-  include StdOptions.OutputOptions;;
+  include StdOptions.OutputOptions ;;
 
   StdOptions.OutputOptions.add_options options
 
-  include StdOptions.DistribOptions;;
+  include StdOptions.DistribOptions ;;
 
   let default =
     List.fold_left
@@ -232,8 +232,8 @@ let main () =
     in
     if summary then Diagnostic.collect results d ;
     (if (not (Diagnostic.is_solution d)) && OptParse.Opt.get Options.dot then
-     let dir = OptParse.Opt.opt Options.outdir in
-     Diagnostic.print_dot ~pp ~addmissing:explain ?dir d) ;
+       let dir = OptParse.Opt.opt Options.outdir in
+       Diagnostic.print_dot ~pp ~addmissing:explain ?dir d) ;
     if failure || success then
       Diagnostic.fprintf ~pp ~failure ~success ~explain ~minimal ~condense fmt d
   in

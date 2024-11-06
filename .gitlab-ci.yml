@@ -61,7 +61,7 @@ lint:
     - opam install -y --with-test --with-doc --deps-only ./dose3.opam.locked
     - opam install -y --with-test --with-doc --deps-only ./dose3-extra.opam.locked
     - eval $(opam env)
-    - opam install ocamlformat.0.19.0
+    - opam install ocamlformat
     - dune build @fmt
 
 pages:
