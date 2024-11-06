@@ -1,0 +1,97 @@
+opam-version: "2.0"
+name: "dose3"
+version: "7.0.0"
+synopsis: "Dose library (part of Mancoosi tools)"
+description: """\
+The dose suite provides libraries for handling package meta-data, and various
+ tools for analyzing package relationships in a large package repository.
+  - dose-builddebcheck checks, given a collection of source package stanzas
+    and a collection of binary package stanzas of Debian packages, whether
+    the build-dependencies of each source package can be satisfied by the
+    binary packages.
+  - dose-distcheck checks for every package of a distribution whether it
+    is possible to satisfy its dependencies and conflicts within this
+    distribution.
+  - ceve, a general metadata parser supporting different input formats
+    (Debian, rpm, and others) and different output formats.
+  - dose-outdated, a Debian-specific tool for finding packages that are not
+    installable with respect to a package repository, and that can only be
+    made installable again by fixing the package itself.
+  - dose-challenged, a Debian-specific tool for checking which packages
+    will certainly become uninstallable when some existing package is upgraded
+    to a newer version.
+  - dose-deb-coinstall, a Debian-specific tool for checking whether a set of
+    packages can be installed all together."""
+maintainer: [
+  "Pietro Abate" "Johannes Schauer Marin Rodrigues" "Ralf Treinen"
+]
+authors: [
+  "Pietro Abate"
+  "Ralf Treinen"
+  "Jaap Boender"
+  "Johannes Schauer Marin Rodrigues"
+  "Roberto Di Cosmo"
+  "Felipe Garay"
+  "Stefano Zacchiroli"
+  "Jakub Zwolakowski"
+  "Olivier Rosello"
+]
+license: "LGPL-3.0-or-later with OCaml-LGPL-linking-exception"
+homepage: "http://www.mancoosi.org/software/"
+doc: "https://irill.gitlab.io/dose3"
+bug-reports: "https://gitlab.com/irill/dose3/issues/"
+depends: [
+  "astring" {= "0.8.5" & with-doc}
+  "base-bigarray" {= "base"}
+  "base-domains" {= "base"}
+  "base-nnp" {= "base"}
+  "base-threads" {= "base"}
+  "base-unix" {= "base"}
+  "base64" {= "3.5.1"}
+  "camlp-streams" {= "5.0.1" & with-doc}
+  "cmdliner" {= "1.3.0" & with-doc}
+  "conf-dpkg" {= "1" & with-test}
+  "conf-python-3" {= "9.0.0" & with-test}
+  "conf-python3-yaml" {= "1" & with-test}
+  "cppo" {= "1.6.9"}
+  "crunch" {= "3.3.1" & with-doc}
+  "cudf" {= "0.10"}
+  "dune" {= "3.16.0"}
+  "extlib" {= "1.7.9"}
+  "fmt" {= "0.9.0" & with-doc}
+  "fpath" {= "0.7.3" & with-doc}
+  "host-arch-x86_64" {= "1"}
+  "host-system-other" {= "1"}
+  "ocaml" {= "5.2.0"}
+  "ocaml-config" {= "3"}
+  "ocamlbuild" {= "0.15.0" & with-doc}
+  "ocamlfind" {= "1.9.6" & with-test}
+  "ocamlgraph" {= "2.1.0"}
+  "odoc" {= "2.4.2" & with-doc}
+  "odoc-parser" {= "2.4.2" & with-doc}
+  "ounit" {= "2.2.7" & with-test}
+  "ounit2" {= "2.2.7" & with-test}
+  "ptime" {= "1.1.0" & with-doc}
+  "re" {= "1.11.0"}
+  "result" {= "1.5" & with-doc}
+  "seq" {= "base"}
+  "stdlib-shims" {= "0.3.0"}
+  "topkg" {= "1.0.7" & with-doc}
+  "tyxml" {= "4.6.0" & with-doc}
+  "uutf" {= "1.0.3" & with-doc}
+]
+build: [
+  ["dune" "subst"] {dev}
+  [
+    "dune"
+    "build"
+    "-p"
+    name
+    "-j"
+    jobs
+    "@install"
+    "@runtest" {with-test}
+    "@doc" {with-doc}
+  ]
+]
+dev-repo: "git+https://gitlab.com/irill/dose3.git"

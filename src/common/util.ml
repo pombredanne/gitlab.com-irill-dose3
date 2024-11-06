@@ -178,7 +178,7 @@ struct
 
   let fatal fmt =
     let l = Printf.sprintf "Fatal error in module %s: " X.label in
-    Printf.kprintf
+    Printf.ksprintf
       (fun s ->
         Printf.eprintf "%s\n %s\n%!" l s ;
         Stdlib.exit 64)

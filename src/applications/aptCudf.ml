@@ -95,7 +95,7 @@ let doseexit () =
     Format.printf "@.")
 
 let fatal fmt =
-  Printf.kprintf
+  Printf.ksprintf
     (fun s ->
       doseexit () ;
       Format.printf "Message: %s@." s ;

@@ -63,8 +63,8 @@ let add_extra extras tables (switch, activeswitch) pkg =
   let l =
     List.filter_map
       (fun (debprop, (cudfprop, v)) ->
-        let debprop = String.lowercase debprop in
-        let cudfprop = String.lowercase cudfprop in
+        let debprop = String.lowercase_ascii debprop in
+        let cudfprop = String.lowercase_ascii cudfprop in
         try
           let s = List.assoc debprop pkg#extras in
           let typ = Cudf_types.type_of_typedecl v in
