@@ -117,8 +117,8 @@ val latest : ?n:int -> Cudf.package list -> Cudf.package list
 (** Splits a list of packages into two lists, the first containing for
     each package the [n] most recent versions (default for n is 1), and
     the second list containing the rest *)
-val split_latest : ?n:int -> Cudf.package list
-                   -> Cudf.package list * Cudf.package list
+val split_latest :
+  ?n:int -> Cudf.package list -> Cudf.package list * Cudf.package list
 
 (** Set of strings *)
 module StringSet : Set.S with type elt = ExtLib.String.t

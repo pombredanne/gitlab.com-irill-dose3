@@ -145,8 +145,7 @@ let version_test_cases =
     (* hierarchy of parts *)
     ("2:1.1.1", "2:1.1.2", -1);
     (* hierarchy of parts *)
-    ("2:1.1-1.1", "2:1.1-1.2", -1)
-    (* hierarchy of parts *) ]
+    ("2:1.1-1.1", "2:1.1-1.2", -1) (* hierarchy of parts *) ]
 
 let dpkg_compare x y =
   let c1 = Printf.sprintf "dpkg --compare-versions %s lt %s" x y in
@@ -1621,6 +1620,6 @@ let all =
          test_sources;
          test_essential_constraints ]
 
-let main () = OUnit.run_test_tt_main all;;
+let main () = OUnit.run_test_tt_main all ;;
 
 main ()

@@ -43,11 +43,11 @@ module Options = struct
 
   let dropalternatives = StdOpt.store_true ()
 
-  include StdOptions.DistcheckOptions;;
+  include StdOptions.DistcheckOptions ;;
 
   StdOptions.DistcheckOptions.add_options options
 
-  include StdOptions.InputOptions;;
+  include StdOptions.InputOptions ;;
 
   let default =
     List.fold_left
@@ -57,9 +57,9 @@ module Options = struct
   in
   StdOptions.InputOptions.add_options ~default options
 
-  include StdOptions.OutputOptions;;
+  include StdOptions.OutputOptions ;;
 
-  StdOptions.OutputOptions.add_options options;;
+  StdOptions.OutputOptions.add_options options ;;
 
   StdOptions.OutputOptions.add_option
     options
@@ -67,9 +67,9 @@ module Options = struct
     ~help:"dump the cudf file"
     dump
 
-  include StdOptions.DistribOptions;;
+  include StdOptions.DistribOptions ;;
 
-  StdOptions.DistribOptions.add_debian_options options;;
+  StdOptions.DistribOptions.add_debian_options options ;;
 
   let group = StdOptions.DistribOptions.deb_group options in
   StdOptions.DistribOptions.add_option
@@ -151,20 +151,20 @@ let main () =
       with Not_found -> true
   in
   (if
-   OptParse.Opt.is_set Options.tupletable
-   || OptParse.Opt.is_set Options.cputable
-  then
-   let ttfile =
-     if OptParse.Opt.is_set Options.tupletable then
-       Some (OptParse.Opt.get Options.tupletable)
-     else None
-   in
-   let ctfile =
-     if OptParse.Opt.is_set Options.cputable then
-       Some (OptParse.Opt.get Options.cputable)
-     else None
-   in
-   Architecture.read_tupletable ~ttfile ~ctfile ()) ;
+     OptParse.Opt.is_set Options.tupletable
+     || OptParse.Opt.is_set Options.cputable
+   then
+     let ttfile =
+       if OptParse.Opt.is_set Options.tupletable then
+         Some (OptParse.Opt.get Options.tupletable)
+       else None
+     in
+     let ctfile =
+       if OptParse.Opt.is_set Options.cputable then
+         Some (OptParse.Opt.get Options.cputable)
+       else None
+     in
+     Architecture.read_tupletable ~ttfile ~ctfile ()) ;
   let (pkglist, srclist) =
     match posargs with
     | [] | [_] ->

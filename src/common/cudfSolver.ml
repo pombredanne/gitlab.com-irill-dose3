@@ -103,7 +103,7 @@ exception Error of string
 
 exception Unsat
 
-let raise_error fmt = Printf.kprintf (fun s -> raise (Error s)) fmt
+let raise_error fmt = Printf.ksprintf (fun s -> raise (Error s)) fmt
 
 let check_exit_status cmd = function
   | Unix.WEXITED 0 -> ()

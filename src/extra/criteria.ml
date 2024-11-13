@@ -56,7 +56,7 @@ let makefield ?(sep = "=") fieldname regex =
     String.sub (Digest.to_hex (Digest.string s)) 0 8
   in
   let sanitize s =
-    let s = String.lowercase s in
+    let s = String.lowercase_ascii s in
     Pcre.substitute ~rex:invalidchars ~subst:(fun _ -> "-") s
   in
   Printf.sprintf "x-%s-%s" (sanitize fieldname) regexhash

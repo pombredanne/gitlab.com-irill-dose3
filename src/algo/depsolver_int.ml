@@ -76,38 +76,40 @@ let init_pool_univ ~global_constraints univ =
                 pkg.Cudf.conflicts
             in
             (if pkg.Cudf.installed then
-             match pkg.Cudf.keep with
-             | `Keep_none -> ()
-             | `Keep_package ->
-                 List.iter
-                   (fun id ->
-                     CudfAdd.add_to_package_list
-                       keep
-                       (pkg.Cudf.package, None)
-                       id)
-                   (CudfAdd.resolve_vpkg_int univ (pkg.Cudf.package, None))
-             | `Keep_version ->
-                 CudfAdd.add_to_package_list
-                   keep
-                   (pkg.Cudf.package, Some (`Eq, pkg.Cudf.version))
-                   uid
-             | `Keep_feature ->
-                 List.iter
-                   (function
-                     | (name, None) ->
-                         List.iter
-                           (fun id ->
-                             CudfAdd.add_to_package_list keep (name, None) id)
-                           (CudfAdd.resolve_vpkg_int univ (name, None))
-                     | (name, Some (`Eq, v)) ->
-                         List.iter
-                           (fun id ->
-                             CudfAdd.add_to_package_list
-                               keep
-                               (name, Some (`Eq, v))
-                               id)
-                           (CudfAdd.resolve_vpkg_int univ (name, Some (`Eq, v))))
-                   pkg.Cudf.provides) ;
+               match pkg.Cudf.keep with
+               | `Keep_none -> ()
+               | `Keep_package ->
+                   List.iter
+                     (fun id ->
+                       CudfAdd.add_to_package_list
+                         keep
+                         (pkg.Cudf.package, None)
+                         id)
+                     (CudfAdd.resolve_vpkg_int univ (pkg.Cudf.package, None))
+               | `Keep_version ->
+                   CudfAdd.add_to_package_list
+                     keep
+                     (pkg.Cudf.package, Some (`Eq, pkg.Cudf.version))
+                     uid
+               | `Keep_feature ->
+                   List.iter
+                     (function
+                       | (name, None) ->
+                           List.iter
+                             (fun id ->
+                               CudfAdd.add_to_package_list keep (name, None) id)
+                             (CudfAdd.resolve_vpkg_int univ (name, None))
+                       | (name, Some (`Eq, v)) ->
+                           List.iter
+                             (fun id ->
+                               CudfAdd.add_to_package_list
+                                 keep
+                                 (name, Some (`Eq, v))
+                                 id)
+                             (CudfAdd.resolve_vpkg_int
+                                univ
+                                (name, Some (`Eq, v))))
+                     pkg.Cudf.provides) ;
             (dll, cl)
         with Not_found ->
           fatal
@@ -245,8 +247,8 @@ let solve ?tested ~explain solver request =
           (fun [@ocaml.warning "-27"] ?(all = false) () -> l))
       else (
         (if not (Option.is_none tested) then
-         let l = S.assignment_true solver.constraints in
-         List.iter (fun i -> (Option.get tested).(i) <- true) l) ;
+           let l = S.assignment_true solver.constraints in
+           List.iter (fun i -> (Option.get tested).(i) <- true) l) ;
         Diagnostic.SuccessInt
           (fun [@ocaml.warning "-27"] ?(all = false) () -> []))
     else if explain then

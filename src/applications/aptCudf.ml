@@ -52,7 +52,7 @@ module Options = struct
 
   let foreign_archs = StdOptions.str_list_option ()
 
-  open OptParser;;
+  open OptParser ;;
 
   add
     options
@@ -95,7 +95,7 @@ let doseexit () =
     Format.printf "@.")
 
 let fatal fmt =
-  Printf.kprintf
+  Printf.ksprintf
     (fun s ->
       doseexit () ;
       Format.printf "Message: %s@." s ;

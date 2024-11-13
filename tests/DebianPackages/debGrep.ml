@@ -20,6 +20,30 @@ end)
 
 exception ParseError of string
 
+module Stream : sig
+  type 'a t
+
+  val of_list : 'a list -> 'a t
+
+  val count : _ t -> int
+
+  val next : 'a t -> 'a option
+end = struct
+  type 'a t = { mutable count : int; mutable data : 'a list }
+
+  let of_list data = { count = 0; data }
+
+  let count { count; _ } = count
+
+  let next stream =
+    match stream.data with
+    | [] -> None
+    | x :: xs ->
+        stream.count <- stream.count + 1 ;
+        stream.data <- xs ;
+        Some x
+end
+
 let main () =
   if Array.length Sys.argv = 1 || Sys.argv.(1) = "--help" then (
     Printf.printf "%s: [options] [pattern]\n" Sys.argv.(0) ;
@@ -33,20 +57,19 @@ let main () =
       lexbuf.Lexing.lex_start_p <- Lexing.dummy_pos ;
       lexbuf.Lexing.lex_curr_p <-
         { Lexing.dummy_pos with pos_cnum = Stream.count stream + 1 } ;
-      try
-        match Stream.next stream with
-        | "-q" | "--quiet" | "--silent" -> Grep_argv_parser.QUIET
-        | "--show-field" | "-s" -> Grep_argv_parser.SHOW_FIELD
-        | "--no-field-names" | "-n" -> Grep_argv_parser.NO_FIELD_NAMES
-        | "--field" | "-F" -> Grep_argv_parser.FIELD
-        | "--exact-match" | "-X" -> Grep_argv_parser.EXACT
-        | "--not" | "--!" | "!" -> Grep_argv_parser.NOT
-        | "--or" | "-o" -> Grep_argv_parser.OR
-        | "--and" | "-a" -> Grep_argv_parser.AND
-        | "(" -> Grep_argv_parser.LPAREN
-        | ")" -> Grep_argv_parser.RPAREN
-        | v -> Grep_argv_parser.NAME v
-      with Stream.Failure -> Grep_argv_parser.EOL
+      match Stream.next stream with
+      | Some ("-q" | "--quiet" | "--silent") -> Grep_argv_parser.QUIET
+      | Some ("--show-field" | "-s") -> Grep_argv_parser.SHOW_FIELD
+      | Some ("--no-field-names" | "-n") -> Grep_argv_parser.NO_FIELD_NAMES
+      | Some ("--field" | "-F") -> Grep_argv_parser.FIELD
+      | Some ("--exact-match" | "-X") -> Grep_argv_parser.EXACT
+      | Some ("--not" | "--!" | "!") -> Grep_argv_parser.NOT
+      | Some ("--or" | "-o") -> Grep_argv_parser.OR
+      | Some ("--and" | "-a") -> Grep_argv_parser.AND
+      | Some "(" -> Grep_argv_parser.LPAREN
+      | Some ")" -> Grep_argv_parser.RPAREN
+      | Some v -> Grep_argv_parser.NAME v
+      | None -> Grep_argv_parser.EOL
     in
     (* as the grep-dctrl filter syntax is its own language, we parse it using
      * ocamlyacc *)

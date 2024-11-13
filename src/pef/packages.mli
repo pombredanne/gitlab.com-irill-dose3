@@ -119,61 +119,61 @@ val get_field_value :
     of (field,value) is append to the list of parsed extras from the 822 stanza.
 *)
 class package :
-  ?name:string * Packages_types.name option
-  -> ?version:string * Packages_types.version option
-  -> ?installed:string * Packages_types.installed option
-  -> ?depends:string * Packages_types.vpkgformula option
-  -> ?conflicts:string * Packages_types.vpkglist option
-  -> ?provides:string * Packages_types.vpkglist option
-  -> ?recommends:string * Packages_types.vpkgformula option
-  -> ?extras:
-       (string * parse_extras_f option) list * (string * string) list option
-  -> Format822.stanza
-  -> object ('a)
-       (** {4 Access methods } *)
-       method name : Packages_types.name
+  ?name:string * Packages_types.name option ->
+  ?version:string * Packages_types.version option ->
+  ?installed:string * Packages_types.installed option ->
+  ?depends:string * Packages_types.vpkgformula option ->
+  ?conflicts:string * Packages_types.vpkglist option ->
+  ?provides:string * Packages_types.vpkglist option ->
+  ?recommends:string * Packages_types.vpkgformula option ->
+  ?extras:(string * parse_extras_f option) list * (string * string) list option ->
+  Format822.stanza ->
+object
+  ('a)
+  (** {4 Access methods } *)
+  method name : Packages_types.name
 
-       method version : Packages_types.version
+  method version : Packages_types.version
 
-       method conflicts : Packages_types.vpkglist
+  method conflicts : Packages_types.vpkglist
 
-       method depends : Packages_types.vpkgformula
+  method depends : Packages_types.vpkgformula
 
-       method provides : Packages_types.vpkglist
+  method provides : Packages_types.vpkglist
 
-       method recommends : Packages_types.vpkgformula
+  method recommends : Packages_types.vpkgformula
 
-       method installed : Packages_types.installed
+  method installed : Packages_types.installed
 
-       method extras : (string * string) list
+  method extras : (string * string) list
 
-       (** {4 low level val . Used in subclasses} *)
-       val name : string * Packages_types.name
+  (** {4 low level val . Used in subclasses} *)
+  val name : string * Packages_types.name
 
-       val version : string * Packages_types.version
+  val version : string * Packages_types.version
 
-       val conflicts : string * Packages_types.vpkglist
+  val conflicts : string * Packages_types.vpkglist
 
-       val depends : string * Packages_types.vpkgformula
+  val depends : string * Packages_types.vpkgformula
 
-       val provides : string * Packages_types.vpkglist
+  val provides : string * Packages_types.vpkglist
 
-       val recommends : string * Packages_types.vpkgformula
+  val recommends : string * Packages_types.vpkgformula
 
-       val installed : string * Packages_types.installed
+  val installed : string * Packages_types.installed
 
-       (** {4 get/set specific fields of the object} *)
-       method get_extra : string -> string
+  (** {4 get/set specific fields of the object} *)
+  method get_extra : string -> string
 
-       method add_extra : string -> string -> 'a
+  method add_extra : string -> string -> 'a
 
-       method set_extras : (string * string) list -> 'a
+  method set_extras : (string * string) list -> 'a
 
-       method set_installed : Packages_types.installed -> 'a
+  method set_installed : Packages_types.installed -> 'a
 
-       (* Print the object as a 822 stanza to the given channel *)
-       method pp : out_channel -> unit
-     end
+  (* Print the object as a 822 stanza to the given channel *)
+  method pp : out_channel -> unit
+end
 
 (* [parse_package_stanza filter extras par]. Stanzas are filterd out
    according to the predicate [filter].

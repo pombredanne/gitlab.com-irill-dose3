@@ -43,14 +43,14 @@ module Options = struct
 
   let cputable = StdOpt.str_option ()
 
-  include StdOptions.DistcheckOptions;;
+  include StdOptions.DistcheckOptions ;;
 
   let default =
     List.remove StdOptions.DistcheckOptions.default_options "successes"
   in
   StdOptions.DistcheckOptions.add_options ~default options
 
-  include StdOptions.InputOptions;;
+  include StdOptions.InputOptions ;;
 
   let default =
     List.fold_left
@@ -65,7 +65,7 @@ module Options = struct
     ~help:"Associate Sources file"
     sources
 
-  include StdOptions.OutputOptions;;
+  include StdOptions.OutputOptions ;;
 
   StdOptions.OutputOptions.add_options options ;
   StdOptions.OutputOptions.add_option
@@ -74,7 +74,7 @@ module Options = struct
     ~help:"dump the cudf file"
     dump
 
-  include StdOptions.DistribOptions;;
+  include StdOptions.DistribOptions ;;
 
   let default =
     List.fold_left
@@ -115,21 +115,21 @@ let main () =
   let options = Options.set_deb_options () in
   let (fg, bg) = Options.parse_cmdline (`Deb, false) posargs in
   (if
-   (OptParse.Opt.is_set Options.tupletable
-   || OptParse.Opt.is_set Options.cputable)
-   && OptParse.Opt.is_set Options.sources
-  then
-   let ttfile =
-     if OptParse.Opt.is_set Options.tupletable then
-       Some (OptParse.Opt.get Options.tupletable)
-     else None
-   in
-   let ctfile =
-     if OptParse.Opt.is_set Options.cputable then
-       Some (OptParse.Opt.get Options.cputable)
-     else None
-   in
-   Architecture.read_tupletable ~ttfile ~ctfile ()) ;
+     (OptParse.Opt.is_set Options.tupletable
+     || OptParse.Opt.is_set Options.cputable)
+     && OptParse.Opt.is_set Options.sources
+   then
+     let ttfile =
+       if OptParse.Opt.is_set Options.tupletable then
+         Some (OptParse.Opt.get Options.tupletable)
+       else None
+     in
+     let ctfile =
+       if OptParse.Opt.is_set Options.cputable then
+         Some (OptParse.Opt.get Options.cputable)
+       else None
+     in
+     Architecture.read_tupletable ~ttfile ~ctfile ()) ;
   let cudftodeb_table = Hashtbl.create 30000 in
   let cudftosrc_table = Hashtbl.create 30000 in
   let deb_load_list options ?(status = []) sources urilist =
@@ -255,29 +255,29 @@ let main () =
     if Diagnostic.is_solution result then (
       let is = Diagnostic.get_installationset result in
       (if Option.is_none sources then
-       List.iter
-         (fun cudfpkg ->
-           try
-             let id = (cudfpkg.Cudf.package, cudfpkg.Cudf.version) in
-             let debpkg = Hashtbl.find cudftodeb_table id in
-             debpkg#pp oc
-           with Not_found -> assert false)
-         is
-      else
-        let l =
-          List.unique
-            (List.map
-               (fun binpkg ->
-                 let cudfpkg = Sources.get_src_package universe binpkg in
-                 let id = (cudfpkg.Cudf.package, cudfpkg.Cudf.version) in
-                 Hashtbl.find cudftosrc_table id)
-               is)
-        in
-        List.iter
-          (fun pkg ->
-            pkg#pp oc ;
-            Printf.fprintf oc "\n")
-          l) ;
+         List.iter
+           (fun cudfpkg ->
+             try
+               let id = (cudfpkg.Cudf.package, cudfpkg.Cudf.version) in
+               let debpkg = Hashtbl.find cudftodeb_table id in
+               debpkg#pp oc
+             with Not_found -> assert false)
+           is
+       else
+         let l =
+           List.unique
+             (List.map
+                (fun binpkg ->
+                  let cudfpkg = Sources.get_src_package universe binpkg in
+                  let id = (cudfpkg.Cudf.package, cudfpkg.Cudf.version) in
+                  Hashtbl.find cudftosrc_table id)
+                is)
+         in
+         List.iter
+           (fun pkg ->
+             pkg#pp oc ;
+             Printf.fprintf oc "\n")
+           l) ;
       0 (* exit code 0 . All packages are installable *))
     else (
       if failure then (

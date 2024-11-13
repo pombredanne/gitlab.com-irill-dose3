@@ -303,9 +303,9 @@ module M (X : S) = struct
   let enqueue st p reason =
     charge st 1 ;
     (if !debug then
-     match reason with
-     | Some r -> Format.eprintf "Applying rule %a@." (print_rule st) r
-     | _ -> ()) ;
+       match reason with
+       | Some r -> Format.eprintf "Applying rule %a@." (print_rule st) r
+       | _ -> ()) ;
     match val_of_lit st p with
     | False ->
         if !debug then
@@ -498,7 +498,7 @@ module M (X : S) = struct
       let (p, reason) = find_next_lit st in
       decr counter ;
       (if !counter = 0 then learnt := lit_neg p :: !learnt
-      else match reason with Some r' -> r := r' | None -> assert false) ;
+       else match reason with Some r' -> r := r' | None -> assert false) ;
       !counter > 0
     do
       ()

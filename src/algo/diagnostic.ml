@@ -664,11 +664,11 @@ let fprintf ?(pp = CudfAdd.default_pp) ?(failure = false) ?(success = false)
               (String.concat " , " (List.map CudfAdd.string_of_package rl))) ;
       Format.fprintf fmt "status: ok@," ;
       (if explain then
-       let is = get_installationset ~minimal d in
-       if is <> [] then (
-         Format.fprintf fmt "@[<v 1>installationset:@," ;
-         Format.fprintf fmt "@[<v>%a@]" (pp_list (pp_package pp)) is ;
-         Format.fprintf fmt "@]")) ;
+         let is = get_installationset ~minimal d in
+         if is <> [] then (
+           Format.fprintf fmt "@[<v 1>installationset:@," ;
+           Format.fprintf fmt "@[<v>%a@]" (pp_list (pp_package pp)) is ;
+           Format.fprintf fmt "@]")) ;
       Format.fprintf fmt "@]@,"
   | { result = Failure f; request = [r] } when failure ->
       Format.fprintf fmt "@[<v 1>-@," ;

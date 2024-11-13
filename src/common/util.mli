@@ -187,20 +187,19 @@ val string_of_list :
   ?delim:string * string -> ?sep:string -> ('a -> string) -> 'a list -> string
 
 (** associate a sat solver variable to a package id *)
-class type projection =
-  object
-    (** add a package id to the map *)
-    method add : int -> unit
+class type projection = object
+  (** add a package id to the map *)
+  method add : int -> unit
 
-    (** given a package id return a sat solver variable
+  (** given a package id return a sat solver variable
         raise Not_found if the package id is not known *)
-    method inttovar : int -> int
+  method inttovar : int -> int
 
-    (** given a sat solver variable return a package id *)
-    method vartoint : int -> int
+  (** given a sat solver variable return a package id *)
+  method vartoint : int -> int
 
-    method size : int
-  end
+  method size : int
+end
 
 (** identity projection *)
 class identity : projection

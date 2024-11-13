@@ -124,7 +124,7 @@ module MakeOptions (O : Ot) = struct
 
   let options = O.options ~status:64 ~version ()
 
-  open OptParser;;
+  open OptParser ;;
 
   add
     options
