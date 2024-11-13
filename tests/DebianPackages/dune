@@ -20,8 +20,7 @@
 
 (executable
  (name debGrep)
- (libraries extlib dose3.common dose3-extra.doseparse
-   dose3-extra.debian)
+ (libraries extlib dose3.common dose3-extra.doseparse dose3-extra.debian)
  (modules debGrep grep_argv_parser grep_argv_types))
 
 (ocamlyacc grep_argv_parser)
